@@ -726,3 +726,22 @@ Water is less able to substitute for food in restrictive roles; penalties rise i
 ## 2026-12-06 — Independent weapon base durability (current)
 
 Gear Wear currently renders three native independent 270-degree knobs: ARMOR DURABILITY, WEAR PER SHOT and WEAPON BASE DURABILITY. The latter is `equipment.weaponBaseDurability`, 0.1–2x, step 0.01x, Vanilla 1x. Three evenly sized cells, matching native hover, keyboard/wheel and right-click reset. The old crosshair design is historical. Source: decoded 2.1 base and DLC1 CFG archive SHA-256 `d1f38f28effae06d5009cbf823e268e9fa2db42ab4fdd0f4de4a8b0ef08228a9`. `Data/weapon-base-durability-source.csv` records 112 base + 12 DLC1 concrete weapon item SIDs with resolved effective BaseDurability (1125–4000). Each scales its original value via an explicit ItemPrototypes.cfg BPatch, preserving relative differences including uniques. Skif's pistol and the tutorial PM inherit the ordinary PM's 1500 capacity: the writer emits two literal vanilla preservation overrides only when base durability changes (operation preserveSource), preventing indirect scaling. No templates, melee stubs or internal launchers are scaled. Weapon wear now includes Gun_Sharpshooter_AR_Player_WS (2.5), which overrides the M16 wear parent; other unique weapons trace to already covered wear roots. Wear inventory: 42 base + 11 DLC1, 52 nonzero + one unchanged UA_GLaunch_Player zero; Skif's own zero override remains untouched. All 12 factory profiles receive neutral 1x for the new control, leaving existing balance intact; custom presets missing it default to Vanilla. Source counts are verified, runtime inheritance, existing saves and repair behavior still require testing. Equipment writer tests cover independent and combined changes, exclusions and DLC gating. Catalog now 500 controls.
+
+## CURRENT 2026-12-06 — Weapon Base Durability: all twelve factory profiles
+
+Supersedes the initial neutral 1x factory defaults for `equipment.weaponBaseDurability`. Only this setting changes; existing armor durability, per-shot wear, dropped weapon condition, repair prices and all other settings remain intact. Values are deliberate role balance choices, not new source CFG measurements. The capacity/wear ratio below estimates relative firing endurance versus unmodified vanilla (1x capacity and 1x wear), assuming linear wear with no other effects. It is not an in-game verified lifetime or repair-cost formula. Skif and tutorial exclusions remain unchanged. Custom presets are preserved; exact pre-balance factory hashes migrate automatically.
+
+| Profile | Base Durability | Existing Wear per Shot | Theoretical relative firing endurance | Rationale |
+|---|---:|---:|---:|---|
+| Anomaly Runner | 0.90x | 1.22x | 74% | Artifact runs favor mobility rather than equipment endurance. |
+| Field Medic | 1.08x | 1.05x | 103% | Modest reliability for a support role; combat is not its focus. |
+| Hardcore+ | 0.65x | 1.50x | 43% | Extreme scarcity and the shortest firing endurance. |
+| Hardcore | 0.78x | 1.40x | 56% | Harsh maintenance pressure, below ordinary survival roles. |
+| Immersive | 0.95x | 1.17x | 81% | Near-original capacity with credible maintenance pressure. |
+| Mercenary | 1.15x | 0.95x | 121% | Professional, well-maintained combat equipment. |
+| Mutant Hunter | 1.10x | 1.32x | 83% | Sustained hunting capacity partially offsets high per-shot wear. |
+| Outcast | 0.72x | 1.38x | 52% | Poorly maintained equipment and difficult access to repairs. |
+| Scavenger | 0.82x | 1.30x | 63% | Salvaged guns have reduced capacity without making recycling futile. |
+| Smuggler | 0.88x | 1.25x | 70% | Second-hand gear and risky trade routes retain maintenance pressure. |
+| Tactical | 1.04x | 1.40x | 74% | Reliable equipment for precision engagements, while high per-shot wear remains punitive. |
+| Wanderer | 1.02x | 1.10x | 93% | Slightly improved capacity supports long journeys without frequent repair stops. |
