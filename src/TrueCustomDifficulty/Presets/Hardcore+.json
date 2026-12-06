@@ -2031,6 +2031,10 @@
     "survival.waterHungerRelief": {
       "kind": "slider",
       "number": 0.2
+    },
+    "equipment.weaponBaseDurability": {
+      "kind": "slider",
+      "number": 1
     }
   }
 }

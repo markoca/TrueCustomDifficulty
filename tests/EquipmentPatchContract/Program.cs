@@ -17,6 +17,7 @@ internal static class Program
     {
         "equipment.armorDurability",
         "equipment.weaponWearPerShot",
+        "equipment.weaponBaseDurability",
         "equipment.ammoWeight",
         "equipment.consumableWeight",
         "equipment.weaponWeight",
@@ -51,12 +52,12 @@ internal static class Program
             // 0x/2x corners, including preserved per-weapon authored zero.
             foreach (var id in Ids.Where(x => x != "equipment.armorDurability"))
             {
-                Single("Veteran", id, 0);
+                Single("Veteran", id, id == "equipment.weaponBaseDurability" ? 0.1 : 0);
                 Single("Veteran", id, 2);
             }
 
             // Explicit DLC1 installed signal: DLC1 weight and wear must be emitted too.
-            foreach (var id in new[] { "equipment.weaponWearPerShot", "equipment.consumableWeight",
+            foreach (var id in new[] { "equipment.weaponWearPerShot", "equipment.weaponBaseDurability", "equipment.consumableWeight",
                                       "equipment.weaponWeight", "equipment.armorWeight" })
             {
                 Single("Veteran", id, 0.5, hasDlc1: true);
@@ -73,7 +74,11 @@ internal static class Program
             Pair("Veteran", "equipment.ammoWeight", 0.5,
                 "equipment.weaponWeight", 1.6, hasDlc1: true);
 
-            Check(_passed == 50, "Expected exactly 50 Equipment writer scenarios, got " + _passed);
+            Pair("Veteran", "equipment.weaponBaseDurability", 1.5,
+                "equipment.weaponWearPerShot", 0.5, hasDlc1: true);
+            Pair("Veteran", "equipment.weaponBaseDurability", 0.5,
+                "equipment.weaponWeight", 1.5, hasDlc1: true);
+            Check(_passed == 60, "Expected exactly 60 Equipment writer scenarios, got " + _passed);
             Console.WriteLine("PASS: " + _passed + " Equipment production BPatch writer scenarios");
             Console.WriteLine("NOT VERIFIED: original CFG ZIPs, actual DLC installation, Unreal patch loading or gameplay");
             return 0;
@@ -90,37 +95,49 @@ internal static class Program
         var defined = Catalog.Parameters.Where(p => p.Id.StartsWith("equipment.", StringComparison.Ordinal))
             .Select(p => p.Id).OrderBy(x => x, StringComparer.Ordinal).ToArray();
         Check(defined.SequenceEqual(Ids.OrderBy(x => x, StringComparer.Ordinal)),
-            "Equipment catalog no longer contains exactly the four audited active IDs");
+            "Equipment catalog no longer contains exactly the seven audited active IDs");
         var mounted = new MainViewModel(Catalog).AllParameters.Select(p => p.Id)
             .Where(id => id.StartsWith("equipment.", StringComparison.Ordinal))
             .OrderBy(id => id, StringComparer.Ordinal).ToArray();
         Check(mounted.SequenceEqual(defined), "Equipment catalog-to-actual-ViewModel drift");
         var points = Baseline.EditPoints.Where(p => p.ParameterId.StartsWith("equipment.", StringComparison.Ordinal))
             .ToArray();
-        Check(points.Length == 331, "Expected 331 direct Equipment CFG points");
+        Check(points.Length == 458, "Expected 458 direct Equipment CFG points");
         Check(points.Select(p => p.ParameterId).ToHashSet(StringComparer.Ordinal)
             .SetEquals(Ids), "Equipment catalog-to-writer source ID mismatch");
-        Check(points.Count(p => p.Scope == "baseGame") == 299 &&
-              points.Count(p => p.Scope == "dlc1") == 32, "Equipment source scope counts drift");
-        Check(points.All(p => p.Operation is "set" or "scale" or "scaleNonZero"),
+        Check(points.Count(p => p.Scope == "baseGame") == 414 &&
+              points.Count(p => p.Scope == "dlc1") == 44, "Equipment source scope counts drift");
+        Check(points.All(p => p.Operation is "set" or "scale" or "scaleNonZero" or "preserveSource"),
             "Unsupported direct Equipment operation");
         Check(points.Count(p => p.ParameterId == "equipment.armorDurability") == 4
            && points.Count(p => p.ParameterId == "equipment.ammoWeight") == 34
            && points.Count(p => p.ParameterId == "equipment.consumableWeight") == 23
-           && points.Count(p => p.ParameterId == "equipment.weaponWearPerShot") == 52
+           && points.Count(p => p.ParameterId == "equipment.weaponWearPerShot") == 53
+           && points.Count(p => p.ParameterId == "equipment.weaponBaseDurability") == 126
            && points.Count(p => p.ParameterId == "equipment.weaponWeight") == 124
            && points.Count(p => p.ParameterId == "equipment.armorWeight") == 94,
            "Equipment field count/ownership drift");
 
         var wear = points.Where(p => p.ParameterId == "equipment.weaponWearPerShot").ToArray();
-        Check(wear.Count(p => p.Scope == "baseGame") == 41
+        Check(wear.Count(p => p.Scope == "baseGame") == 42
             && wear.Count(p => p.Scope == "dlc1") == 11,
-            "Player-weapon source inventories must remain 41 base / 11 DLC1");
+            "Player-weapon source inventories must remain 42 base / 11 DLC1");
         Check(wear.Count(p => Math.Abs(ParseNumber(p.SourceRaw)) < 0.0000001) == 1,
             "Expected exactly one player-weapon original zero");
         Check(wear.Single(p => Math.Abs(ParseNumber(p.SourceRaw)) < 0.0000001).Prototype
             == "UA_GLaunch_Player", "Authored zero unexpectedly moved to another weapon");
 
+        var capacity = points.Where(p => p.ParameterId == "equipment.weaponBaseDurability").ToArray();
+        Check(capacity.Count(p => p.Operation == "scale" && p.Scope == "baseGame") == 112
+            && capacity.Count(p => p.Operation == "scale" && p.Scope == "dlc1") == 12,
+            "Weapon capacity source counts drift");
+        Check(capacity.Where(p => p.Operation == "preserveSource").Select(p => p.Prototype)
+            .ToHashSet(StringComparer.Ordinal).SetEquals(new[] { "Gun_SkifGun_HG", "GunPM_PDA_Tutorial_HG" }),
+            "Inherited exclusions must remain pinned");
+        Check(capacity.All(p => p.Key == "BaseDurability" && p.NodePath.Count == 0 && ParseNumber(p.SourceRaw) > 0),
+            "Weapon capacity path/source drift");
+        Check(wear.Any(p => p.Prototype == "Gun_Sharpshooter_AR_Player_WS" && ParseNumber(p.SourceRaw) == 2.5),
+            "Sharpshooter wear override missing");
         var armor = points.Where(p => p.ParameterId == "equipment.armorDurability").ToArray();
         Check(armor.All(p => p.Key == "Armor_Durability" && p.Operation == "set"
             && p.NodePath.SequenceEqual(new[] { "EnvironmentDifficulty" })
@@ -150,7 +167,8 @@ internal static class Program
         Check(weaponWeight.Concat(armorWeight).GroupBy(p => p.Scope + "/" + p.Prototype)
             .All(g => g.Count() == 1), "Duplicate weapon/armor source edits");
         Check(wear.All(p => p.Key == "DurabilityDamagePerShot" && p.NodePath.Count == 0
-            && p.Operation == "scaleNonZero" && p.Prototype.EndsWith("_Player", StringComparison.Ordinal)),
+            && p.Operation == "scaleNonZero" && (p.Prototype.EndsWith("_Player", StringComparison.Ordinal)
+                || p.Prototype == "Gun_Sharpshooter_AR_Player_WS")),
             "Weapon wear paths/operation changed unexpectedly");
     }
 
@@ -230,7 +248,7 @@ internal static class Program
             && (hasDlc1 || p.Scope != "dlc1")).ToArray();
         Check(points.Length > 0, label + ": no mapped source fields");
         var byId = vm.AllParameters.ToDictionary(p => p.Id, StringComparer.Ordinal);
-        var changed = points.Where(p => Math.Abs(Expected(byId[p.ParameterId], p)
+        var changed = points.Where(p => p.Operation == "preserveSource" || Math.Abs(Expected(byId[p.ParameterId], p)
             - ParseNumber(p.SourceRaw)) >= 0.0000001).ToArray();
         Check(changed.Length > 0, label + ": no changed BPatch fields expected");
         var result = new CfgPatchWriterService().Write(vm, Catalog,
@@ -316,6 +334,7 @@ internal static class Program
         {
             "set" => parameter.CurrentNumber,
             "scale" => source * parameter.CurrentNumber,
+            "preserveSource" => source,
             "scaleNonZero" => Math.Abs(source) < 0.0000001 ? source : source * parameter.CurrentNumber,
             _ => throw new InvalidDataException("Unexpected Equipment operation: " + point.Operation)
         };

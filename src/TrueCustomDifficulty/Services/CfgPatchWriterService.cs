@@ -149,7 +149,9 @@ public sealed partial class CfgPatchWriterService
             {
                 var document = GetDocument(documents, point.File);
                 var value = TransformValue(parameter, point);
-                if (ValuesEquivalent(value, point.SourceRaw))
+                // An excluded inherited item needs a literal vanilla override when
+                // its parent is scaled, even though the effective source value is equal.
+                if (point.Operation != "preserveSource" && ValuesEquivalent(value, point.SourceRaw))
                     continue;
 
                 document.AddAssignment(point.Prototype, point.NodePath, point.Key, value);
@@ -721,6 +723,7 @@ public sealed partial class CfgPatchWriterService
         return point.Operation switch
         {
             "set" => FormatSetValue(parameter, point.SourceRaw),
+            "preserveSource" => point.SourceRaw,
             "toggleSourceOrZero" => ToggleSourceOrZero(parameter, point.SourceRaw),
             "negateSet" => FormatLikeSource(-parameter.CurrentNumber, point.SourceRaw),
             "inverseScale" => InverseScale(parameter, point.SourceRaw),

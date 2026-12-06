@@ -773,12 +773,12 @@ public sealed class MainViewModel : ObservableObject
             "economy.upgradeCost",
             "economy.repairCostBase");
 
-        // Equipment Wear has two independent sources behind one crosshair
-        // anchor; both must update the group's modified state.
+        // Gear Wear has three independent native sources behind one aggregate anchor.
         WireVisualAggregate(
             "equipment.armorDurability",
             "equipment.armorDurability",
-            "equipment.weaponWearPerShot");
+            "equipment.weaponWearPerShot",
+            "equipment.weaponBaseDurability");
         WireVisualAggregate(
             "equipment.ammoWeight",
             "equipment.ammoWeight",
@@ -2531,6 +2531,7 @@ public sealed class MainViewModel : ObservableObject
             {
                 "equipment.armorDurability" => 0,
                 "equipment.weaponWearPerShot" => 10,
+                "equipment.weaponBaseDurability" => 20,
                 "equipment.ammoWeight" => 100,
                 "equipment.consumableWeight" => 110,
                 "equipment.weaponWeight" => 120,

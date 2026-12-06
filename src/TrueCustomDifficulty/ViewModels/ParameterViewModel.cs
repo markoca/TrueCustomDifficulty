@@ -117,7 +117,7 @@ public sealed class ParameterViewModel : ObservableObject
                 var instruction = VisualAggregateFamily switch
                 {
                     "HumanCombatProfile" => "Drag the bottom ring for enemy HP, the left ring for enemy gun damage, or the center for both. The EXPLOSION DAMAGE knob changes blast damage separately.",
-                    "EquipmentWearBalance" => "Drag the bottom ring for armor durability, the left ring for weapon wear, or the center for both.",
+                    "EquipmentWearBalance" => "Three independent dials: armor durability, weapon wear per shot, and weapon base durability.",
                     "FlycatcherSlowdown" => "Drag the bottom ring to change movement speed, the left ring for turning speed, or the center to adjust both.",
                     "HungerLadder" => "Use the upper tracks for hunger buildup and the well-fed stamina bonus. Move stage markers for hunger penalties, and use the food sliders below to set how many hunger points each item removes.",
                     "FatigueCurve" => "Set fatigue buildup and Energy Drink relief at the top. Adjust fatigue-stage thresholds and combat penalties below.",
@@ -543,6 +543,7 @@ public sealed class ParameterViewModel : ObservableObject
 
         ["equipment.armorDurability"] = "EquipmentWearBalance",
         ["equipment.weaponWearPerShot"] = "EquipmentWearBalance",
+        ["equipment.weaponBaseDurability"] = "EquipmentWearBalance",
 
         ["combat.npcHealth"] = "HumanCombatProfile",
         ["combat.npcWeaponDamage"] = "HumanCombatProfile",
@@ -1409,7 +1410,7 @@ public sealed class ParameterViewModel : ObservableObject
             "economy.sideQuestReward" => Times(CurrentNumber, "reward"),
 
             // Equipment.
-            "equipment.armorDurability" => Times(CurrentNumber, "durability"),
+            "equipment.armorDurability" or "equipment.weaponBaseDurability" => Times(CurrentNumber, "durability"),
             "equipment.ammoWeight" or "equipment.consumableWeight" or
             "equipment.weaponWeight" or "equipment.armorWeight" => Times(CurrentNumber, "weight"),
             "equipment.weaponWearPerShot" => Times(CurrentNumber, "wear"),

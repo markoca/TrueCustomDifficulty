@@ -3960,11 +3960,12 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         var channels = new (string Id, string Label)[]
         {
             ("equipment.armorDurability", "ARMOR DURABILITY"),
-            ("equipment.weaponWearPerShot", "WEAR PER SHOT")
+            ("equipment.weaponWearPerShot", "WEAR PER SHOT"),
+            ("equipment.weaponBaseDurability", "WEAPON BASE DURABILITY")
         };
-        const double knobWidth = 194.0;
         const double gap = 12.0;
-        var left = (ActualWidth - (2 * knobWidth + gap)) / 2.0;
+        var knobWidth = Math.Min(194.0, Math.Max(1.0, (ActualWidth - 26.0 - 2.0 * gap) / 3.0));
+        var left = (ActualWidth - (3.0 * knobWidth + 2.0 * gap)) / 2.0;
         for (var i = 0; i < channels.Length; i++)
             DrawSourceKnob(dc, P(channels[i].Id), channels[i].Label,
                 new Rect(left + i * (knobWidth + gap), 49.0, knobWidth, 181.0),
@@ -8698,7 +8699,8 @@ public sealed partial class AggregateVisualControl : FrameworkElement
             "EquipmentWearBalance" => new[]
             {
                 "equipment.armorDurability",
-                "equipment.weaponWearPerShot"
+                "equipment.weaponWearPerShot",
+                "equipment.weaponBaseDurability"
             },
             "HumanCombatProfile" => new[]
             {

@@ -1207,6 +1207,24 @@ public sealed class PresetDirectoryService
         ["Wanderer"] = "9ed9952484859d0cbf52d9742f3eef8ea76eea79",
     };
 
+    // Factory blobs before adding independent weapon base durability.
+    private static readonly Dictionary<string, string> PreWeaponBaseDurabilityFactoryBlobs =
+        new(StringComparer.Ordinal)
+    {
+        ["Anomaly Runner"] = "2e931e3af5f0631150cf62414f64a45e46946038",
+        ["Field Medic"] = "e3a0d443f0830f13dd2c06c93f6e25f562be4f11",
+        ["Hardcore+"] = "639f3ce5122ccf39310151a5655a50264b7dca1a",
+        ["Hardcore"] = "37bb15e66ae8bed4b8234c22b46682aa0df882e5",
+        ["Immersive"] = "b60e5479b725391586bad176992f7f04f85a59c1",
+        ["Mercenary"] = "307abff147e41b2f0a95f31564b5c200d887f338",
+        ["Mutant Hunter"] = "f721f6036ab79ddfb2a0701d0c34149c1f483e5e",
+        ["Outcast"] = "6c3f5c46e6c5f01e91725fdcfd48372225a4c8ea",
+        ["Scavenger"] = "17614e81c9f352db33f20ac9d88276c33b978f43",
+        ["Smuggler"] = "05fecf0658f82f32766e4f6a1ddeec12f49f7a2e",
+        ["Tactical"] = "9e4efc8eff3a5bafb472d85a95639d43f69df842",
+        ["Wanderer"] = "f64711070e94b7b21ee3c76b41d10f328b278c90",
+    };
+
     private static bool IsUnmodifiedPreviousFactory(string name, string path)
     {
         if (!PreviousFactoryBlobs.TryGetValue(name, out var knownHash)
@@ -1262,7 +1280,8 @@ public sealed class PresetDirectoryService
             && !PreWorldRemovalPolicyFactoryBlobs.TryGetValue(name, out knownHash)
             && !PreHumanRolesFactoryBlobs.TryGetValue(name, out knownHash)
             && !PreDrinkHungerFactoryBlobs.TryGetValue(name, out knownHash)
-            && !PreSplitDrinkHungerFactoryBlobs.TryGetValue(name, out knownHash))
+            && !PreSplitDrinkHungerFactoryBlobs.TryGetValue(name, out knownHash)
+            && !PreWeaponBaseDurabilityFactoryBlobs.TryGetValue(name, out knownHash))
             return false;
 
         try
@@ -1382,7 +1401,9 @@ public sealed class PresetDirectoryService
                 || (PreDrinkHungerFactoryBlobs.TryGetValue(name, out var preDrinkHungerHash)
                     && actual.Equals(preDrinkHungerHash, StringComparison.OrdinalIgnoreCase))
                 || (PreSplitDrinkHungerFactoryBlobs.TryGetValue(name, out var preSplitDrinkHungerHash)
-                    && actual.Equals(preSplitDrinkHungerHash, StringComparison.OrdinalIgnoreCase));
+                    && actual.Equals(preSplitDrinkHungerHash, StringComparison.OrdinalIgnoreCase))
+                || (PreWeaponBaseDurabilityFactoryBlobs.TryGetValue(name, out var preWeaponBaseDurabilityHash)
+                    && actual.Equals(preWeaponBaseDurabilityHash, StringComparison.OrdinalIgnoreCase));
         }
         catch (IOException)
         {

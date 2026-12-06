@@ -18965,7 +18965,7 @@
         {
           "scope": "baseGame",
           "file": "GameData/WeaponData/CharacterWeaponSettingsPrototypes.cfg",
-          "prototype": "*_Player",
+          "prototype": "*_Player plus Gun_Sharpshooter_AR_Player_WS",
           "path": "DurabilityDamagePerShot",
           "operation": "scaleNonZero"
         },
@@ -18980,14 +18980,71 @@
       "support": {
         "status": "confirmed",
         "notes": [
-          "Runtime base-game pakchunk0-Windows.pak contains GameData/WeaponData/CharacterWeaponSettingsPrototypes.cfg.bin; the decoded CFG exposes DurabilityDamagePerShot on 41 *_Player weapon prototypes.",
-          "40 base-game *_Player DurabilityDamagePerShot values are non-zero; UA_GLaunch_Player is explicitly 0.0 and is intentionally preserved by scaleNonZero.",
-          "DLC1 uses its own DLCGameData/DLC1/WeaponData/CharacterWeaponSettingsPrototypes.cfg with 11 non-zero player entries."
+          "2.1 source audit: 41 nonzero base player settings (including Sharpshooter's explicit override) plus 11 DLC1 nonzero settings; 52 active targets.",
+          "UA_GLaunch_Player and Gun_SkifGun_HG_Player_WS have authored zero wear; unchanged. Unique item settings inherit their audited parent wear unless independently overridden."
         ]
       },
       "rationale": "How fast your guns wear out when you shoot. Vanilla: 1×. A healthier gun also jams less.",
       "logic": "1× keeps vanilla wear; 0.5× roughly halves condition loss per shot; 2× roughly doubles it.",
       "interaction": "WEAPON JAM RATE is separate. Slower wear indirectly delays condition-related jams because your gun stays healthy longer."
+    },
+    {
+      "id": "equipment.weaponBaseDurability",
+      "tab": "equipment",
+      "group": "Gear Wear",
+      "label": "Weapon Base Durability",
+      "description": "Scales each standard, unique and special weapon's original durability capacity. Skif's pistol and the tutorial item retain their original capacity.",
+      "control": "slider",
+      "valueKind": "multiplier",
+      "display": {
+        "primary": "multiplier",
+        "rawFormat": "0.##x",
+        "valueLabel": "Weapon base durability"
+      },
+      "vanilla": {
+        "All": 1
+      },
+      "default": {
+        "mode": "fixedVanilla"
+      },
+      "slider": {
+        "min": 0.1,
+        "max": 2,
+        "step": 0.01
+      },
+      "targets": [
+        {
+          "scope": "baseGame",
+          "file": "GameData/ItemPrototypes.cfg",
+          "prototype": "112 audited concrete weapon items",
+          "path": "BaseDurability",
+          "operation": "scale"
+        },
+        {
+          "scope": "dlc1",
+          "file": "DLCGameData/DLC1/ItemPrototypes.cfg",
+          "prototype": "12 audited concrete weapon items",
+          "path": "BaseDurability",
+          "operation": "scale"
+        },
+        {
+          "scope": "baseGame",
+          "file": "GameData/ItemPrototypes.cfg",
+          "prototype": "Gun_SkifGun_HG + GunPM_PDA_Tutorial_HG",
+          "path": "BaseDurability",
+          "operation": "preserveSource"
+        }
+      ],
+      "support": {
+        "status": "runtime_test_required",
+        "notes": [
+          "2.1 decoded source: 112 base + 12 DLC1 effective BaseDurability values, resolved through item inheritance.",
+          "Two inherited PM variants are explicitly pinned to vanilla 1500 only when this parameter changes; no template or internal launcher edits."
+        ]
+      },
+      "rationale": "How much punishment your weapons can take before falling apart. Vanilla: 1×.",
+      "logic": "Higher = greater durability capacity; 0.1× minimum avoids zero capacity.",
+      "interaction": "WEAR PER SHOT is independent. Actual condition loss, repairs and existing saves require runtime validation."
     },
     {
       "id": "loot.worldAmmoCratesRemoved",
