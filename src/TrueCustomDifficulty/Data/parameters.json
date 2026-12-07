@@ -5495,7 +5495,7 @@
       "id": "survival.waterInstantStaminaRestore",
       "tab": "survival",
       "group": "Consumable Effects",
-      "label": "Water Stamina Gain",
+      "label": "Water Instant Stamina",
       "description": "Sets instant stamina restored by Water as an exact percentage of maximum stamina.",
       "control": "slider",
       "valueKind": "raw",
@@ -5541,7 +5541,7 @@
       "id": "survival.energyDrinkInstantStaminaRestore",
       "tab": "survival",
       "group": "Consumable Effects",
-      "label": "Energy Drink Stamina Gain",
+      "label": "Energy Drink Instant Stamina",
       "description": "Sets instant stamina restored by normal Energy Drink as an exact percentage of maximum stamina.",
       "control": "slider",
       "valueKind": "raw",
@@ -5809,13 +5809,13 @@
       },
       "rationale": "How long water's stamina-saving effect lasts after drinking. Vanilla: 1× (30 s). Its shorter bonus can never outlast this.",
       "logic": "Higher = cheaper actions last longer. The short +25% bonus can't outlast it.",
-      "interaction": "WATER STAMINA GAIN controls the instant refill separately."
+      "interaction": "WATER INSTANT STAMINA controls the instant refill separately."
     },
     {
       "id": "survival.energyDrinkStaminaRecoveryStrength",
       "tab": "survival",
       "group": "Consumable Effects",
-      "label": "Energy Drink Regen",
+      "label": "Energy Drink Stamina Regen",
       "description": "Scales the sustained stamina-regeneration bonus from the normal Energy Drink without changing its instant refill, fatigue relief or duration.",
       "control": "slider",
       "valueKind": "multiplier",
@@ -5854,7 +5854,7 @@
       },
       "rationale": "How strongly an energy drink keeps refilling your stamina after the first gulp. Vanilla: 1×. 0× removes that boost.",
       "logic": "1× keeps the energy drink's stamina regeneration; 0 removes it; 2× doubles it.",
-      "interaction": "Only the regen. ENERGY DRINK STAMINA GAIN, ENERGY DRINK FATIGUE RELIEF and ENERGY DRINK REGEN DURATION are separate.",
+      "interaction": "Only the regen. ENERGY DRINK INSTANT STAMINA, ENERGY DRINK FATIGUE RELIEF and ENERGY DRINK REGEN DURATION are separate.",
       "exposeInUi": false
     },
     {
@@ -5908,7 +5908,7 @@
       },
       "rationale": "How long an energy drink keeps boosting your stamina regeneration. Vanilla: 1× (45 s, for both the normal and the Limited drink).",
       "logic": "1× keeps the 45-second regeneration for normal and Limited drinks. The shorter no-cost (5 s) and -30% cost (15 s) effects can't outlast it.",
-      "interaction": "ENERGY DRINK STAMINA GAIN and FATIGUE RELIEF are separate controls."
+      "interaction": "ENERGY DRINK INSTANT STAMINA and FATIGUE RELIEF are separate controls."
     },
     {
       "id": "survival.waterHungerRelief",

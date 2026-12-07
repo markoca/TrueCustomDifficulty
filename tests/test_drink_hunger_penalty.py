@@ -104,6 +104,25 @@ def test_drink_hunger_penalty():
     assert "cell.Bottom + line * ConsumableEffectsFooterLine" in section
     assert "3.0 * ConsumableEffectsFooterLine + ConsumableEffectsRowGap + 8.0" in ui
 
+
+def test_consumable_stamina_knob_labels():
+    catalog = json.loads((ROOT / "Data/parameters.json").read_text())
+    params = {p["id"]: p for p in catalog["parameters"]}
+    ui = (ROOT / "Controls/AggregateVisualControl.cs").read_text()
+    for param_id, label, variable, prototype in (
+        ("survival.waterInstantStaminaRestore", "Water Instant Stamina", "burst", "WaterStaminaInstant"),
+        ("survival.energyDrinkInstantStaminaRestore", "Energy Drink Instant Stamina", "energyBurst", "EnergeticStaminaInstant3"),
+        ("survival.energyDrinkStaminaRecoveryStrength", "Energy Drink Stamina Regen", "energyStamina", "EnergeticStamina"),
+    ):
+        param = params[param_id]
+        assert param["label"] == label
+        assert [t["prototype"] for t in param["targets"]] == [prototype]
+        assert f'DrawSourceKnob(dc, {variable}, "{label.upper()}"' in ui
+    assert "const double vanillaEnergyRegenPercent = 200.0;" in ui
+    assert 'secondaryReadout: $"+{vanillaEnergyRegenPercent * energyStamina.CurrentNumber:0.#}% regen"' in ui
+    assert "(energyStamina.CurrentNumber - energyStamina.ReferenceNumber)" in ui
+
 if __name__ == "__main__":
     test_drink_hunger_penalty()
+    test_consumable_stamina_knob_labels()
     print("Independent drink hunger source contract passed")

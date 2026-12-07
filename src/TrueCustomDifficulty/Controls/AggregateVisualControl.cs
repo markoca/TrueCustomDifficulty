@@ -4172,23 +4172,29 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         var maxStamina = Linked("stamina.maxSP");
         var staminaPool = Math.Max(1.0, maxStamina?.CurrentNumber ?? 100.0);
         var referenceStaminaPool = Math.Max(1.0, maxStamina?.ReferenceNumber ?? 100.0);
-        DrawSourceKnob(dc, burst, "WATER STAMINA GAIN",
+        DrawSourceKnob(dc, burst, "WATER INSTANT STAMINA",
             new Rect(knobLeft, ConsumableStrengthKnobTop, knobWidth, 181.0),
             text, muted, border, accent, panel, percentageReadout: true,
             secondaryReadout: $"+{burst.CurrentNumber * staminaPool:0.#} stamina",
             secondaryModified: Math.Abs(burst.CurrentNumber * staminaPool
                 - burst.ReferenceNumber * referenceStaminaPool) > Epsilon);
-        DrawSourceKnob(dc, energyBurst, "ENERGY DRINK STAMINA GAIN",
+        DrawSourceKnob(dc, energyBurst, "ENERGY DRINK INSTANT STAMINA",
             new Rect(knobLeft + knobWidth + knobGap, ConsumableStrengthKnobTop,
                 knobWidth, 181.0),
             text, muted, border, accent, panel, percentageReadout: true,
             secondaryReadout: $"+{energyBurst.CurrentNumber * staminaPool:0.#} stamina",
             secondaryModified: Math.Abs(energyBurst.CurrentNumber * staminaPool
                 - energyBurst.ReferenceNumber * referenceStaminaPool) > Epsilon);
-        DrawSourceKnob(dc, energyStamina, "ENERGY DRINK REGEN",
+        // The regular drink's EnergeticStamina effect is authored at +200%.
+        // Show the live CFG strength, not a measured stamina-per-second rate.
+        const double vanillaEnergyRegenPercent = 200.0;
+        DrawSourceKnob(dc, energyStamina, "ENERGY DRINK STAMINA REGEN",
             new Rect(knobLeft + 2.0 * (knobWidth + knobGap),
                 ConsumableStrengthKnobTop, knobWidth, 181.0),
-            text, muted, border, accent, panel);
+            text, muted, border, accent, panel,
+            secondaryReadout: $"+{vanillaEnergyRegenPercent * energyStamina.CurrentNumber:0.#}% regen",
+            secondaryModified: Math.Abs(vanillaEnergyRegenPercent *
+                (energyStamina.CurrentNumber - energyStamina.ReferenceNumber)) > Epsilon);
 
         var previewTop = ConsumableDurationTop;
 
