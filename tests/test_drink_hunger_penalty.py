@@ -92,8 +92,17 @@ def test_drink_hunger_penalty():
     ui = (ROOT / "Controls/AggregateVisualControl.cs").read_text()
     assert 'DrawMiniConsumableKnob(dc, waterHunger, "HUNGER RELIEF"' in ui
     assert 'DrawMiniConsumableKnob(dc, drinkHunger, "HUNGER PENALTY"' in ui
-    assert 'DrawHungerReadout(reliefGroup, waterHunger, "Water", 10, true' in ui
-    assert 'DrawHungerReadout(drinkHungerGroup, drinkHunger, "Limited Energy", 5, false' in ui
+    assert 'DrawHungerReadout(waterReliefCell, waterHunger, "Water", 10, true)' in ui
+    assert 'cellWidth < 140.0 ? "Limited" : "Limited Energy", 5, false, 1' in ui
+    section = ui.split("// Two centered rows, always 4 + 3,", 1)[1].split("// Position below the whole duration chart", 1)[0]
+    assert section.count("DrawMiniConsumableKnob(dc,") == 7
+    assert "DrawTrackedRoundedRectangle" not in section
+    assert "var count = row == 0 ? 4 : 3;" in section
+    assert "ConsumableEffectsInlineMinimumWidth" not in ui
+    assert "ConsumableEffectsMaxCellWidth = 148.0" in ui
+    assert "ConsumableEffectsCellGap = 8.0" in ui
+    assert "cell.Bottom + line * ConsumableEffectsFooterLine" in section
+    assert "3.0 * ConsumableEffectsFooterLine + ConsumableEffectsRowGap + 8.0" in ui
 
 if __name__ == "__main__":
     test_drink_hunger_penalty()

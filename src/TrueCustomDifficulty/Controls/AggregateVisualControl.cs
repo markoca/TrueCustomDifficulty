@@ -4383,143 +4383,105 @@ public sealed partial class AggregateVisualControl : FrameworkElement
                 track, source.Minimum, source.Maximum);
         }
 
-        // Seven native sources in four framed groups. At compact widths,
-        // WATER + relief occupy the first row, penalty + ENERGY DRINK the second.
-        var effectsWidth = Math.Min(980.0, preview.Width - 24.0);
-        var sideBySide = effectsWidth >= ConsumableEffectsInlineMinimumWidth;
-        var left = preview.Left + (preview.Width - effectsWidth) / 2.0;
+        // Two centered rows, always 4 + 3, in the existing outer timeline
+        // frame. No per-drink or per-hunger rectangles. Keep one cell width
+        // across both rows so the shorter second row does not stretch.
+        var effectsWidth = Math.Max(1.0, preview.Width - 24.0);
+        var cellWidth = Math.Min(ConsumableEffectsMaxCellWidth,
+            Math.Max(1.0, (effectsWidth - 3.0 * ConsumableEffectsCellGap) / 4.0));
         var top = preview.Top + ConsumableEffectsGroupTop;
-        var uniformWidth = (effectsWidth - 3.0 * ConsumableEffectsGroupGap -
-            4.0 * ConsumableEffectsGroupPadding - 3.0 * ConsumableEffectsCellGap) / 7.0;
-        var compactWidth = effectsWidth - ConsumableEffectsGroupGap;
-        var hungerWidth = sideBySide ? uniformWidth : Math.Min(180.0, compactWidth * 0.30);
-        var waterWidth = sideBySide
-            ? uniformWidth * 3.0 + ConsumableEffectsCellGap * 2.0 +
-                ConsumableEffectsGroupPadding * 2.0
-            : compactWidth - hungerWidth;
-        var energyWidth = sideBySide
-            ? uniformWidth * 2.0 + ConsumableEffectsCellGap +
-                ConsumableEffectsGroupPadding * 2.0
-            : compactWidth - hungerWidth;
-        var waterGroup = new Rect(left, top, waterWidth, ConsumableEffectsGroupHeight);
-        var reliefGroup = new Rect(waterGroup.Right + ConsumableEffectsGroupGap,
-            top, hungerWidth, ConsumableEffectsGroupHeight);
-        var hungerTop = sideBySide ? top : waterGroup.Bottom + ConsumableEffectsGroupGap;
-        var hungerLeft = sideBySide ? reliefGroup.Right + ConsumableEffectsGroupGap : left;
-        var drinkHungerGroup = new Rect(hungerLeft, hungerTop, hungerWidth, ConsumableEffectsGroupHeight);
-        var energyGroup = new Rect(drinkHungerGroup.Right + ConsumableEffectsGroupGap,
-            hungerTop, energyWidth, ConsumableEffectsGroupHeight);
+        var secondTop = top + ConsumableEffectsHeaderHeight +
+            ConsumableMiniKnobHeight + ConsumableEffectsFooterLine + ConsumableEffectsRowGap;
+        Rect EffectCell(int row, int index)
+        {
+            var count = row == 0 ? 4 : 3;
+            var rowWidth = count * cellWidth + (count - 1) * ConsumableEffectsCellGap;
+            return new Rect(preview.Left + (preview.Width - rowWidth) / 2.0 +
+                index * (cellWidth + ConsumableEffectsCellGap),
+                (row == 0 ? top : secondTop) + ConsumableEffectsHeaderHeight,
+                cellWidth, ConsumableMiniKnobHeight);
+        }
+        var waterReliefCell = EffectCell(0, 3);
+        var drinkPenaltyCell = EffectCell(1, 0);
+        DrawCenteredText(dc, "WATER",
+            new Point(preview.Left + preview.Width / 2.0, top),
+            10.2, text, FontWeights.Bold);
+        DrawCenteredText(dc, "ENERGY / ALCOHOL",
+            new Point(drinkPenaltyCell.Left + cellWidth / 2.0, secondTop),
+            9.7, text, FontWeights.Bold);
+        DrawCenteredText(dc, "ENERGY DRINK",
+            new Point((EffectCell(1, 1).Left + EffectCell(1, 2).Right) / 2.0, secondTop),
+            9.7, text, FontWeights.Bold);
 
-        void DrawHungerReadout(Rect group, ParameterViewModel source, string label,
-            int vanillaPoints, bool relief, double y)
+        // All secondary captions sit below the scale endpoints, centered in
+        // their own cells. Reserve the footer height in the shared geometry.
+        void DrawEffectFooter(Rect cell, string prefix, string digits, string suffix,
+            bool modified, int line = 0)
+        {
+            const double fontSize = 9.0;
+            var readout = CreateText(prefix + digits + suffix, fontSize, muted,
+                FontWeights.Normal, Math.Max(1.0, cell.Width - 4.0));
+            if (modified)
+                ReadoutInk.Mark(readout, accent, prefix.Length, digits.Length, fontSize);
+            dc.DrawText(readout, new Point(cell.Left +
+                (cell.Width - readout.WidthIncludingTrailingWhitespace) / 2.0,
+                cell.Bottom + line * ConsumableEffectsFooterLine));
+        }
+
+        void DrawHungerReadout(Rect cell, ParameterViewModel source, string label,
+            int vanillaPoints, bool relief, int line = 0)
         {
             var points = Math.Max(0.0, Math.Floor(vanillaPoints * source.CurrentNumber + 0.5));
             var referencePoints = Math.Max(0.0, Math.Floor(vanillaPoints * source.ReferenceNumber + 0.5));
             var digits = points.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
             var prefix = label + (relief ? ": -" : ": +");
-            var readout = CreateText(prefix + digits + " pts", 8.4, muted,
-                FontWeights.SemiBold, Math.Max(1.0, group.Width - 10.0));
-            if (Math.Abs(points - referencePoints) > Epsilon)
-                ReadoutInk.Mark(readout, accent, prefix.Length, digits.Length, 8.4);
-            dc.DrawText(readout, new Point(group.Left +
-                (group.Width - readout.WidthIncludingTrailingWhitespace) / 2.0,
-                group.Top + y));
+            DrawEffectFooter(cell, prefix, digits, " pts",
+                Math.Abs(points - referencePoints) > Epsilon, line);
         }
 
-        dc.DrawTrackedRoundedRectangle(CloneWithOpacity(panel, .76),
-            new Pen(border, .9), reliefGroup, 4.0, 4.0);
-        DrawText(dc, "WATER", new Point(reliefGroup.Left + 10.0,
-            reliefGroup.Top + 7.0), 10.2, text, FontWeights.Bold);
-        DrawMiniConsumableKnob(dc, waterHunger, "HUNGER RELIEF",
-            $"{waterHunger.CurrentNumber:0.0}x", "0x", "4x",
-            new Rect(reliefGroup.Left, reliefGroup.Top + 14.0,
-                reliefGroup.Width, ConsumableMiniKnobHeight),
-            text, muted, border, accent, panel, accent);
-        DrawHungerReadout(reliefGroup, waterHunger, "Water", 10, true, 139.0);
-
-        dc.DrawTrackedRoundedRectangle(CloneWithOpacity(panel, .76),
-            new Pen(border, .9), drinkHungerGroup, 4.0, 4.0);
-        DrawText(dc, "ENERGY / ALCOHOL", new Point(drinkHungerGroup.Left + 8.0,
-            drinkHungerGroup.Top + 7.0), 9.0, text, FontWeights.Bold);
-        DrawMiniConsumableKnob(dc, drinkHunger, "HUNGER PENALTY",
-            $"{drinkHunger.CurrentNumber:0.0}x", "0x", "4x",
-            new Rect(drinkHungerGroup.Left, drinkHungerGroup.Top + 14.0,
-                drinkHungerGroup.Width, ConsumableMiniKnobHeight),
-            text, muted, border, accent, panel, accent);
-        DrawHungerReadout(drinkHungerGroup, drinkHunger, "Energy / Alcohol", 10, false, 133.0);
-        DrawHungerReadout(drinkHungerGroup, drinkHunger, "Limited Energy", 5, false, 145.0);
-        dc.DrawTrackedRoundedRectangle(CloneWithOpacity(panel, .76),
-            new Pen(border, .9), waterGroup, 4.0, 4.0);
-        dc.DrawTrackedRoundedRectangle(CloneWithOpacity(panel, .76),
-            new Pen(border, .9), energyGroup, 4.0, 4.0);
-        DrawText(dc, "WATER", new Point(waterGroup.Left + 10.0, waterGroup.Top + 7.0),
-            10.2, text, FontWeights.Bold);
-        DrawText(dc, "ENERGY DRINK", new Point(energyGroup.Left + 10.0, energyGroup.Top + 7.0),
-            10.2, text, FontWeights.Bold);
-
-        // The Water cap remains a useful live projection but need not repeat
-        // the +25% already shown by the separate yellow stamina bonus knob.
-        var waterBonusPercent = 25.0 * waterStamina.CurrentNumber;
-        var waterCap = staminaPool * (1.0 + waterBonusPercent / 100.0);
-        var referenceWaterCap = referenceStaminaPool *
-            (1.0 + 25.0 * waterStamina.ReferenceNumber / 100.0);
-        var waterCapCaption = $"{waterCap:0.#} stamina cap";
-        // The derived header remains compact: larger neutral unit and
-        // larger bold number; modified digits alone use the gold accent.
-        var capLabel = CreateText(waterCapCaption, 11.2, muted,
-            FontWeights.SemiBold, Math.Max(1.0, waterGroup.Width - 88.0));
-        var capNumber = System.Text.RegularExpressions.Regex.Match(
-            waterCapCaption, @"^\d+(?:\.\d+)?");
-        if (capNumber.Success)
-        {
-            capLabel.SetFontSize(13.0, capNumber.Index, capNumber.Length);
-            capLabel.SetFontWeight(FontWeights.Bold, capNumber.Index, capNumber.Length);
-            if (Math.Abs(waterCap - referenceWaterCap) > Epsilon)
-                ReadoutInk.Mark(capLabel, accent, capNumber.Index, capNumber.Length, 13.0);
-        }
-        dc.DrawText(capLabel, new Point(
-            waterGroup.Right - 10.0 - capLabel.WidthIncludingTrailingWhitespace,
-            waterGroup.Top + 4.0));
-
-        var waterCellWidth = (waterGroup.Width - 2.0 * ConsumableEffectsGroupPadding -
-            2.0 * ConsumableEffectsCellGap) / 3.0;
-        var energyCellWidth = (energyGroup.Width - 2.0 * ConsumableEffectsGroupPadding -
-            ConsumableEffectsCellGap) / 2.0;
-        Rect WaterCell(int index) => new(
-            waterGroup.Left + ConsumableEffectsGroupPadding +
-                index * (waterCellWidth + ConsumableEffectsCellGap),
-            waterGroup.Top + ConsumableEffectsHeaderHeight,
-            waterCellWidth, ConsumableMiniKnobHeight);
-        Rect EnergyCell(int index) => new(
-            energyGroup.Left + ConsumableEffectsGroupPadding +
-                index * (energyCellWidth + ConsumableEffectsCellGap),
-            energyGroup.Top + ConsumableEffectsHeaderHeight,
-            energyCellWidth, ConsumableMiniKnobHeight);
-
-        DrawMiniConsumableKnob(dc, waterRegenTime, "WATER BONUS DURATION",
+        DrawMiniConsumableKnob(dc, waterRegenTime,
+            cellWidth < 140.0 ? "BONUS DURATION" : "WATER BONUS DURATION",
             $"{waterRegenTime.CurrentNumber:0.#} s",
             $"{waterRegenTime.Minimum:0.#} s", $"{waterRegenTime.Maximum:0.#} s",
-            WaterCell(0), text, muted, border, accent, panel, WaterEffectLineBrush);
-        // The native source scales -10% SPDrain. Show that signed player
-        // effect directly instead of a positive percentage + LESS suffix.
+            EffectCell(0, 0), text, muted, border, accent, panel, WaterEffectLineBrush);
+        // The native source scales -10% SPDrain; retain the signed readout.
         var waterCostPercent = 10.0 * waterCostReduction.CurrentNumber;
         var waterCostText = waterCostPercent <= Epsilon
             ? "0%" : $"-{waterCostPercent:0.#}%";
         DrawMiniConsumableKnob(dc, waterCostReduction, "STAMINA COST",
-            waterCostText, "0%", "-20%", WaterCell(1),
+            waterCostText, "0%", "-20%", EffectCell(0, 1),
             text, muted, border, accent, panel, WaterCostCutLineBrush);
-        DrawMiniConsumableKnob(dc, waterStamina, "WATER STAMINA BONUS",
+        var waterBonusCell = EffectCell(0, 2);
+        DrawMiniConsumableKnob(dc, waterStamina,
+            cellWidth < 140.0 ? "STAMINA BONUS" : "WATER STAMINA BONUS",
             $"+{25.0 * waterStamina.CurrentNumber:0.#}%",
-            "0%", "50%", WaterCell(2),
+            "0%", "50%", waterBonusCell,
             text, muted, border, accent, panel, WaterCostCutLineBrush);
+        var waterCap = staminaPool * (1.0 + 25.0 * waterStamina.CurrentNumber / 100.0);
+        var referenceWaterCap = referenceStaminaPool *
+            (1.0 + 25.0 * waterStamina.ReferenceNumber / 100.0);
+        DrawEffectFooter(waterBonusCell, "", $"{waterCap:0.#}", " stamina cap",
+            Math.Abs(waterCap - referenceWaterCap) > Epsilon);
+        DrawMiniConsumableKnob(dc, waterHunger, "HUNGER RELIEF",
+            $"{waterHunger.CurrentNumber:0.0}x", "0x", "4x",
+            waterReliefCell, text, muted, border, accent, panel, accent);
+        DrawHungerReadout(waterReliefCell, waterHunger, "Water", 10, true);
+
+        DrawMiniConsumableKnob(dc, drinkHunger, "HUNGER PENALTY",
+            $"{drinkHunger.CurrentNumber:0.0}x", "0x", "4x",
+            drinkPenaltyCell, text, muted, border, accent, panel, accent);
+        DrawHungerReadout(drinkPenaltyCell, drinkHunger,
+            cellWidth < 140.0 ? "Regular" : "Energy / Alcohol", 10, false);
+        DrawHungerReadout(drinkPenaltyCell, drinkHunger,
+            cellWidth < 140.0 ? "Limited" : "Limited Energy", 5, false, 1);
         DrawMiniConsumableKnob(dc, energyFullCostTime, "NO COST DURATION",
             $"{energyFullCostTime.CurrentNumber:0.#} s",
             $"{energyFullCostTime.Minimum:0.#} s", $"{energyFullCostTime.Maximum:0.#} s",
-            EnergyCell(0), text, muted, border, accent, panel, EnergyDrinkEffectLineBrush);
+            EffectCell(1, 1), text, muted, border, accent, panel, EnergyDrinkEffectLineBrush);
         DrawMiniConsumableKnob(dc, energyPartialCostTime, "-30% COST DURATION",
             $"{energyPartialCostTime.CurrentNumber:0.#} s",
             $"{energyPartialCostTime.Minimum:0.#} s", $"{energyPartialCostTime.Maximum:0.#} s",
-            EnergyCell(1), text, muted, border, accent, panel,
+            EffectCell(1, 2), text, muted, border, accent, panel,
             EnergyDrinkPartialCostLineBrush);
 
         // Position below the whole duration chart, including short effects.
@@ -6639,26 +6601,19 @@ public sealed partial class AggregateVisualControl : FrameworkElement
     // Shared density for the large Survival/Health aggregate panels. Rows are
     // column-aware; no independent sliders are stacked inside the same hit area.
     private const double CompactTrackHeight = 82.0;
-    // Shared geometry for responsive 3+2 grouped source mini-knobs.
+    // Shared geometry for the compact, frameless 4+3 drink mini-knob bank.
     private const double ConsumableMiniKnobHeight = 128.0;
     private const double ConsumableEffectsGroupTop = 300.0;
-    private const double ConsumableEffectsHeaderHeight = 24.0;
-    private const double ConsumableEffectsGroupPadding = 8.0;
-    private const double ConsumableEffectsCellGap = 6.0;
-    private const double ConsumableEffectsGroupGap = 12.0;
-    private const double ConsumableEffectsInlineMinimumWidth = 940.0;
-    private const double ConsumableEffectsGroupHeight =
-        ConsumableEffectsHeaderHeight + ConsumableMiniKnobHeight + 8.0;
+    private const double ConsumableEffectsHeaderHeight = 18.0;
+    private const double ConsumableEffectsMaxCellWidth = 148.0;
+    private const double ConsumableEffectsCellGap = 8.0;
+    private const double ConsumableEffectsRowGap = 6.0;
+    private const double ConsumableEffectsFooterLine = 12.0;
 
     private static double ConsumableTimelineHeight(double width)
-    {
-        var bankWidth = Math.Min(980.0, Math.Max(460.0, width - 34.0) - 24.0);
-        return ConsumableEffectsGroupTop +
-            (bankWidth >= ConsumableEffectsInlineMinimumWidth
-                ? ConsumableEffectsGroupHeight
-                : 2.0 * ConsumableEffectsGroupHeight + ConsumableEffectsGroupGap)
-            + 12.0;
-    }
+        => ConsumableEffectsGroupTop +
+            2.0 * (ConsumableEffectsHeaderHeight + ConsumableMiniKnobHeight) +
+            3.0 * ConsumableEffectsFooterLine + ConsumableEffectsRowGap + 8.0;
     // Reserved space for plot ticks plus three independently readable stage lines.
     private const double HungerProfileHeight = 344.0;
     // The read-only hunger stage strip sits inside the SAME frame as the
@@ -6683,7 +6638,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         Brush text, Brush muted, Brush border, Brush accent, Brush panel,
         Brush effectBrush)
     {
-        // The enclosing WATER / ENERGY DRINK group owns the only frame.
+        // The enclosing panel owns the frame; this dial has no individual box.
         var active = parameter.IsControlEnabled;
         var title = CreateText(caption, card.Width < 166.0 ? 9.0 : 9.8,
             active ? text : muted, FontWeights.Bold,
