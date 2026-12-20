@@ -142,6 +142,11 @@ for original in (1.0, 0.10, 0.05, 0.04):
     for reduction, ratio in ((0, 1.0), (0.25, .75), (0.50, .5), (0.75, .25), (1.0, 0)):
         chance = round(original * (1.0 - reduction), 6)
         assert abs(chance - original * ratio) < 1e-10
+# 2026-12-20: installed ZoneWatch name (no browser "(1)") and empty-domain skip.
+required(writer, 'new AuditedPak("ZoneWatchStalker2-Windows-NewContent.pak",', "ZoneWatch installed PAK name")
+assert "NewContent(1).pak" not in writer, "browser download suffix must not be an expected PAK name"
+assert writer.index("branches.Length == 0") < writer.index("Invalid audited source Chance"), \
+    "empty domain must be skipped before source Chance validation"
 print("[OK] 0-100% world and corpse mod Chance reduction, 0% neutral, 100% branch removal;")
 print("     exact PAKs, isolated pools, 48/55 NPC roots, Knives 16 world + 55 corpse,")
 print("     UI, old preset migration, native 399-lock.")

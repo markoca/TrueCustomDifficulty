@@ -255,7 +255,7 @@ Append `002 — <Mod>`, `003 — <Mod>`, etc. Use the same columns, evidence sta
 **2026-11-15 UPDATE:** The previous compression-related PENDING status below is **superseded** by the decoded-source domain-resolution addendum at the end of this entry. TRADER and OPEN_WORLD paths are now classified. The historic initial audit remains for provenance; it is not the current status.
 
 **Audit date:** 2026-11-15  
-**Supplied source:** `ZoneWatchStalker2-Windows-NewContent(1).pak`, **25,481 bytes**; **SHA-256** `df9a997ed67c3f3871778c5d6fbb18cc11721b2205cb1915ce719eb2a0caf466`.  
+**Supplied source:** `ZoneWatchStalker2-Windows-NewContent(1).pak` (browser download copy; the installed name is `ZoneWatchStalker2-Windows-NewContent.pak`, re-verified byte-identical on 2026-12-20), **25,481 bytes**; **SHA-256** `df9a997ed67c3f3871778c5d6fbb18cc11721b2205cb1915ce719eb2a0caf466`.  
 **Scope:** this *one* user-supplied PAK, inspected read-only. No matching UCAS/UTOC or other distribution files were supplied. The suffix `(1)` is the upload filename; do not interpret it as a mod version or load order.  
 **Provenance:** Unreal PAK **version 11**, mount point `../../../Stalker2/`, **22 file entries**. PAK primary index SHA-1, full directory index SHA-1, path-hash index SHA-1, and all per-entry compressed/uncompressed payload SHA-1 digests were successfully checked. No encrypted index. The compression method table identifies **Oodle**. No archive corruption found in the available evidence.
 
@@ -1222,4 +1222,12 @@ Unlike AR Goggles, this mod uses the correct `SultanskTrader_TradeItemGenerator`
 **Routes:** 18 `{bpatch}` roots adding branch `SleepingBags`, Chance `1`, count 1 (Rostok Armor count 2): Zalesie, ChemicalPlant, NewbeeVillage (Newbie); Terikon, Asylum, Ikar, Sultansk, Shevchenko (Experienced); Malakhit, CementPlant, Suska, Eger, RedForest, Selma, Varta, RostokArmor (Veteran); Yanov, Pripyat (Master). **All TRADER.NAMED; no stash, NPC, mutant or container root.** The Override `ObjPrototypes` patch only sets the player's `SleepParamsSID`.
 
 **TCD decision:** **not eligible** for the World/Corpse MOD ITEMS sliders and deliberately absent from `AuditedLootMods`. Supporting it requires a new TRADER-domain mod slider (out of the current two-slider scope).
+
+---
+
+## Writer fix 2026-12-20 — ZoneWatch installed name and empty corpse domain
+
+User build with ZoneWatch installed failed with *"expected exactly one ZoneWatchStalker2-Windows-NewContent(1).pak"*. The audited `AuditedPak` name had kept the browser `(1)` download suffix of the audit copy. The user's installed `ZoneWatchStalker2-Windows-NewContent.pak` (25,481 bytes) has the audited SHA-256 `df9a997e…f466`, so only the expected name was wrong; it is now `ZoneWatchStalker2-Windows-NewContent.pak`.
+
+Renaming the file to add `(1)` then surfaced a second bug: *"Invalid audited source Chance for ZoneWatch"*. With the CORPSE slider above 0%, `ScaleBranches` validated the source Chance before noticing ZoneWatch has **no corpse branches** (source Chance `0.0`). It now returns early for an empty domain, so ZoneWatch and AR Goggles (also world-only) are simply skipped for CORPSE. Validation for mods that do have branches is unchanged.
 

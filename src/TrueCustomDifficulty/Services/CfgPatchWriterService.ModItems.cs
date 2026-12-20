@@ -172,7 +172,9 @@ public sealed partial class CfgPatchWriterService
             "ZoneWatch",
             new[]
             {
-                new AuditedPak("ZoneWatchStalker2-Windows-NewContent(1).pak",
+                // Installed name. The 2026-11-15 audit copy carried a browser "(1)"
+                // download suffix; the hash below is that same PAK.
+                new AuditedPak("ZoneWatchStalker2-Windows-NewContent.pak",
                     "df9a997ed67c3f3871778c5d6fbb18cc11721b2205cb1915ce719eb2a0caf466")
             },
             new[]
@@ -302,7 +304,9 @@ public sealed partial class CfgPatchWriterService
             void ScaleBranches(
                 (string Root, string Branch)[] branches, double removal, double sourceChance)
             {
-                if (removal <= 0.0)
+                // A mod with no route in this domain (ZoneWatch corpse, AR
+                // Goggles corpse) has nothing to scale and no source Chance.
+                if (removal <= 0.0 || branches.Length == 0)
                     return;
                 if (sourceChance <= 0.0 || sourceChance > 1.0)
                     throw new InvalidDataException("Invalid audited source Chance for " + mod.Name);
