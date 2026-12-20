@@ -99,7 +99,7 @@ required(world_ui, 'new("loot.worldAmmoCratesRemoved"', "world source anchor")
 required(npc_ui, 'P("loot.npcCorpseBonus")', "corpse source anchor")
 mod_audit = read("docs/MOD-AUDIT.md")
 for mod in ("ZoneWatch", "Backpacks Pack", "Repair System", "AR Goggles Pack",
-            "Project Itemization Reborn"):
+            "Knives Pack", "PNR Sleeping Bags", "Project Itemization Reborn"):
     required(mod_audit, mod, "audited mod rationale roster")
 required(mod_audit, "Percentage-based MOD ITEMS removal", "original source audit")
 for source in ("docs/UI-DESIGN-LOCK.md", "docs/VISUAL-CONTROL-SYSTEM.md"):
@@ -113,8 +113,27 @@ for name, expected in (("BackpackCorpseRoots", 48), ("RepairCorpseRoots", 55)):
     assert len(roots) == len(set(roots)) == expected, (name, len(roots))
 names = re.findall(r'new\(\s*"([^"]+)",\s*new\[\]', writer)
 assert names == ["ZoneWatch", "PointOfNoReturn-BackpacksPack",
-                 "PointOfNoReturn-RepairSystem", "PointOfNoReturn-ArGogglesPack"], names
-for source in ("1.0, 0.0", "0.10, 0.10", "0.05, 0.04", "0.05, 0.0"):
+                 "PointOfNoReturn-RepairSystem", "PointOfNoReturn-ArGogglesPack",
+                 "PointOfNoReturn-KnivesPack"], names
+# Audit 008: Knives Pack — 16 world stash roots (4 GamePass + 12 rank-tier
+# wrappers) and the exact 55 Repair System GeneralNPC roots, branch KnivesPack.
+match = re.search(r"private static readonly string\[\] KnivesWorldRoots =\s*\{(.*?)\n    \};", writer, re.S)
+assert match, "Missing KnivesWorldRoots"
+knives_world = re.findall(r'"([A-Za-z0-9_]+)"', match[1])
+assert len(knives_world) == len(set(knives_world)) == 16, knives_world
+assert sum(r.startswith("GamePass_Stash_") for r in knives_world) == 4
+assert sorted(r for r in knives_world if r.startswith("Stash_")) == sorted(
+    "Stash_%s_%s" % (t, k) for t in ("Cheap", "Medium", "Expensive")
+    for k in ("Newbie", "Experienced", "Veteran", "Master"))
+required(writer, 'KnivesWorldRoots.Select(root => (root, "KnivesPack")).ToArray()', "knives world branch")
+required(writer, 'RepairCorpseRoots.Select(root => (root, "KnivesPack")).ToArray()', "knives corpse branch")
+required(writer, "e0e0b495de4a3b12e6a32f1117dd6b9aeaad2624b51a2da0843417813cb2c96a", "knives NewContent hash")
+required(writer, "122cf77e4b6af5442ea3f899bb1aee74978f301fbaa24a5c1f613402733d7b4b", "knives Override hash")
+assert "PointOfNoReturn-SleepingBags\"," not in writer, "trader-only Sleeping Bags must not join world/corpse sliders"
+for text in ("AR Goggles Pack; \"", "Point of No Return — Knives Pack.\\n"):
+    required(vm, text, "rationale lists Knives Pack")
+assert vm.count("Point of No Return — Knives Pack.") == 2, "world + corpse rationale"
+for source in ("1.0, 0.0", "0.10, 0.10", "0.05, 0.04", "0.05, 0.0", "0.05, 0.05"):
     required(writer, source, "source-verified Chance by mod/domain")
 required(writer, "DugaRadar_Officer", "corrected ZoneWatch world root")
 assert "Promzona_AhropromResearchInstitute_StashGenerator3_1B259E604F001F533511BD889B771B3C\", \"ZST_SignalmanHold207" not in writer
@@ -124,4 +143,5 @@ for original in (1.0, 0.10, 0.05, 0.04):
         chance = round(original * (1.0 - reduction), 6)
         assert abs(chance - original * ratio) < 1e-10
 print("[OK] 0-100% world and corpse mod Chance reduction, 0% neutral, 100% branch removal;")
-print("     exact PAKs, isolated pools, 48/55 NPC roots, UI, old preset migration, native 399-lock.")
+print("     exact PAKs, isolated pools, 48/55 NPC roots, Knives 16 world + 55 corpse,")
+print("     UI, old preset migration, native 399-lock.")

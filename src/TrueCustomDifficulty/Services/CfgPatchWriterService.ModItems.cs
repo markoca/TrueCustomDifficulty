@@ -30,6 +30,28 @@ public sealed partial class CfgPatchWriterService
         "GamePass_Stash_ItemGenerator_Rare"
     };
 
+    // Knives Pack (audit 008) also patches the twelve vanilla rank-tier stash
+    // wrappers. Only the mod-added named KnivesPack branch is ever touched.
+    private static readonly string[] KnivesWorldRoots =
+    {
+        "GamePass_Stash_ItemGenerator_Cheap",
+        "GamePass_Stash_ItemGenerator_Common_Var1",
+        "GamePass_Stash_ItemGenerator_Common_Var2",
+        "GamePass_Stash_ItemGenerator_Rare",
+        "Stash_Cheap_Newbie",
+        "Stash_Cheap_Experienced",
+        "Stash_Cheap_Veteran",
+        "Stash_Cheap_Master",
+        "Stash_Medium_Newbie",
+        "Stash_Medium_Experienced",
+        "Stash_Medium_Veteran",
+        "Stash_Medium_Master",
+        "Stash_Expensive_Newbie",
+        "Stash_Expensive_Experienced",
+        "Stash_Expensive_Veteran",
+        "Stash_Expensive_Master"
+    };
+
     private static readonly string[] BackpackCorpseRoots =
     {
         "GeneralNPC_Neutral_CloseCombat_ItemGenerator",
@@ -197,7 +219,23 @@ public sealed partial class CfgPatchWriterService
             },
             GamePassStashRoots.Select(root => (root, "ArGoggles")).ToArray(),
             Array.Empty<(string, string)>(),
-            0.05, 0.0)
+            0.05, 0.0),
+        // Audit 008 (2026-12-20). The 55 corpse roots are the exact same set
+        // as Repair System's; the branch name KnivesPack keeps them distinct.
+        // PointOfNoReturn-SleepingBags (audit 009) is trader-only and is
+        // deliberately absent: it has no world or corpse generator route.
+        new(
+            "PointOfNoReturn-KnivesPack",
+            new[]
+            {
+                new AuditedPak("PointOfNoReturn-KnivesPackStalker2-Windows-NewContent.pak",
+                    "e0e0b495de4a3b12e6a32f1117dd6b9aeaad2624b51a2da0843417813cb2c96a"),
+                new AuditedPak("PointOfNoReturn-KnivesPackStalker2-Windows-OverrideContent.pak",
+                    "122cf77e4b6af5442ea3f899bb1aee74978f301fbaa24a5c1f613402733d7b4b")
+            },
+            KnivesWorldRoots.Select(root => (root, "KnivesPack")).ToArray(),
+            RepairCorpseRoots.Select(root => (root, "KnivesPack")).ToArray(),
+            0.05, 0.05)
     };
 
     private static int WriteAuditedModItemRemovals(

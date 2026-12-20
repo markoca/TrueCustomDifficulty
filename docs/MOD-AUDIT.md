@@ -6,14 +6,14 @@
 
 | Board / optional preset sidecar (fraction 0–1) | Affected audited mods | Native source Chance before reduction |
 |---|---|---|
-| WORLD LOOT DEPLETION / `worldModItemsRemoval` | ZoneWatch; Point of No Return — Backpacks Pack; Point of No Return — Repair System; Point of No Return — AR Goggles Pack | ZoneWatch `1`; Backpacks `0.10`; Repair System `0.05`; AR Goggles `0.05` |
-| NPC LOOT & EQUIPMENT / `corpseModItemsRemoval` | Point of No Return — Backpacks Pack; Point of No Return — Repair System | Backpacks `0.10`; Repair System `0.04` |
+| WORLD LOOT DEPLETION / `worldModItemsRemoval` | ZoneWatch; Point of No Return — Backpacks Pack; Point of No Return — Repair System; Point of No Return — AR Goggles Pack; Point of No Return — Knives Pack | ZoneWatch `1`; Backpacks `0.10`; Repair System `0.05`; AR Goggles `0.05`; Knives `0.05` |
+| NPC LOOT & EQUIPMENT / `corpseModItemsRemoval` | Point of No Return — Backpacks Pack; Point of No Return — Repair System; Point of No Return — Knives Pack | Backpacks `0.10`; Repair System `0.04`; Knives `0.05` |
 
 **Writer semantics:** for the matching exact original PAK hashes, at any intermediate removal percentage `r` (0–1), write `Chance = sourceChance × (1 − r)` in the single relevant mod-added named generator branch's `ItemGenerator/<branch>/PossibleItems/[0]/Chance`. The original `[*]` append is the only leaf in each newly-added named branch; the patch references its final `[0]` entry. **0%** emits no patch for mod items. **100%** removes the corresponding mod-added named branch using `removenode`. The source mod PAKs, other original branch fields, native loot, nested/shared mod item pools, merchant generator branches and opposite loot domain remain unchanged. Do not interpret this `Chance` as the final observed probability of a given NPC having the item or a guaranteed item in a cache; upstream rolls and ranks still apply.
 
 **Preset compatibility:** `worldModItemsRemoval` and `corpseModItemsRemoval` are new optional numeric fraction sidecars, not fake entries in the frozen 359-native-source catalog or factory presets. Loading a prior binary preset migrates `worldModItemsBlocked=true` / `corpseModItemsBlocked=true` to 100%; `false` or absent fields to 0%. Explicit new fractions take precedence. Only the numeric fields are saved in new presets. Values outside `[0,1]` or non-finite values are rejected. Two independent slider controls share the same native WPF slider system (not five physical-world reduction lanes).
 
-**Scope and safety:** Only the four audited matching PAK families are supported. Project Itemization Reborn is **not** supported because of `{bskipref}` and shared weighted/PackOfItems branches: a non-zero MOD ITEMS slider with PIR installed rejects the build before emitting its patch. Missing, incomplete or hash-mismatching matching PAKs must not be silently patched; a nonzero slider requires at least one matching mod in the chosen domain. OXA Standard and Sleeping Bag have no evidenced eligible world/corpse route. The proper ZoneWatch `ZST_SignalmanHold207` source root is `DugaRadar_Officer'sQuarters_StashGenerator1_D729B70449C0E7FDE1D0C8A18659D10C`, not the Ahroprom stash (the latter holds `ZST_LabSentinel207` only). Source extracted from the exact original PAK, not inferred from item names.
+**Scope and safety:** Only the five audited matching PAK families are supported (Knives Pack added 2026-12-20, audit 008). Project Itemization Reborn is **not** supported because of `{bskipref}` and shared weighted/PackOfItems branches: a non-zero MOD ITEMS slider with PIR installed rejects the build before emitting its patch. Missing, incomplete or hash-mismatching matching PAKs must not be silently patched; a nonzero slider requires at least one matching mod in the chosen domain. OXA Standard, Sleeping Bag (001) and PNR Sleeping Bags (009) have no evidenced eligible world/corpse route; they are trader-only. The proper ZoneWatch `ZST_SignalmanHold207` source root is `DugaRadar_Officer'sQuarters_StashGenerator1_D729B70449C0E7FDE1D0C8A18659D10C`, not the Ahroprom stash (the latter holds `ZST_LabSentinel207` only). Source extracted from the exact original PAK, not inferred from item names.
 
 **Acceptance still open:** actual 2.1 CFG load order and merge of the mod's own `{bpatch}` named branch with TCD's nested `{bpatch}` Chance assignment, `[*]` materialization as `[0]`, real spawn/drop frequency and third-party mod interactions require in-game validation. Static test: `python3 tools/audit_mod_loot_sidecars_21.py`. No files of the installed third-party mods are modified.
 
@@ -92,6 +92,8 @@ Every audited generator **route**, including nested/shared routes, must carry:
 | **005 OXA Standard** | **Yes:** native T2/T3/T4 attachment roots plus NATO Rostok trader root; **76** unique OXA-new SIDs have evidenced trader reachability (32 original mixed SID occurrences are not OXA-new) | **No source-backed open-world generator route** | `OXATrade_LaserAdvancedGenerator` and its 4 unique new item SIDs are **DISCONNECTED** from native trader roots in supplied CFGs. `Arena_R3_Generator` is **OUT_OF_SCOPE** as arena/test generation |
 | **006 Project Itemization Reborn** | **Yes:** **39** named trader/medic/bartender roots + **9** generic NPC trade roots | **Yes:** **25** human NPC loot roots, **50** zombie roots (`NPC_LOOT`), **14** mutant roots (`MUTANT_LOOT`), **3** GamePass stash roots (`STASH`), **23** destructible roots and **12** weighted `PackOfItemsGroup` roots (`CONTAINER`) | **113** distinct PIR SIDs reachable from some native item-generator root (union, **not** separate counts per domain). Two prologue/quest generator roots **OUT_OF_SCOPE**; one other native root **PENDING**; 6 disconnected prototype SIDs and absent `PIR_StashClues_*` roots cannot be assumed active. 21 direct MoneyBriefcase actor placements **OUT_OF_SCOPE** |
 | **007 AR Goggles Pack** | **Yes:** **15** valid named trader generator roots joined to vanilla 2.1; **1** `Trader_Sultansk_TradePrototype` patch is **PENDING/likely mis-targeted**, not a verified item generator root | **Yes:** **4** `GamePass_Stash_*` roots (`STASH`) | All **3** goggle SIDs are in the 4 mod-owned tier pools reachable from both domains; no NPC or mutant loot route was found in the supplied CFG. A global pool-leaf OFF cannot implement independent TRADER/WORLD switches |
+| **008 PNR Knives Pack** | **Yes:** **20** named trader generator roots (rank pools, Chance `1`, 2–5 count) + **1** `GeneralNPC_TradeItemGenerator` (`KnifeTraderPool`, Chance `0.15`, `TRADER.GENERIC`) | **Yes:** **16** stash roots (`STASH`: 4 `GamePass_Stash_*` + 12 `Stash_{Cheap,Medium,Expensive}_{rank}`), **55** `GeneralNPC_*_ItemGenerator` (`NPC_LOOT`); all via `KnifeLootPool` at Chance `0.05` | World/corpse routes use `KnifeLootPool` → `KnifeLootTier1Pool`/`KnifeLootTier2Pool`, which are **not** used by traders, so World/Corpse sliders never touch trader stock. `UniqueKnife` and `KitchenKnife` have no generator route; `KitchenKnife` is 3 direct `SpawnActor` world pickups (**OUT_OF_SCOPE**) |
+| **009 PNR Sleeping Bags** | **Yes:** **18** named trader generator roots, branch `SleepingBags`, Chance `1` (Rostok Armor: count 2) | **No source-backed open-world generator route** | All 3 SIDs live only in four trader rank pools. **Not eligible** for the World/Corpse MOD ITEMS sliders; a future TRADER slider would be required |
 
 **Future audits:** add the same TRADER / OPEN_WORLD / PENDING matrix immediately in each new numbered entry, then record per-route exact SIDs and evidence; **do not** infer or force two categories for a mod without confirmed links. When generator CFG extraction later completes for 002/003, update this table and the corresponding numbered audit without overwriting the historical evidence or conflating absence of evidence with absence of generation.
 
@@ -1122,3 +1124,102 @@ This patch root is named like a **TradePrototype**, not an ItemGeneratorPrototyp
 - [ ] When ON/OFF is implemented, test each of the three SIDs independently across all four pools and merchant/stash routes; OFF prevents **future** generator production, ON leaves original weights/Chances intact. Preserve all vanilla and nonselected mod items.
 
 **Status:** complete CFG-level audit, three source-backed spawn-eligible goggles, 19 native generator target matches (15 vendor + 4 stash), one likely bad Sultansk patch target. **Game runtime acceptance and TCD mod-enabled writer/UI implementation remain pending.** This audit is documentation-only; no gameplay code, presets, UI or original mod archives modified.
+
+---
+
+## 008 — Point of No Return: Knives Pack
+
+**Audit date:** 2026-12-20. **Source:** the exact two user-supplied PAKs (archive `PointOfNoReturn-KnivesPack 3304 1.0`), read-only. **Feature scope:** item-generator ALLOW / REDUCE / BLOCK only.
+
+### Verified archive provenance and extraction
+
+| Source archive | Bytes | SHA-256 | PAK mount | Contents |
+|---|---:|---|---|---|
+| `PointOfNoReturn-KnivesPackStalker2-Windows-NewContent.pak` | 23,796 | `e0e0b495de4a3b12e6a32f1117dd6b9aeaad2624b51a2da0843417813cb2c96a` | `../../../Stalker2/Mods/PointOfNoReturn-KnivesPack/` | 16 entries: 14 CFGs, `.uplugin`, `AssetRegistry.bin` |
+| `PointOfNoReturn-KnivesPackStalker2-Windows-OverrideContent.pak` | 4,005 | `122cf77e4b6af5442ea3f899bb1aee74978f301fbaa24a5c1f613402733d7b4b` | `../../../Stalker2/Content/GameLite/GameData/` | 4 entries: CoreVariables patch, BoolProvider patch, ItemGenerator patch, MeleeWeapon patch |
+
+Both archives are PAK v11; the primary-index SHA-1 was verified against the footer. All CFGs were decoded in full, including the Oodle/Kraken entries. Descriptor: `FriendlyName = PointOfNoReturn-KnivesPack`, `VersionName = 1.0`, `CreatedBy = PNR Team`, plugins `PointOfNoReturn-MCM` (optional) and `PointOfNoReturn-UI-CustomMenuItem` (required).
+
+| Generator CFG | Uncompressed bytes | SHA-256 of decoded CFG |
+|---|---:|---|
+| NewContent: `Content/GameLite/ModGameData/PointOfNoReturn-KnivesPack/ItemGeneratorPrototypes/KnifeItemGenerators.cfg` | 8,052 | `a84944b7722f6a6d7f8f1d3890aa1777648b21bcb1c23e683e5e93c774bb9cc4` |
+| NewContent: `.../ItemPrototypes/KnifePrototypes.cfg` | 4,285 | `76df4577091465fcfe46b425467c3b6eb3fbdd20c0a604140e384584f899cb03` |
+| OverrideContent: `ItemGeneratorPrototypes/zKnivesPackGeneratorsPatch.cfg` | 59,929 | `4877f738b28dbd5e45648066eaf7920855f91c4cd3ccd9cb524da33cf3469fa4` |
+
+### Item identities
+
+Ten knives inherit the mod's `KnifeTemplate` (`refurl=@BaseGame/ItemPrototypes.cfg;refkey=[0]`): `DefaultKnife`, `FoldingKnife`, `VagabondKnife`, `BayonetKnife`, `HuntingKnife`, `CombatKnife`, `ScoutKnife`, `UniqueKnife`, `HomemadeKnife`, `KitchenKnife`. Costs/weights are identity evidence only.
+
+### Eight mod-owned generator pools
+
+All pools are `{refurl=@BaseGame/ItemGeneratorPrototypes.cfg;refkey=[0]}` with `Category = EItemGenerationCategory::Junk` and only mod knives (no vanilla leaf).
+
+| Pool | Items (Weight) |
+|---|---|
+| `KnifeNewbiePool` | Default 50, Folding 40, Hunting 10 |
+| `KnifeExperiencedPool` | Default 30, Folding 25, Hunting 20, Vagabond 15, Combat 10 |
+| `KnifeVeteranPool` | Folding 10, Hunting 20, Vagabond 20, Combat 25, Scout 15, Bayonet 10 |
+| `KnifeMasterPool` | Hunting 10, Vagabond 20, Combat 25, Scout 25, Bayonet 20 |
+| `KnifeTraderPool` | Default 60, Folding 40 |
+| `KnifeLootTier1Pool` | Homemade 35, Default 30, Folding 25, Hunting 10 |
+| `KnifeLootTier2Pool` | Folding 30, Hunting 30, Vagabond 30, Combat 10 |
+| `KnifeLootPool` | `KnivesTier1` (Newbie/Experienced) → Tier1 pool; `KnivesTier2` (Veteran/Master) → Tier2 pool |
+
+### Ninety-two native-root patches
+
+`zKnivesPackGeneratorsPatch.cfg` has **92** top-level `{bpatch}` roots; each adds exactly one named branch `KnivesPack` (`SubItemGenerator`, all four ranks, `bAllowSameCategoryGeneration = true`) with **one** `PossibleItems/[*]` leaf.
+
+| Domain | Roots | Referenced pool | Chance | Count |
+|---|---:|---|---:|---|
+| `OPEN_WORLD.STASH` | 4 `GamePass_Stash_ItemGenerator_{Cheap,Common_Var1,Common_Var2,Rare}` | `KnifeLootPool` | 0.05 | 1 |
+| `OPEN_WORLD.STASH` | 12 `Stash_{Cheap,Medium,Expensive}_{Newbie,Experienced,Veteran,Master}` | `KnifeLootPool` | 0.05 | 1 |
+| `OPEN_WORLD.NPC_LOOT` | 55 `GeneralNPC_*_ItemGenerator` — **identical set** to Repair System's 55 corpse roots | `KnifeLootPool` | 0.05 | 1 |
+| `TRADER.NAMED` | Zalesie, ChemicalPlant, NewbeeVillage | `KnifeNewbiePool` | 1 | 2–4 |
+| `TRADER.NAMED` | Terikon, Asylum, Ikar, Sultansk, Shevchenko | `KnifeExperiencedPool` | 1 | 2–4 |
+| `TRADER.NAMED` | Malakhit, CementPlant, Suska, Eger, RedForest, Selma, Varta, RostokArmor, RostokNato, RostokSoviet | `KnifeVeteranPool` | 1 | 3–5 |
+| `TRADER.NAMED` | Yanov, Pripyat | `KnifeMasterPool` | 1 | 3–5 |
+| `TRADER.GENERIC` | `GeneralNPC_TradeItemGenerator` | `KnifeTraderPool` | 0.15 | 1 |
+
+Unlike AR Goggles, this mod uses the correct `SultanskTrader_TradeItemGenerator` root.
+
+**Domain isolation: PASS.** `KnifeLootPool` and its two tier pools are reachable only from the 16 stash + 55 NPC roots; trader roots use the separate rank/trader pools. The World/Corpse sliders therefore edit only `ItemGenerator/KnivesPack/PossibleItems/[0]/Chance` on those 71 roots and never affect knife trader stock.
+
+**Out of scope / no generator route:** `UniqueKnife` is in no pool. `KitchenKnife` is in no pool; it appears only as three direct `SpawnActorPrototypes/WorldMap_WP` item placements (`ESpawnType::Item`, `ItemSID = KitchenKnife`). The quest nodes (`KnifeEquipSystem`, `KnivesPackTutorials`) and the `MeleeWeaponPrototypes`/`CoreVariables` patches are mod mechanics, not item generation.
+
+### TCD integration (implemented 2026-12-20)
+
+`CfgPatchWriterService.ModItems.cs` → `AuditedLootMods` entry `PointOfNoReturn-KnivesPack`: exact two PAK hashes, `KnivesWorldRoots` (16) × branch `KnivesPack` at source Chance `0.05`, `RepairCorpseRoots` (55) × branch `KnivesPack` at source Chance `0.05`. Same semantics as other audited mods: `Chance = 0.05 × (1 − r)`, 100% → `removenode` of the `KnivesPack` branch only.
+
+**Operation risks (open):** the 12 `Stash_*_<rank>` wrappers are shared with one `TestMap_Balance` actor and TCD redirects normal-world consumers to TCD-owned rank wrapper aliases (see `docs/generators/CHEAP-STASH-PRODUCTION-FANOUT.md`); whether the mod's `KnivesPack` sibling survives into those aliases depends on BPatch/inheritance order — the same open question as for GamePass roots in audits 003/004/007. TCD only edits the mod-added branch, never vanilla wrapper leaves. Corpse roots are shared with Repair System and Backpacks; branch names differ.
+
+### Runtime acceptance checklist (NOT YET RUN)
+
+- [x] Validate both PAK v11 indexes and decode all CFGs; enumerate 92 roots and 8 pools.
+- [x] Prove World/Corpse loot pools are disjoint from trader pools.
+- [ ] In game 2.1 without TCD: confirm knives appear in stashes and human corpses at low rate.
+- [ ] With TCD MOD ITEMS World/Corpse at 50% and 100%: confirm reduced / no knives in new stashes and corpses, and unchanged trader knife stock.
+- [ ] With TCD stash redirects active: confirm the `KnivesPack` branch is present in TCD rank-wrapper aliases.
+
+---
+
+## 009 — Point of No Return: Sleeping Bags (PNR Sleeping Bags)
+
+**Audit date:** 2026-12-20. **Source:** the exact two user-supplied PAKs (archive `PointOfNoReturn-SleepingBags 3544 1.0`), read-only. This is a different mod from audit 001 (`Sleeping_Bag` by hwk).
+
+| Source archive | Bytes | SHA-256 | PAK mount |
+|---|---:|---|---|
+| `PointOfNoReturn-SleepingBagsStalker2-Windows-NewContent.pak` | 16,955 | `70c55d193fee80d6f18130b67844af07f08182279870b01f7bc7055488ffb7a2` | `../../../Stalker2/Mods/PointOfNoReturn-SleepingBags/` |
+| `PointOfNoReturn-SleepingBagsStalker2-Windows-OverrideContent.pak` | 1,833 | `27c2f97dd542cb1f4523e2f00ed6b0fefbb27e5d89cbd73991661b6b03e5eee2` | `../../../Stalker2/Content/GameLite/GameData/` |
+
+| Generator CFG | Uncompressed bytes | SHA-256 of decoded CFG |
+|---|---:|---|
+| NewContent: `.../ItemGeneratorPrototypes/SleepingBagsItemGeneratorPrototypes.cfg` | 3,635 | `f5278c05acd5a94d7ecc6b32ccb16bdd5cc8cd6a78b38bf182193be11eeb4578` |
+| NewContent: `.../ItemPrototypes/SleepingBagsItemPrototypes.cfg` | 2,914 | `fe42d10efc117fa0d3e5ab4c6f988bed67b1203ba7a56d984eb658d5394c5ee4` |
+| OverrideContent: `ItemGeneratorPrototypes/zSleepingBagsGeneratorPatch.cfg` | 12,969 | `444cbdb2cd46bd02d328217d81a5e4943eaf0d95d58141d394b09f75882dae20` |
+
+**Items:** `OldSleepingBag`, `ArmySleepingMat`, `ArmySleepingBag` (from `SleepingBagsTemplate` → `TemplateConsumable`). **Pools** (`Consumable`): Newbie (Old 80, Mat 20), Experienced (Old 40, Mat 50, Army 10), Veteran (Old 10, Mat 50, Army 40), Master (Mat 30, Army 70).
+
+**Routes:** 18 `{bpatch}` roots adding branch `SleepingBags`, Chance `1`, count 1 (Rostok Armor count 2): Zalesie, ChemicalPlant, NewbeeVillage (Newbie); Terikon, Asylum, Ikar, Sultansk, Shevchenko (Experienced); Malakhit, CementPlant, Suska, Eger, RedForest, Selma, Varta, RostokArmor (Veteran); Yanov, Pripyat (Master). **All TRADER.NAMED; no stash, NPC, mutant or container root.** The Override `ObjPrototypes` patch only sets the player's `SleepParamsSID`.
+
+**TCD decision:** **not eligible** for the World/Corpse MOD ITEMS sliders and deliberately absent from `AuditedLootMods`. Supporting it requires a new TRADER-domain mod slider (out of the current two-slider scope).
+
