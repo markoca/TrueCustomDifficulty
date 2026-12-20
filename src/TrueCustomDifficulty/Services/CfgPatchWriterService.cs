@@ -3794,6 +3794,11 @@ public sealed partial class CfgPatchWriterService
             return root;
         }
 
+        // Look up a root another writer already emitted, without creating it.
+        public bool TryGetRoot(string prototype,
+            [System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out PatchNode node)
+            => _roots.TryGetValue(prototype, out node);
+
         public PatchNode GetOrAddReferencedRoot(string prototype, string refUrl, string refKey)
         {
             if (!_roots.TryGetValue(prototype, out var node))

@@ -10,6 +10,9 @@ namespace TrueCustomDifficulty.Services;
 /// Strict, source-audited percentage reduction of mod-added generator Chance.
 /// No installed third-party content is copied, unpacked or edited. An unmatched
 /// version fails closed instead of claiming to affect that mod's loot.
+/// TCD's own full-template stash clones receive the audited mod branches
+/// (recreated from audit data, scaled by WORLD) so redirected stashes keep
+/// the same mod items as native ones.
 /// </summary>
 public sealed partial class CfgPatchWriterService
 {
@@ -20,7 +23,54 @@ public sealed partial class CfgPatchWriterService
         (string Root, string Branch)[] WorldBranches,
         (string Root, string Branch)[] CorpseBranches,
         double WorldSourceChance,
-        double CorpseSourceChance);
+        double CorpseSourceChance,
+        ModStashBranch[]? StashCloneBranches = null);
+
+    // Exact shape of one mod-added named branch on a native stash generator,
+    // copied field-for-field from the audited OverrideContent CFG. Used only to
+    // re-create that branch inside TCD's own full-template stash clones.
+    private sealed record ModStashBranch(
+        string Root,
+        string Branch,
+        string Pool,
+        double SourceChance,
+        int MinCount,
+        int MaxCount,
+        string Category = "EItemGenerationCategory::SubItemGenerator",
+        string PlayerRank = AllRanks,
+        bool AllowSameCategoryGeneration = true);
+
+    private const string AllRanks =
+        "ERank::Newbie, ERank::Experienced, ERank::Veteran, ERank::Master";
+
+    // TCD stash production clones are NEW full templates (refkey=[0]); they do
+    // not inherit native roots, so mod {bpatch} branches never reach them.
+    // Each clone lists the native roots whose branches it must carry, own
+    // root first. Rank wrappers inherit their GamePass parent in vanilla
+    // (refkey=GamePass_Stash_ItemGenerator_*), so their clones carry both.
+    private static readonly (string Clone, string[] Sources)[] StashCloneSources = BuildStashCloneSources();
+
+    private static (string Clone, string[] Sources)[] BuildStashCloneSources()
+    {
+        var tiers = new[]
+        {
+            ("Cheap", "GamePass_Stash_ItemGenerator_Cheap"),
+            ("Medium", "GamePass_Stash_ItemGenerator_Common_Var1"),
+            ("Expensive", "GamePass_Stash_ItemGenerator_Rare")
+        };
+        var ranks = new[] { "Newbie", "Experienced", "Veteran", "Master" };
+        var list = new List<(string, string[])>();
+        foreach (var (tier, parent) in tiers)
+        {
+            list.Add(("TCD_" + parent, new[] { parent }));
+            foreach (var rank in ranks)
+            {
+                var wrapper = $"Stash_{tier}_{rank}";
+                list.Add(("TCD_" + wrapper, new[] { wrapper, parent }));
+            }
+        }
+        return list.ToArray();
+    }
 
     private static readonly string[] GamePassStashRoots =
     {
@@ -197,7 +247,11 @@ public sealed partial class CfgPatchWriterService
             },
             GamePassStashRoots.Select(root => (root, "Backpacks")).ToArray(),
             BackpackCorpseRoots.Select(root => (root, "Backpacks")).ToArray(),
-            0.10, 0.10),
+            0.10, 0.10,
+            // Audit 003 (re-read 2026-12-20): every stash branch ->
+            // BackpackStashPoolGeneric, 0.1, 1..1.
+            GamePassStashRoots.Select(root => new ModStashBranch(
+                root, "Backpacks", "BackpackStashPoolGeneric", 0.10, 1, 1)).ToArray()),
         new(
             "PointOfNoReturn-RepairSystem",
             new[]
@@ -209,7 +263,10 @@ public sealed partial class CfgPatchWriterService
             },
             GamePassStashRoots.Select(root => (root, "RepairKits")).ToArray(),
             RepairCorpseRoots.Select(root => (root, "RepairKits")).ToArray(),
-            0.05, 0.04),
+            0.05, 0.04,
+            // Audit 004: every stash branch -> RepairKitStashPool, 0.05, 1..1.
+            GamePassStashRoots.Select(root => new ModStashBranch(
+                root, "RepairKits", "RepairKitStashPool", 0.05, 1, 1)).ToArray()),
         new(
             "PointOfNoReturn-ArGogglesPack",
             new[]
@@ -221,7 +278,19 @@ public sealed partial class CfgPatchWriterService
             },
             GamePassStashRoots.Select(root => (root, "ArGoggles")).ToArray(),
             Array.Empty<(string, string)>(),
-            0.05, 0.0),
+            0.05, 0.0,
+            // Audit 007 (re-read 2026-12-20): pool differs per root, 0.05, 1..1.
+            new[]
+            {
+                new ModStashBranch("GamePass_Stash_ItemGenerator_Cheap", "ArGoggles",
+                    "ArGogglesNewbiePoolGeneric", 0.05, 1, 1),
+                new ModStashBranch("GamePass_Stash_ItemGenerator_Common_Var1", "ArGoggles",
+                    "ArGogglesNewbiePoolGeneric", 0.05, 1, 1),
+                new ModStashBranch("GamePass_Stash_ItemGenerator_Common_Var2", "ArGoggles",
+                    "ArGogglesExperiencedPoolGeneric", 0.05, 1, 1),
+                new ModStashBranch("GamePass_Stash_ItemGenerator_Rare", "ArGoggles",
+                    "ArGogglesExperiencedPoolGeneric", 0.05, 1, 1)
+            }),
         // Audit 008 (2026-12-20). The 55 corpse roots are the exact same set
         // as Repair System's; the branch name KnivesPack keeps them distinct.
         // PointOfNoReturn-SleepingBags (audit 009) is trader-only and is
@@ -237,8 +306,13 @@ public sealed partial class CfgPatchWriterService
             },
             KnivesWorldRoots.Select(root => (root, "KnivesPack")).ToArray(),
             RepairCorpseRoots.Select(root => (root, "KnivesPack")).ToArray(),
-            0.05, 0.05)
+            0.05, 0.05,
+            // Audit 008: every stash branch -> KnifeLootPool, 0.05, 1..1.
+            KnivesWorldRoots.Select(root => new ModStashBranch(
+                root, "KnivesPack", "KnifeLootPool", 0.05, 1, 1)).ToArray())
     };
+
+    private const string ModItemGeneratorFile = "GameData/ItemGeneratorPrototypes.cfg";
 
     private static int WriteAuditedModItemRemovals(
         MainViewModel vm,
@@ -249,30 +323,53 @@ public sealed partial class CfgPatchWriterService
         // 0% does not write a CFG; full 100% retains exact branch removal.
         var worldRemoval = vm.WorldModItemsEnabled ? vm.WorldModItemsRemoval : 0.0;
         var corpseRemoval = vm.CorpseModItemsEnabled ? vm.CorpseModItemsRemoval : 0.0;
-        if (worldRemoval <= 0.0 && corpseRemoval <= 0.0)
+        var slidersActive = worldRemoval > 0.0 || corpseRemoval > 0.0;
+
+        // TCD stash production clones emitted earlier in this build. They
+        // replace native stash generators for redirected containers, so
+        // audited mod branches must be re-created inside them (any slider
+        // value, 0% included) or those stashes silently lose all mod items.
+        var hasCloneDocument = documents.TryGetValue(ModItemGeneratorFile, out var cloneDocument);
+        var clones = hasCloneDocument && cloneDocument is not null
+            ? StashCloneSources.Where(c => cloneDocument.TryGetRoot(c.Clone, out _)).ToArray()
+            : Array.Empty<(string Clone, string[] Sources)>();
+
+        if (!slidersActive && clones.Length == 0)
             return 0;
 
         if (string.IsNullOrWhiteSpace(modsFolder) || !Directory.Exists(modsFolder))
-            throw new InvalidDataException("MOD ITEMS removal requires a configured, accessible ~mods folder.");
+        {
+            if (slidersActive)
+                throw new InvalidDataException("MOD ITEMS removal requires a configured, accessible ~mods folder.");
+            // Without a ~mods folder no audited mod can be verified; clones
+            // stay pure TCD templates (documented in MOD-AUDIT).
+            return 0;
+        }
 
         var packagePaths = Directory.EnumerateFiles(modsFolder, "*", SearchOption.AllDirectories)
             .Where(path => path.EndsWith(".pak", StringComparison.OrdinalIgnoreCase))
             .ToArray();
-        if (packagePaths.Any(path => Path.GetFileName(path)
+        if (slidersActive && packagePaths.Any(path => Path.GetFileName(path)
                 .Contains("ProjectItemizationReborn", StringComparison.OrdinalIgnoreCase)))
             throw new InvalidDataException(
                 "Project Itemization Reborn is installed. Its bskipref / PackOfItems "
                 + "generator replacements have no safe independent mod-loot removal writer yet. "
                 + "Set both MOD ITEMS removal sliders to 0% before building; original PIR content stays untouched.");
 
+        var cloneSourceRoots = new HashSet<string>(
+            clones.SelectMany(c => c.Sources), StringComparer.Ordinal);
+
         var changes = 0;
         var worldMatches = 0;
         var corpseMatches = 0;
         var seen = new HashSet<string>(StringComparer.Ordinal);
+        var carried = new HashSet<string>(StringComparer.Ordinal);
         foreach (var mod in AuditedLootMods)
         {
-            if (!(worldRemoval > 0.0 && mod.WorldBranches.Length > 0)
-                && !(corpseRemoval > 0.0 && mod.CorpseBranches.Length > 0))
+            var needsSliders = (worldRemoval > 0.0 && mod.WorldBranches.Length > 0)
+                || (corpseRemoval > 0.0 && mod.CorpseBranches.Length > 0);
+            var needsClones = mod.WorldBranches.Any(b => cloneSourceRoots.Contains(b.Root));
+            if (!needsSliders && !needsClones)
                 continue;
 
             var candidates = packagePaths
@@ -283,22 +380,36 @@ public sealed partial class CfgPatchWriterService
             if (candidates.Length == 0)
                 continue;
 
+            // Strict when the user asked MOD ITEMS to change this mod. When
+            // only clone carry-over is needed, an unaudited version is left
+            // as before (no guessed branch is written into TCD clones).
+            string? failure = null;
             foreach (var package in mod.Packages)
             {
                 var matches = candidates
                     .Where(path => Path.GetFileName(path).Equals(package.Name, StringComparison.OrdinalIgnoreCase))
                     .ToArray();
                 if (matches.Length != 1)
-                    throw new InvalidDataException(
-                        "Unsupported or incomplete " + mod.Name
+                {
+                    failure = "Unsupported or incomplete " + mod.Name
                         + " installation: expected exactly one " + package.Name
-                        + ". No CFG was generated for changed mod item controls.");
+                        + ". No CFG was generated for changed mod item controls.";
+                    break;
+                }
                 using var stream = File.OpenRead(matches[0]);
                 var actual = Convert.ToHexString(SHA256.HashData(stream));
                 if (!actual.Equals(package.Sha256, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException(
-                        "Installed " + mod.Name + " PAK is not the audited version ("
-                        + package.Name + "). No mod-item removal BPatch was generated.");
+                {
+                    failure = "Installed " + mod.Name + " PAK is not the audited version ("
+                        + package.Name + "). No mod-item removal BPatch was generated.";
+                    break;
+                }
+            }
+            if (failure is not null)
+            {
+                if (needsSliders)
+                    throw new InvalidDataException(failure);
+                continue;
             }
 
             void ScaleBranches(
@@ -321,7 +432,7 @@ public sealed partial class CfgPatchWriterService
                     // a newly-added named branch, as verified in original PAKs.
                     if (!seen.Add(root + "|" + branch))
                         throw new InvalidDataException("Duplicate audited loot branch: " + root + "/" + branch);
-                    var document = GetDocument(documents, "GameData/ItemGeneratorPrototypes.cfg");
+                    var document = GetDocument(documents, ModItemGeneratorFile);
                     if (removal >= 1.0)
                         document.AddRemovalNode(root, new[] { "ItemGenerator" }, branch);
                     else
@@ -341,6 +452,9 @@ public sealed partial class CfgPatchWriterService
                 ScaleBranches(mod.CorpseBranches, corpseRemoval, mod.CorpseSourceChance);
                 if (mod.CorpseBranches.Length > 0) corpseMatches++;
             }
+
+            if (needsClones && cloneDocument is not null)
+                changes += CarryModBranchesIntoStashClones(mod, clones, cloneDocument, worldRemoval, carried);
         }
 
         if ((worldRemoval > 0.0 && worldMatches == 0) || (corpseRemoval > 0.0 && corpseMatches == 0))
@@ -351,5 +465,69 @@ public sealed partial class CfgPatchWriterService
                 + "No unverified mod content was changed.");
 
         return changes;
+    }
+
+    // Re-create a verified mod's stash branches inside TCD's stash clones,
+    // with the same WORLD scaling as the native roots. 100% writes nothing,
+    // which is exactly "removed" for a clone that never had the branch.
+    private static int CarryModBranchesIntoStashClones(
+        AuditedMod mod,
+        (string Clone, string[] Sources)[] clones,
+        PatchDocument document,
+        double worldRemoval,
+        ISet<string> carried)
+    {
+        var templates = mod.StashCloneBranches
+            ?? throw new InvalidDataException(
+                mod.Name + " adds stash branches to generators that TCD stash controls replace, "
+                + "but its exact branch shape is not audited yet. No CFG was generated.");
+        var byRoot = templates.ToLookup(t => t.Root, StringComparer.Ordinal);
+        var missing = mod.WorldBranches
+            .Where(b => clones.Any(c => c.Sources.Contains(b.Root, StringComparer.Ordinal)))
+            .Where(b => !byRoot[b.Root].Any(t => t.Branch == b.Branch))
+            .ToArray();
+        if (missing.Length > 0)
+            throw new InvalidDataException(
+                "Audited stash clone template missing for " + mod.Name + ": "
+                + string.Join(", ", missing.Select(m => m.Root + "/" + m.Branch)));
+
+        if (worldRemoval >= 1.0)
+            return 0;
+
+        var edits = 0;
+        foreach (var (clone, sources) in clones)
+        {
+            if (!document.TryGetRoot(clone, out var root))
+                continue;
+            var itemGenerator = root.GetOrAddChild("ItemGenerator", useBpatch: false);
+            // Own root first: a wrapper's own branch shadows the same-named
+            // branch inherited from its GamePass parent (vanilla merge).
+            foreach (var source in sources)
+            {
+                foreach (var template in byRoot[source])
+                {
+                    if (!carried.Add(clone + "|" + template.Branch))
+                        continue;
+                    if (template.SourceChance <= 0.0 || template.SourceChance > 1.0
+                        || template.MinCount < 1 || template.MaxCount < template.MinCount)
+                        throw new InvalidDataException("Invalid audited stash clone template for " + mod.Name);
+                    var chance = Math.Round(template.SourceChance * (1.0 - worldRemoval), 6,
+                        MidpointRounding.AwayFromZero);
+                    var branch = itemGenerator.GetOrAddChild(template.Branch, useBpatch: false);
+                    branch.SetAssignment("Category", template.Category);
+                    branch.SetAssignment("PlayerRank", template.PlayerRank);
+                    branch.SetAssignment("bAllowSameCategoryGeneration",
+                        template.AllowSameCategoryGeneration ? "true" : "false");
+                    var leaf = branch.GetOrAddChild("PossibleItems", useBpatch: false)
+                        .GetOrAddChild("[0]", useBpatch: false);
+                    leaf.SetAssignment("ItemGeneratorPrototypeSID", template.Pool);
+                    leaf.SetAssignment("Chance", chance.ToString("0.######", CultureInfo.InvariantCulture));
+                    leaf.SetAssignment("MinCount", template.MinCount.ToString(CultureInfo.InvariantCulture));
+                    leaf.SetAssignment("MaxCount", template.MaxCount.ToString(CultureInfo.InvariantCulture));
+                    edits++;
+                }
+            }
+        }
+        return edits;
     }
 }

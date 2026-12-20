@@ -1231,3 +1231,33 @@ User build with ZoneWatch installed failed with *"expected exactly one ZoneWatch
 
 Renaming the file to add `(1)` then surfaced a second bug: *"Invalid audited source Chance for ZoneWatch"*. With the CORPSE slider above 0%, `ScaleBranches` validated the source Chance before noticing ZoneWatch has **no corpse branches** (source Chance `0.0`). It now returns early for an empty domain, so ZoneWatch and AR Goggles (also world-only) are simply skipped for CORPSE. Validation for mods that do have branches is unchanged.
 
+---
+
+## Writer fix 2026-12-20 — audited mod branches carried into TCD stash clones
+
+**Problem (source-proven, not a runtime hypothesis).** When any Cheap / Medium / Expensive stash control is changed, TCD emits 15 stash production clones — `TCD_GamePass_Stash_ItemGenerator_{Cheap,Common_Var1,Rare}` and `TCD_Stash_{Cheap,Medium,Expensive}_{Newbie,Experienced,Veteran,Master}` — and redirects eligible containers (≈1,107 physical stashes in the 2.1 consumer graph) to them. These clones are **fresh full templates** (`refurl=../ItemGeneratorPrototypes.cfg;refkey=[0]`, see `cfg-writer-baseline.json` → `baseTemplateRefKey`), unlike Trader SELL copy-on-write clones, which inherit their source root. Mod `{bpatch}` branches exist only on native roots, so redirected stashes lost **all** Backpacks / Repair Kits / AR Goggles / Knives items regardless of the MOD ITEMS WORLD slider; the slider only affected the ≈300 non-redirected stashes (protected, quest, DLC non-allowlisted). ZoneWatch is unaffected: its branches live on location stash generators, where TCD only rewrites a nested sub-generator reference.
+
+**Fix.** `WriteAuditedModItemRemovals` now runs whenever TCD stash clones exist, even with both MOD ITEMS sliders at 0%. For each audited mod whose installed PAK set matches the audited SHA-256, every emitted clone receives that mod's branch with **source Chance × (1 − WORLD%)**; at 100% nothing is written (equivalent to removal). Rank-wrapper clones carry the wrapper's own branches plus those of its vanilla parent, because vanilla `Stash_<tier>_<rank>` is `refkey=GamePass_Stash_ItemGenerator_{Cheap|Common_Var1|Rare}`; a wrapper's own branch shadows the same-named parent branch (Knives). Named entries inside a full `ItemGenerator` list are vanilla-normal (1,824 occurrences in the 2.1 dump, e.g. `Head`).
+
+| Mod | Clone-source roots | Branch | Pool | Chance | Count |
+|---|---|---|---|---:|---|
+| Backpacks Pack (003) | 4 `GamePass_Stash_*` | `Backpacks` | `BackpackStashPoolGeneric` | 0.10 | 1–1 |
+| Repair System (004) | 4 `GamePass_Stash_*` | `RepairKits` | `RepairKitStashPool` | 0.05 | 1–1 |
+| AR Goggles Pack (007) | Cheap, Common_Var1 / Common_Var2, Rare | `ArGoggles` | `ArGogglesNewbiePoolGeneric` / `ArGogglesExperiencedPoolGeneric` | 0.05 | 1–1 |
+| Knives Pack (008) | 4 `GamePass_Stash_*` + 12 `Stash_<tier>_<rank>` | `KnivesPack` | `KnifeLootPool` | 0.05 | 1–1 |
+
+All branches: `Category = EItemGenerationCategory::SubItemGenerator`, `PlayerRank = ERank::Newbie, ERank::Experienced, ERank::Veteran, ERank::Master`, `bAllowSameCategoryGeneration = true`. Re-read on 2026-12-20 from the exact audited PAKs (same SHA-256 as the writer):
+
+| Decoded generator patch | Bytes | SHA-256 |
+|---|---:|---|
+| Backpacks `zBackpackGeneratorPatch.cfg` | 53,405 | `f6657488753f21665ab993656ff65331974899539eb14fbfb2c5c7f784232693` |
+| Repair System `zRepairKitGeneratorPatch.cfg` | 56,987 | `88feb87d1fcf89f7f97a2c55c70a3d9f2d2f32bbfa71d6bf337b1a91230c585a` |
+| AR Goggles `zArGogglesGeneratorPatch.cfg` | 14,510 | `24b53c15f8e243bb5c0601319b4d6e226baefce06bb1bb4e1be0b11ec606fd53` |
+| Knives `zKnivesPackGeneratorsPatch.cfg` | 59,929 | `4877f738b28dbd5e45648066eaf7920855f91c4cd3ccd9cb524da33cf3469fa4` |
+
+None of Backpacks / Repair / AR Goggles patches a `Stash_<tier>_<rank>` wrapper. `PointOfNoReturn-BackpacksPack-View` (NewContent `28549770…`, OverrideContent `dd458cab…`) contains only a `.uplugin` and asset registry; its OverrideContent PAK is empty — **no generator content**, nothing to audit for loot.
+
+**Failure policy.** With a MOD ITEMS slider active, a non-matching installed version still fails the build. When only clone carry-over is needed, a non-matching version is skipped (no guessed branch is written). Without a configured `~mods` folder no mod can be verified and clones stay pure TCD templates. A mod with clone-source branches but no audited template fails the build explicitly (`audit_mod_loot_sidecars_21.py` enforces a template for every such mod).
+
+**Runtime acceptance (NOT YET RUN):** with a stash tier control changed and WORLD 0%, mod items appear in redirected stashes at the normal rate; at 100% none appear in any stash.
+

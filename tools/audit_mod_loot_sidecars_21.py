@@ -53,7 +53,8 @@ required(writer, 'AddRemovalNode(root, new[] { "ItemGenerator" }, branch)',
          "100% isolated branch removal")
 required(writer, 'new[] { "ItemGenerator", branch, "PossibleItems", "[0]" }',
          "intermediate isolated leaf Chance edit")
-required(writer, 'if (worldRemoval <= 0.0 && corpseRemoval <= 0.0)', "zero emit nothing")
+required(writer, 'var slidersActive = worldRemoval > 0.0 || corpseRemoval > 0.0;', "zero emit nothing")
+required(writer, 'if (!slidersActive && clones.Length == 0)', "zero emit nothing without TCD stash clones")
 required(writer, "SHA256.HashData(stream)", "exact PAK fingerprint")
 required(writer, "ProjectItemizationReborn", "unsafe PIR exclusion")
 required(writer, "no matching audited mod PAK set was found", "fail closed without mod")
@@ -147,6 +148,46 @@ required(writer, 'new AuditedPak("ZoneWatchStalker2-Windows-NewContent.pak",', "
 assert "NewContent(1).pak" not in writer, "browser download suffix must not be an expected PAK name"
 assert writer.index("branches.Length == 0") < writer.index("Invalid audited source Chance"), \
     "empty domain must be skipped before source Chance validation"
+# 2026-12-20: TCD stash clones are full templates (refkey=[0]); audited mod
+# stash branches must be re-created inside every emitted clone.
+import json as _json
+_special = _json.load(open(ROOT / "src/TrueCustomDifficulty/Data/cfg-writer-baseline.json",
+                           encoding="utf-8"))["special"]
+_clone_sids = set()
+for _key in ("cheapStashProduction", "mediumStashAmmoProduction", "expensiveStashProduction"):
+    _cfg = _special[_key]
+    assert _cfg["baseTemplateRefKey"] == "[0]", (_key, "clone no longer a fresh template; re-audit carry-over")
+    _clone_sids.add(_cfg["customGeneratorSid"])
+    _clone_sids.update(w["targetSid"] for w in _cfg["rankWrappers"])
+assert len(_clone_sids) == 15, sorted(_clone_sids)
+for _sid in _clone_sids:
+    assert _sid.startswith("TCD_"), _sid
+for text in ('list.Add(("TCD_" + parent, new[] { parent }));',
+             'list.Add(("TCD_" + wrapper, new[] { wrapper, parent }));',
+             '("Cheap", "GamePass_Stash_ItemGenerator_Cheap")',
+             '("Medium", "GamePass_Stash_ItemGenerator_Common_Var1")',
+             '("Expensive", "GamePass_Stash_ItemGenerator_Rare")',
+             "CarryModBranchesIntoStashClones(mod, clones, cloneDocument, worldRemoval, carried)",
+             "if (!slidersActive && clones.Length == 0)",
+             "if (worldRemoval >= 1.0)\n            return 0;",
+             'new ModStashBranch(\n                root, "KnivesPack", "KnifeLootPool", 0.05, 1, 1)',
+             'new ModStashBranch(\n                root, "RepairKits", "RepairKitStashPool", 0.05, 1, 1)'):
+    required(writer, text, "stash clone carry-over")
+required(writer, 'string Category = "EItemGenerationCategory::SubItemGenerator"', "default branch category")
+required(writer, 'bool AllowSameCategoryGeneration = true', "default bAllowSameCategoryGeneration")
+# Every mod with a branch on a clone-source root must carry a stash template.
+for _name in ("PointOfNoReturn-BackpacksPack", "PointOfNoReturn-RepairSystem",
+              "PointOfNoReturn-ArGogglesPack", "PointOfNoReturn-KnivesPack"):
+    _start = writer.index('"%s",' % _name)
+    _end = writer.find("        new(\n", _start)
+    _block = writer[_start:_end if _end > 0 else len(writer)]
+    assert "new ModStashBranch(" in _block, _name + " has stash branches but no clone template"
+for text in ('root, "Backpacks", "BackpackStashPoolGeneric", 0.10, 1, 1)',
+             '"GamePass_Stash_ItemGenerator_Cheap", "ArGoggles",\n                    "ArGogglesNewbiePoolGeneric", 0.05, 1, 1)',
+             '"GamePass_Stash_ItemGenerator_Common_Var1", "ArGoggles",\n                    "ArGogglesNewbiePoolGeneric", 0.05, 1, 1)',
+             '"GamePass_Stash_ItemGenerator_Common_Var2", "ArGoggles",\n                    "ArGogglesExperiencedPoolGeneric", 0.05, 1, 1)',
+             '"GamePass_Stash_ItemGenerator_Rare", "ArGoggles",\n                    "ArGogglesExperiencedPoolGeneric", 0.05, 1, 1)'):
+    required(writer, text, "source-exact stash clone template")
 print("[OK] 0-100% world and corpse mod Chance reduction, 0% neutral, 100% branch removal;")
 print("     exact PAKs, isolated pools, 48/55 NPC roots, Knives 16 world + 55 corpse,")
-print("     UI, old preset migration, native 399-lock.")
+print("     UI, old preset migration, native 399-lock, stash clone carry-over (15 clones).")
