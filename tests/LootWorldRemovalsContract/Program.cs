@@ -94,6 +94,7 @@ internal static class Program
                 ["loot.worldF1GrenadeBoxes"] = 0.01
             }, "five-way-collision-isolation");
             Check(Passed == 27, "Expected 27 production world actor-removal scenarios");
+            VerifyRemovedActorsCarryNoBpatch();
             Console.WriteLine("PASS: " + Passed + " randomized World Loot source-to-removenode writer cases");
             Console.WriteLine("NOT VERIFIED: source manifest vs decoded original ZIP, Unreal loading or gameplay");
             return 0;
@@ -307,6 +308,40 @@ internal static class Program
             var cells = line.Split(',');
             Check(cells.Length == columns, file + " CSV shape changed");
             yield return cells;
+        }
+    }
+
+    // Ammo crates are both removable (worldAmmoCratesRemoved) and
+    // redirected (destructibleAmmoQuantity -> ItemGeneratorSettings). An
+    // actor deleted by removenode must not also get a SpawnActor BPatch.
+    private static void VerifyRemovedActorsCarryNoBpatch()
+    {
+        var root = Path.Combine(Keep ?? Path.GetTempPath(), "TCD_World_Removals", "removed-plus-redirect");
+        var vm = new MainViewModel(Catalog) { SelectedReferenceDifficulty = "Veteran" };
+        vm.AllParameters.Single(x => x.Id == "loot.worldAmmoCratesRemoved").SnapCurrentNumberToMarker(0.9);
+        vm.AllParameters.Single(x => x.Id == "loot.destructibleAmmoQuantity").SnapCurrentNumberToMarker(0.5);
+        new CfgPatchWriterService().Write(vm, Catalog, new GameInstallInfo { HasDlc1 = true }, root);
+        foreach (var scope in new[] { "GameData", "DLCGameData/DLC1" })
+        {
+            var baseDir = Path.Combine(root, "Stalker2", "Content", "GameLite", scope, "SpawnActorPrototypes");
+            var removed = Directory.Exists(Path.Combine(baseDir, "WorldMap_WP"))
+                ? Directory.GetFiles(Path.Combine(baseDir, "WorldMap_WP"), "*.cfg", SearchOption.AllDirectories)
+                    .SelectMany(File.ReadAllLines)
+                    .Where(l => l.Contains(" : removenode", StringComparison.Ordinal))
+                    .Select(l => l.Split(' ')[0]).ToHashSet(StringComparer.Ordinal)
+                : new HashSet<string>(StringComparer.Ordinal);
+            var patch = Path.Combine(baseDir, "SpawnActorPrototypes_patch_TrueCustomDifficulty.cfg");
+            Check(scope != "GameData" || removed.Count > 0, scope + ": no ammo crates were removed");
+            Check(File.Exists(patch), scope + ": ammo crate redirects missing");
+            var lines = File.ReadAllLines(patch);
+            var patched = lines.Where(l => l.EndsWith(" : struct.begin {bpatch}", StringComparison.Ordinal)
+                    && !l.StartsWith(' ')).Select(l => l.Split(' ')[0]).ToArray();
+            Check(patched.Length > 0, scope + ": surviving crates lost their redirect");
+            Check(!patched.Any(removed.Contains), scope + ": removed actor still BPatched");
+            Check(lines.Any(l => l.Trim() == "ItemGenerators : struct.begin {bpatch}"),
+                scope + ": redirect does not use native ItemGeneratorSettings/[n]/ItemGenerators/[m]");
+            Check(!lines.Any(l => l.StartsWith("            PrototypeSID", StringComparison.Ordinal)),
+                scope + ": PrototypeSID written directly under ItemGeneratorSettings/[n]");
         }
     }
 

@@ -102,7 +102,7 @@ internal static class Program
         Check(mounted.SequenceEqual(defined), "Equipment catalog-to-actual-ViewModel drift");
         var points = Baseline.EditPoints.Where(p => p.ParameterId.StartsWith("equipment.", StringComparison.Ordinal))
             .ToArray();
-        Check(points.Length == 458, "Expected 458 direct Equipment CFG points");
+        Check(points.Length == 480, "Expected 480 direct Equipment CFG points");
         Check(points.Select(p => p.ParameterId).ToHashSet(StringComparer.Ordinal)
             .SetEquals(Ids), "Equipment catalog-to-writer source ID mismatch");
         Check(points.Count(p => p.Scope == "baseGame") == 414 &&
@@ -112,16 +112,22 @@ internal static class Program
         Check(points.Count(p => p.ParameterId == "equipment.armorDurability") == 4
            && points.Count(p => p.ParameterId == "equipment.ammoWeight") == 34
            && points.Count(p => p.ParameterId == "equipment.consumableWeight") == 23
-           && points.Count(p => p.ParameterId == "equipment.weaponWearPerShot") == 53
+           && points.Count(p => p.ParameterId == "equipment.weaponWearPerShot") == 75
            && points.Count(p => p.ParameterId == "equipment.weaponBaseDurability") == 126
            && points.Count(p => p.ParameterId == "equipment.weaponWeight") == 124
            && points.Count(p => p.ParameterId == "equipment.armorWeight") == 94,
            "Equipment field count/ownership drift");
 
         var wear = points.Where(p => p.ParameterId == "equipment.weaponWearPerShot").ToArray();
-        Check(wear.Count(p => p.Scope == "baseGame") == 42
+        Check(wear.Count(p => p.Scope == "baseGame") == 64
             && wear.Count(p => p.Scope == "dlc1") == 11,
-            "Player-weapon source inventories must remain 42 base / 11 DLC1");
+            "Player-weapon source inventories must remain 64 base (42 + 22 inheriting uniques) / 11 DLC1");
+        // Unique *_Player_WS weapons that only INHERIT wear from a patched
+        // parent get their own explicit edit: a parent BPatch is not
+        // guaranteed to reach a refkey child at runtime.
+        foreach (var unique in new[] { "Gun_Lummox_AR_Player_WS", "Gun_Whip_SR_Player_WS",
+                     "GunGauss_Scar_SP_Player_WS", "Gun_Texas_SG_Player_WS" })
+            Check(wear.Any(p => p.Prototype == unique), "Inheriting unique wear edit missing: " + unique);
         Check(wear.Count(p => Math.Abs(ParseNumber(p.SourceRaw)) < 0.0000001) == 1,
             "Expected exactly one player-weapon original zero");
         Check(wear.Single(p => Math.Abs(ParseNumber(p.SourceRaw)) < 0.0000001).Prototype
@@ -168,7 +174,7 @@ internal static class Program
             .All(g => g.Count() == 1), "Duplicate weapon/armor source edits");
         Check(wear.All(p => p.Key == "DurabilityDamagePerShot" && p.NodePath.Count == 0
             && p.Operation == "scaleNonZero" && (p.Prototype.EndsWith("_Player", StringComparison.Ordinal)
-                || p.Prototype == "Gun_Sharpshooter_AR_Player_WS")),
+                || p.Prototype.EndsWith("_Player_WS", StringComparison.Ordinal))),
             "Weapon wear paths/operation changed unexpectedly");
     }
 

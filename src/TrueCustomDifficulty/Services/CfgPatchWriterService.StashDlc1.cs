@@ -214,8 +214,9 @@ public sealed partial class CfgPatchWriterService
         var actorsDoc = GetDocument(documents, DlcSmartLootActorFile);
         foreach (var actor in actors)
         {
+            // Native shape: ItemGeneratorSettings/[0]/ItemGenerators/[0]/PrototypeSID.
             actorsDoc.AddAssignment(actor.ActorSid,
-                new[] { "ItemGeneratorSettings", "[0]" },
+                new[] { "ItemGeneratorSettings", "[0]", "ItemGenerators", "[0]" },
                 "PrototypeSID", TcdCheapNoFreshSid);
             edits++;
         }

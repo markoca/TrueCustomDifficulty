@@ -1853,10 +1853,10 @@ elif any((e.get("key") != "Weight" or e.get("operation") != "scale"
           or float(e.get("sourceRaw")) <= 0 or e.get("nodePath"))
          for e in _equipment_points if e.get("parameterId") in {"equipment.weaponWeight", "equipment.armorWeight"}):
     fail("weapon/armor item weight paths or positive source values drifted")
-elif len(_equipment_wear) != 52 or any(e.get("operation") != "scaleNonZero" or e.get("key") != "DurabilityDamagePerShot" for e in _equipment_wear):
-    fail("player weapon-wear equipment surface drifted: expected 52 DurabilityDamagePerShot scaleNonZero targets")
-elif sum(e.get("scope") == "baseGame" for e in _equipment_wear) != 41 or sum(e.get("scope") == "dlc1" for e in _equipment_wear) != 11:
-    fail("player weapon-wear scope split drifted: expected 41 base-game + 11 DLC1")
+elif len(_equipment_wear) != 75 or any(e.get("operation") != "scaleNonZero" or e.get("key") != "DurabilityDamagePerShot" for e in _equipment_wear):
+    fail("player weapon-wear equipment surface drifted: expected 75 DurabilityDamagePerShot scaleNonZero targets")
+elif sum(e.get("scope") == "baseGame" for e in _equipment_wear) != 64 or sum(e.get("scope") == "dlc1" for e in _equipment_wear) != 11:
+    fail("player weapon-wear scope split drifted: expected 64 base-game (incl. 22 inheriting uniques) + 11 DLC1")
 elif sum(float(e.get("sourceRaw").rstrip("f")) == 0.0 for e in _equipment_wear) != 1 or not any(e.get("prototype") == "UA_GLaunch_Player" and float(e.get("sourceRaw").rstrip("f")) == 0.0 for e in _equipment_wear):
     fail("player weapon-wear zero-preservation boundary drifted: expected only UA_GLaunch_Player = 0.0")
 elif not any(e.get("prototype") == "GunArevPrecise_AR_Player" and abs(float(e.get("sourceRaw").rstrip("f")) - 2.875) < 1e-9 for e in _equipment_wear):

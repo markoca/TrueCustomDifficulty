@@ -484,6 +484,10 @@ public sealed partial class CfgPatchWriterService
                 string.Join(Environment.NewLine, missing.Select(id => $"  - {id}")));
         }
 
+        // A removed actor must not also receive a BPatch: the patch would
+        // target a root that no longer exists.
+        DropBpatchesOnRemovedActors(outputRoot, documents);
+
         var fileCount = f1BoxRemoval.FileCount + crateRemoval.FileCount + looseRemoval.FileCount + uniqueWeaponShuffle.FileCount + worldWeaponDistribution.FileCount + worldArmorRemoval.FileCount + looseArtifactFiles + looseOpticsFiles;
         foreach (var pair in documents.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase))
         {
@@ -1552,6 +1556,7 @@ public sealed partial class CfgPatchWriterService
                 .Split('.', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             if (nodePath.Length == 0)
                 throw new InvalidDataException($"Cheap-stash redirect manifest line {lineNumber} has an empty node path.");
+            RequireNativeActorGeneratorPath(columns[1].Trim(), nodePath, $"Cheap-stash redirect manifest line {lineNumber}");
 
             redirects.Add(new CheapStashRedirect(
                 file.StartsWith("DLCGameData/DLC1/", StringComparison.OrdinalIgnoreCase) ? "dlc1" : "baseGame",
@@ -1570,6 +1575,23 @@ public sealed partial class CfgPatchWriterService
         }
 
         return redirects;
+    }
+
+    // SpawnActorPrototypes names a generator only at
+    // ItemGeneratorSettings/[n]/ItemGenerators/[m]/PrototypeSID. A redirect
+    // that stops at ItemGeneratorSettings/[n] writes a key the engine
+    // does not have (2,770 such rows were shipped before 2026-12-21).
+    private static void RequireNativeActorGeneratorPath(
+        string file, IReadOnlyList<string> nodePath, string where)
+    {
+        if (!file.EndsWith("SpawnActorPrototypes.cfg", StringComparison.OrdinalIgnoreCase))
+            return;
+        if (nodePath.Count != 4 || nodePath[0] != "ItemGeneratorSettings"
+            || nodePath[2] != "ItemGenerators"
+            || !nodePath[1].StartsWith('[') || !nodePath[3].StartsWith('['))
+            throw new InvalidDataException(
+                where + ": SpawnActor generator path must be ItemGeneratorSettings.[n].ItemGenerators.[m], not "
+                + string.Join(".", nodePath));
     }
 
     private sealed record CheapStashRedirect(
@@ -1736,6 +1758,7 @@ public sealed partial class CfgPatchWriterService
                 .Split('.', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             if (nodePath.Length == 0)
                 throw new InvalidDataException($"Medium-stash redirect manifest line {lineNumber} has an empty node path.");
+            RequireNativeActorGeneratorPath(columns[1].Trim(), nodePath, $"Medium-stash redirect manifest line {lineNumber}");
 
             redirects.Add(new MediumStashRedirect(
                 file.StartsWith("DLCGameData/DLC1/", StringComparison.OrdinalIgnoreCase) ? "dlc1" : "baseGame",
@@ -1935,6 +1958,7 @@ public sealed partial class CfgPatchWriterService
                 .Split('.', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             if (nodePath.Length == 0)
                 throw new InvalidDataException($"Expensive-stash redirect manifest line {lineNumber} has an empty node path.");
+            RequireNativeActorGeneratorPath(columns[1].Trim(), nodePath, $"Expensive-stash redirect manifest line {lineNumber}");
 
             redirects.Add(new ExpensiveStashRedirect(
                 file.StartsWith("DLCGameData/DLC1/", StringComparison.OrdinalIgnoreCase) ? "dlc1" : "baseGame",
@@ -2263,6 +2287,7 @@ public sealed partial class CfgPatchWriterService
                 .Split('.', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             if (nodePath.Length == 0)
                 throw new InvalidDataException($"{manifestLabel} redirect manifest line {lineNumber} has an empty node path.");
+            RequireNativeActorGeneratorPath(columns[1].Trim(), nodePath, $"{manifestLabel} redirect manifest line {lineNumber}");
 
             redirects.Add(new DestructibleAmmoRedirect(
                 file.StartsWith("DLCGameData/DLC1/", StringComparison.OrdinalIgnoreCase) ? "dlc1" : "baseGame",
@@ -3860,6 +3885,12 @@ public sealed partial class CfgPatchWriterService
 
         public IEnumerable<KeyValuePair<string, PatchNode>> Roots => _roots;
 
+        // Drop a BPatch root another writer queued, e.g. for an actor a
+        // removal writer deleted in the same build. New TCD roots stay.
+        public bool RemoveBpatchRoot(string prototype)
+            => _roots.TryGetValue(prototype, out var node) && node.UseBpatch
+               && !node.IsRemoval && _roots.Remove(prototype);
+
         // Look up a root another writer already emitted, without creating it.
         public bool TryGetRoot(string prototype,
             [System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out PatchNode node)
@@ -3925,6 +3956,13 @@ public sealed partial class CfgPatchWriterService
         {
             if (!_roots.TryGetValue(name, out var node))
             {
+                // A BPatch root must be the struct KEY. Some vanilla SIDs
+                // differ from their key (e.g. "LesserZone_Cabin _Stash…"
+                // with a space); such a SID written as a header is not a
+                // valid key and never reaches the intended struct.
+                if (name.Length == 0 || name.Any(char.IsWhiteSpace))
+                    throw new InvalidDataException(
+                        "BPatch root is not a CFG struct key: '" + name + "'");
                 node = new PatchNode(name, useBpatch: true);
                 _roots[name] = node;
             }

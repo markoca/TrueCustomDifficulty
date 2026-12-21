@@ -97,7 +97,7 @@ hits = [r for r in target
         r["redirect_kind"] == "DIRECT_CONTAINER_SETTING"]
 check(len(hits) == 69 and all(
     r["file"] == "DLCGameData/DLC1/SpawnActorPrototypes.cfg" and
-    r["node_path"] == "ItemGeneratorSettings.[0]" and
+    r["node_path"] == "ItemGeneratorSettings.[0].ItemGenerators.[0]" and
     r["key"] == "PrototypeSID"
     for r in hits), "DLC1 medium redirection path/regression")
 check(len([r for r in hits if r["physical_container_sid"] in by_id]) == 59,
@@ -125,7 +125,7 @@ check("WriteDlcCheapNoFreshStashes(" in writer and
       "WriteStashGearCoverage(allById, hasDlc1, documents)" in writer,
       "CheapNoFresh must clone only for source edits; actor-level gear is separate")
 check("if (!hasDlc1)" in dlc_code and
-      'new[] { "ItemGeneratorSettings", "[0]" }' in dlc_code,
+      'new[] { "ItemGeneratorSettings", "[0]", "ItemGenerators", "[0]" }' in dlc_code,
       "CheapNoFresh direct DLC-only patch path missing")
 for resource in ["dlc1-stash-eligible-actor-manifest.csv",
                  "cheap-no-fresh-stash-item-entries.csv"]:

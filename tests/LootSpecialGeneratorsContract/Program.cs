@@ -833,8 +833,8 @@ internal static partial class Program
                     foreach(var id in new[]{
                         "19EB12D645F5460C36D417AA5A224259",
                         "F943F3C84EB1391403756181AF2AB692" })
-                        Check(dlc.ContainsKey(id+"/ItemGeneratorSettings/[0]/PrototypeSID")
-                            && dlc[id+"/ItemGeneratorSettings/[0]/PrototypeSID"]==
+                        Check(dlc.ContainsKey(id+"/ItemGeneratorSettings/[0]/ItemGenerators/[0]/PrototypeSID")
+                            && dlc[id+"/ItemGeneratorSettings/[0]/ItemGenerators/[0]/PrototypeSID"]==
                                 "TCD_GamePass_Stash_ItemGenerator_CheapNoFresh",
                             label+": missing ordinary CheapNoFresh redirect "+id);
                     var root="TCD_GamePass_Stash_ItemGenerator_CheapNoFresh/ItemGenerator/";
