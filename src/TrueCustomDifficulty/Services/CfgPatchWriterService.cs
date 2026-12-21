@@ -421,6 +421,9 @@ public sealed partial class CfgPatchWriterService
         // Kept out of the 359 native parameter catalog/writer accounting.
         editCount += WriteAuditedModItemRemovals(vm, modsFolder, documents);
 
+        // Must run after every writer that BPatches generators (stash, trader).
+        editCount += PropagateEditsIntoInheritingClones(documents);
+
         var uniqueWeaponShuffle = WriteLooseUniqueWeaponShuffle(baseline.Special.LooseUniqueWeaponShuffle,
             modifiedById, outputRoot, writtenParameters);
         editCount += uniqueWeaponShuffle.EditCount;
@@ -3855,6 +3858,8 @@ public sealed partial class CfgPatchWriterService
             return root;
         }
 
+        public IEnumerable<KeyValuePair<string, PatchNode>> Roots => _roots;
+
         // Look up a root another writer already emitted, without creating it.
         public bool TryGetRoot(string prototype,
             [System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out PatchNode node)
@@ -3982,6 +3987,46 @@ public sealed partial class CfgPatchWriterService
         }
 
         public void RemoveAssignment(string key) => _assignments.Remove(key);
+
+        /// <summary>
+        /// Copies this BPatch subtree into <paramref name="target"/>. A value
+        /// the target already sets wins (the clone's own deliberate edit); a
+        /// removal in the source wins over the clone (the entry is gone for
+        /// that consumer). Returns the number of copied assignments / removals.
+        /// </summary>
+        public int CopyEditsInto(PatchNode target, string where)
+        {
+            var copied = 0;
+            foreach (var (key, value) in _assignments)
+            {
+                if (target._assignments.ContainsKey(key))
+                    continue;
+                if (target._children.ContainsKey(key))
+                    throw new InvalidDataException($"Conflicting edit shape for {where}/{key}.");
+                target._assignments[key] = value;
+                copied++;
+            }
+            foreach (var (name, child) in _children)
+            {
+                if (child.IsRemoval)
+                {
+                    var removed = target.GetOrAddChild(name, useBpatch: true);
+                    if (!removed.IsRemoval)
+                    {
+                        removed.SetRemoval();
+                        copied++;
+                    }
+                    continue;
+                }
+                if (target._assignments.ContainsKey(name))
+                    throw new InvalidDataException($"Conflicting edit shape for {where}/{name}.");
+                var next = target.GetOrAddChild(name, useBpatch: child.UseBpatch);
+                if (next.IsRemoval)
+                    continue;
+                copied += child.CopyEditsInto(next, where + "/" + name);
+            }
+            return copied;
+        }
         public void RemoveChild(string name) => _children.Remove(name);
 
         public void Clear()

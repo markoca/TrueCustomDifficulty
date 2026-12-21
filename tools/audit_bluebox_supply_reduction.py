@@ -82,6 +82,18 @@ for text in ('[StashSupplyReductionId] = 1.0 - combined',
              'return tierChanged ? targetValue : null;'):
     assert text in blue, text
 assert "list.AddRange(list.ToArray().Select(c => (BlueBoxCloneSid(c.Item1), c.Item2)));" in mods
+# Attachment Shuffle clones read the ORIGINAL base generator (refurl/refkey):
+# every TCD BPatch on those 53 location generators must be copied into them.
+assert "editCount += PropagateEditsIntoInheritingClones(documents);" in main
+assert main.index("editCount += WriteAuditedModItemRemovals(vm, modsFolder, documents);") < \
+       main.index("editCount += PropagateEditsIntoInheritingClones(documents);")
+assert "public int CopyEditsInto(PatchNode target, string where)" in main
+assert "copied += source.CopyEditsInto(clone, sid);" in blue
+att = list(csv.DictReader(open(DATA / "world-attachment-generator-manifest.csv")))
+att_gens = {r["generator_sid"] for r in att}
+tier_on_att = sum(1 for f in DATA.glob("*-stash-production-redirect-manifest.csv")
+                  for r in csv.DictReader(open(f)) if r["prototype"] in att_gens)
+assert len(att_gens) == 52 and tier_on_att == 21, (len(att_gens), tier_on_att)
 csproj = read(SRC / "TrueCustomDifficulty.csproj")
 for name in ("bluebox-actor-manifest.csv", "bluebox-fixed-item-manifest.csv"):
     assert f'LogicalName="TrueCustomDifficulty.Data.{name}"' in csproj, name

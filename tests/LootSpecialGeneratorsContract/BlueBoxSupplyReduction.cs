@@ -38,6 +38,20 @@ internal static partial class Program
                   && Regex.IsMatch(block, @"Chance\s*=\s*0\.5\b"),
                 "Boiler House blue box must use the blue box copy and a halved fixed suppressor.");
 
+            // Attachment Shuffle repoints this actor to TCD_Attach_*_34, which
+            // reads the ORIGINAL base generator: the redirect must be copied
+            // into that clone or the box keeps vanilla Rare (in-game 2026-12-21).
+            var shuffled = new MainViewModel(Catalog) { SelectedReferenceDifficulty = "Veteran" };
+            shuffled.AllParameters.Single(x => x.Id == "loot.blueBoxSupplyReduction").CurrentNumber = 0.8;
+            shuffled.AllParameters.Single(x => x.Id == "loot.worldAttachmentShuffle").CurrentBoolean = true;
+            new CfgPatchWriterService().Write(shuffled, Catalog, null, Path.Combine(root, "shuffled"));
+            var shuffledText = File.ReadAllText(OutputPath(Path.Combine(root, "shuffled"), source));
+            var clone = Regex.Match(shuffledText,
+                @"(?ms)^TCD_Attach_9B388D9C4782AA6D733A3BB4877769B8_34\s*:\s*struct\.begin.*?^struct\.end").Value;
+            Check(clone.Contains("refkey=" + boiler, StringComparison.Ordinal)
+                  && clone.Contains("TCD_BlueBox_GamePass_Stash_ItemGenerator_Rare", StringComparison.Ordinal),
+                "Attachment clone must carry the blue box tier redirect of its location generator.");
+
             var full = new MainViewModel(Catalog) { SelectedReferenceDifficulty = "Veteran" };
             full.AllParameters.Single(x => x.Id == "loot.blueBoxSupplyReduction").CurrentNumber = 1.0;
             new CfgPatchWriterService().Write(full, Catalog, null, Path.Combine(root, "full"));

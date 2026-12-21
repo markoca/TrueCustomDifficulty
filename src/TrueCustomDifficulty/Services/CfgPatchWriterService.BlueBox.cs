@@ -149,6 +149,37 @@ public sealed partial class CfgPatchWriterService
     }
 
     /// <summary>
+    /// TCD clones declared {refurl=../X.cfg;refkey=&lt;root&gt;} read the ORIGINAL
+    /// base-file definition of that root, so every BPatch TCD writes on the
+    /// root in the same patch file is invisible to the clone's consumers.
+    /// Observed in game 2026-12-21: the Boiler House blue box (repointed by
+    /// World Attachment Shuffle to TCD_Attach_*_34) kept vanilla Rare content.
+    /// Affected: 52 attachment clones (21 stash tier redirect rows, blue box
+    /// redirects and fixed items) and Trader Sells copy-on-write clones (e.g.
+    /// medic stock amounts). Every such BPatch subtree is copied into each
+    /// inheriting TCD clone; the clone's own values win, source removals win.
+    /// </summary>
+    private static int PropagateEditsIntoInheritingClones(IDictionary<string, PatchDocument> documents)
+    {
+        var copied = 0;
+        foreach (var document in documents.Values)
+        {
+            var roots = document.Roots.ToDictionary(x => x.Key, x => x.Value, StringComparer.Ordinal);
+            foreach (var (sid, clone) in roots)
+            {
+                if (!sid.StartsWith("TCD_", StringComparison.Ordinal)
+                    || string.IsNullOrWhiteSpace(clone.ReferenceKey)
+                    || !roots.TryGetValue(clone.ReferenceKey, out var source)
+                    || !source.UseBpatch || source.IsRemoval
+                    || ReferenceEquals(source, clone))
+                    continue;
+                copied += source.CopyEditsInto(clone, sid);
+            }
+        }
+        return copied;
+    }
+
+    /// <summary>
     /// Reduces the author-placed fixed items of redirected blue boxes. A slot
     /// owned by an enabled Weapon / Attachment Shuffle or Extra Stash Gear
     /// follows that feature and is skipped. Chance leaves are scaled; a Weight
