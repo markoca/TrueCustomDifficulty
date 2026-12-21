@@ -92,16 +92,9 @@ public sealed partial class CfgPatchWriterService
             || !gear.CurrentBoolean)
             return 0;
 
-        // World Weapon Shuffle assigns and guarantees weapon copies in some
-        // of these same exact source slots. Never silently discard assignments
-        // after its allocator has counted them.
-        if (all.TryGetValue("loot.worldWeaponShuffle", out var shuffle)
-            && shuffle.CurrentBoolean)
-        {
-            throw new InvalidDataException(
-                "Extra Stash Gear and Shuffle Loose Weapons cannot both be enabled. " +
-                "They edit the same authored weapon stash slots. Turn off one to build safely.");
-        }
+        // World Weapon Shuffle excludes exactly these 13 slots from its
+        // allocator whenever Extra Gear is ON (gear-owned), so no shuffle
+        // assignment is ever counted in a slot removed here.
 
         var source = LoadStashAuthoredWeaponRemovals();
         var document = GetDocument(documents, "GameData/ItemGeneratorPrototypes.cfg");

@@ -100,7 +100,8 @@ csproj = (root / "src/TrueCustomDifficulty/TrueCustomDifficulty.csproj").read_te
 assert 'WriteStashAuthoredWeaponRemovals(allById, documents)' in writer
 assert 'document.AddRemovalNode(row.GeneratorSid, path[..^1], path[^1]);' in suppression
 assert 'LoadSmartStashActors()' in suppression and 'BaseProtectedStashActors.Value' in suppression
-assert 'shuffle.CurrentBoolean' in suppression and 'cannot both be enabled' in suppression
+assert 'cannot both be enabled' not in suppression and 'cannot both be enabled' not in writer
+assert 'gearOwnedSlots' in writer, 'weapon shuffle must skip Extra Gear-owned slots'
 assert 'stash-authored-weapon-removal-manifest.csv' in csproj
 assert 'stash-weapon-source-inventory.csv' in csproj
 assert 'CompleteStashWeaponInventoryResource' in suppression

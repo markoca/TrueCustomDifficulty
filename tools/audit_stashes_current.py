@@ -53,15 +53,14 @@ pvm = read(src / "ViewModels/ParameterViewModel.cs")
 tuning = read(src / "Services/CfgPatchWriterService.StashTuning.cs")
 gear = read(src / "Services/CfgPatchWriterService.StashGearCoverage.cs")
 writer = read(src / "Services/CfgPatchWriterService.cs")
-# Toggling either side ON turns its conflicting counterpart OFF.
-assert 'var weaponShuffle = parametersById["loot.worldWeaponShuffle"];' in vm
-assert 'var extraGear = parametersById["loot.stashGearEnabled"];' in vm
-assert "weaponShuffle.CurrentBoolean && extraGear.CurrentBoolean" in vm
-assert "extraGear.CurrentBoolean && weaponShuffle.CurrentBoolean" in vm
-assert "extraGear.CurrentBoolean = false;" in vm
-assert "weaponShuffle.CurrentBoolean = false;" in vm
-assert "if (gear.CurrentBoolean && shuffle.CurrentBoolean)" in vm
-assert "Extra Stash Gear and Shuffle Loose Weapons cannot both be enabled." in writer
+# 2026-12-21: Extra Gear and Shuffle Loose Weapons are independent toggles.
+assert "extraGear.CurrentBoolean = false;" not in vm
+assert "weaponShuffle.CurrentBoolean = false;" not in vm
+assert "shuffle.CurrentBoolean = false;" not in vm
+assert "cannot both be enabled" not in writer
+assert 'weaponDensity.SetExtraGearOwnsStashWeaponsProvider(() => extraGear.CurrentBoolean);' in vm
+assert "var maximumGuaranteedCopies = hasDlc1 ? (extraGearOwnsStashWeapons ? 7 : 8) : 6;" in writer
+assert "var gearSkipped = generator.RemoveAll(x => gearOwnedSlots.Contains((x.GeneratorSid, x.NodePath)));" in writer
 rewards = ["loot.cheapStashAmmoQuantity", "loot.mediumStashAmmoQuantity", "loot.expensiveStashAmmoQuantity"]
 mix = [
     "loot.stashMixAmmo", "loot.stashMixMedical", "loot.stashMixFood",

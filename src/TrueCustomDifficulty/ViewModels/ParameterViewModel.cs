@@ -25,6 +25,7 @@ public sealed class ParameterViewModel : ObservableObject
     private Func<double>? _drinkDurationStepProvider;
     private Func<double>? _effectiveDamageMultiplierProvider;
     private Func<bool>? _dependencyEnabledProvider;
+    private Func<bool>? _extraGearOwnsStashWeaponsProvider;
     private Func<bool>? _aggregateModifiedProvider;
     private Func<double>? _dynamicMaximumProvider;
     private Func<double>? _overweightCarryProvider;
@@ -1528,10 +1529,14 @@ public sealed class ParameterViewModel : ObservableObject
                 return "Moves regular loose weapons between matching spots; early areas still get early guns.";
             if (Id == "loot.worldWeaponDensity")
             {
-                var baseCount = 36 + (int)Math.Round(260.0 * CurrentNumber, MidpointRounding.AwayFromZero);
-                var dlcCount = 36 + (int)Math.Round(340.0 * CurrentNumber, MidpointRounding.AwayFromZero);
+                // Extra Stash Gear ON owns 13 authored stash weapon slots.
+                var gear = _extraGearOwnsStashWeaponsProvider?.Invoke() == true;
+                var baseTotal = gear ? 283 : 296;
+                var dlcTotal = gear ? 363 : 376;
+                var baseCount = 36 + (int)Math.Round((baseTotal - 36) * CurrentNumber, MidpointRounding.AwayFromZero);
+                var dlcCount = 36 + (int)Math.Round((dlcTotal - 36) * CurrentNumber, MidpointRounding.AwayFromZero);
                 var baseMinimum = Math.Clamp(baseCount / 36, 1, 6);
-                var dlcMinimum = Math.Clamp(dlcCount / 36, 1, 8);
+                var dlcMinimum = Math.Clamp(dlcCount / 36, 1, gear ? 7 : 8);
 
                 static string Copies(int value) => value switch
                 {
@@ -1540,7 +1545,7 @@ public sealed class ParameterViewModel : ObservableObject
                     _ => $"{value} times"
                 };
 
-                return $"{baseCount}/296 base locations ({dlcCount}/376 with DLC1) · every weapon at least {Copies(baseMinimum)} ({Copies(dlcMinimum)} with DLC1).";
+                return $"{baseCount}/{baseTotal} base locations ({dlcCount}/{dlcTotal} with DLC1) · every weapon at least {Copies(baseMinimum)} ({Copies(dlcMinimum)} with DLC1).";
             }
             if (Id == "loot.worldF1GrenadeBoxes")
             {
@@ -1882,6 +1887,12 @@ public sealed class ParameterViewModel : ObservableObject
 
     public void RefreshAggregateModifiedState()
         => OnPropertyChanged(nameof(IsModified));
+
+    public void SetExtraGearOwnsStashWeaponsProvider(Func<bool> provider)
+    {
+        _extraGearOwnsStashWeaponsProvider = provider;
+        RefreshComputedValues();
+    }
 
     public void SetDependencyEnabledProvider(Func<bool> provider)
     {

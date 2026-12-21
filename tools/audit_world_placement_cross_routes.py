@@ -59,8 +59,12 @@ assert approved == weapon_slots - {
 assert len(approved & weapon_slots) == 13
 writer = (ROOT / "src/TrueCustomDifficulty/Services/CfgPatchWriterService.cs").read_text(
     encoding="utf-8")
-assert "Extra Stash Gear and Shuffle Loose Weapons cannot both be enabled." in writer
+# 2026-12-21: the 13 collisions are resolved by ownership, not by blocking:
+# with Extra Gear ON the weapon shuffle skips exactly these slots.
+assert "cannot both be enabled" not in writer
+assert "LoadStashAuthoredWeaponRemovals()" in writer and "gearOwnedSlots" in writer
+assert "(gearSkipped != 13 || generator.Count != 1)" in writer
 
 print("PASS: weapon/attachment share one generator but zero CFG leaves; "
       "77 blueprints and one detector root stay separate; "
-      "13 authored weapon removal collisions remain build-blocked")
+      "13 authored weapon slots are owned by Extra Gear when ON (shuffle skips them)")

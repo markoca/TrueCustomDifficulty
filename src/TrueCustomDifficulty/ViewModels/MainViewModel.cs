@@ -862,23 +862,16 @@ public sealed class MainViewModel : ObservableObject
             "loot.looseOpticsRemoved",
             "loot.blueprintShuffle");
 
-        // Mutually exclusive overlapping stash weapon transformations:
-        // the last toggle switched ON wins, regardless of which tab is open.
-        var weaponShuffle = parametersById["loot.worldWeaponShuffle"];
+        // Shuffle Loose Weapons and Extra Stash Gear are independent. With
+        // Extra Gear ON its 13 authored stash weapon slots leave the shuffle,
+        // which changes the Guns to Find location totals shown to the player.
+        var weaponDensity = parametersById["loot.worldWeaponDensity"];
         var extraGear = parametersById["loot.stashGearEnabled"];
-        weaponShuffle.PropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName == nameof(ParameterViewModel.CurrentBoolean)
-                && !_suspendSliderConstraints && !_isApplyingReference
-                && weaponShuffle.CurrentBoolean && extraGear.CurrentBoolean)
-                extraGear.CurrentBoolean = false;
-        };
+        weaponDensity.SetExtraGearOwnsStashWeaponsProvider(() => extraGear.CurrentBoolean);
         extraGear.PropertyChanged += (_, args) =>
         {
-            if (args.PropertyName == nameof(ParameterViewModel.CurrentBoolean)
-                && !_suspendSliderConstraints && !_isApplyingReference
-                && extraGear.CurrentBoolean && weaponShuffle.CurrentBoolean)
-                weaponShuffle.CurrentBoolean = false;
+            if (args.PropertyName == nameof(ParameterViewModel.CurrentBoolean))
+                weaponDensity.RefreshComputedValues();
         };
 
         // Tier ammo quantity and independent native Chance editors share one
@@ -1617,11 +1610,6 @@ public sealed class MainViewModel : ObservableObject
 
     private void NormalizeEditorConstraints()
     {
-        // Legacy presets with both ON: deterministically prefer Extra Gear.
-        var gear = AllParameters.First(p => p.Id == "loot.stashGearEnabled");
-        var shuffle = AllParameters.First(p => p.Id == "loot.worldWeaponShuffle");
-        if (gear.CurrentBoolean && shuffle.CurrentBoolean)
-            shuffle.CurrentBoolean = false;
         _sliderConstraintCoordinator.NormalizeAll();
         EnforceStashMedicalQuantityBounds();
         // Called after preset load, reference changes and before CFG builds:

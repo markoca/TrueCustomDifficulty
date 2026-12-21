@@ -54,15 +54,9 @@ public sealed partial class CfgPatchWriterService
         var modifiedById = modified.ToDictionary(p => p.Id, StringComparer.Ordinal);
         var allById = vm.AllParameters.ToDictionary(p => p.Id, StringComparer.Ordinal);
         ValidateFoodDrinkBoxWeights(allById);
-        // Reject incompatible overlapping weapon-slot edits BEFORE touching the
-        // existing staging output directory or writing any mod files.
-        if (allById.TryGetValue("loot.stashGearEnabled", out var gearOn)
-            && gearOn.CurrentBoolean
-            && allById.TryGetValue("loot.worldWeaponShuffle", out var worldShuffle)
-            && worldShuffle.CurrentBoolean)
-            throw new InvalidDataException(
-                "Extra Stash Gear and Shuffle Loose Weapons cannot both be enabled. " +
-                "They edit the same authored weapon stash slots. Turn off one to build safely.");
+        // Extra Stash Gear and Shuffle Loose Weapons may both be ON: Extra
+        // Gear owns its 13 authored stash weapon slots and the shuffle skips
+        // them (WriteWorldWeaponDistribution), so no node is edited twice.
 
         // At zero coverage no private gear generators exist, so modified bonus
         // Weight/Chance knobs cannot affect produced CFG. The separate master
@@ -2362,6 +2356,23 @@ public sealed partial class CfgPatchWriterService
             throw new InvalidDataException(
                 $"World weapon generator-location surface drifted: expected 14, found {generator.Count}.");
 
+        // Extra Stash Gear ON removes 13 of these 14 authored stash weapons
+        // and replaces them with its own bonus system. Those slots belong to
+        // Extra Gear: the shuffle neither fills nor removes them. The 14th
+        // (STC Malachite, protected from Extra Gear) stays in the shuffle.
+        var extraGearOwnsStashWeapons = allById.TryGetValue("loot.stashGearEnabled", out var gearToggle)
+            && gearToggle.IsToggle
+            && gearToggle.CurrentBoolean;
+        HashSet<(string, string)> gearOwnedSlots = extraGearOwnsStashWeapons
+            ? LoadStashAuthoredWeaponRemovals()
+                .Select(x => (x.GeneratorSid, x.NodePath))
+                .ToHashSet()
+            : new HashSet<(string, string)>();
+        var gearSkipped = generator.RemoveAll(x => gearOwnedSlots.Contains((x.GeneratorSid, x.NodePath)));
+        if (extraGearOwnsStashWeapons && (gearSkipped != 13 || generator.Count != 1))
+            throw new InvalidDataException(
+                $"Extra Stash Gear / weapon shuffle slot split drifted: skipped {gearSkipped}, kept {generator.Count}; expected 13/1.");
+
         var candidates = new List<WorldWeaponLocation>();
         candidates.AddRange(direct.Select(x => new WorldWeaponLocation(
             x.ItemSid, x.Family, x.Tier, true, x.Scope, x.SourceFile, x.LevelName, x.ActorSid,
@@ -2372,9 +2383,10 @@ public sealed partial class CfgPatchWriterService
             string.Empty, string.Empty, x.GeneratorSid, x.NodePath, x.Chance, x.Weight,
             x.MinDurability, x.MaxDurability, x.AmmoMinCount, x.AmmoMaxCount, x.MinCount, x.MaxCount)));
 
-        if (candidates.Count != (hasDlc1 ? 376 : 296))
+        var expectedCandidates = (hasDlc1 ? 376 : 296) - gearSkipped;
+        if (candidates.Count != expectedCandidates)
             throw new InvalidDataException(
-                $"World weapon safe-location count drifted: {candidates.Count}; expected {(hasDlc1 ? 376 : 296)}.");
+                $"World weapon safe-location count drifted: {candidates.Count}; expected {expectedCandidates}.");
 
         var minimumCount = pool.Count;
         var targetCount = Math.Clamp(
@@ -2406,7 +2418,9 @@ public sealed partial class CfgPatchWriterService
 
         // The audited topology proves these global guarantees for same-slot-type / +/-1-tier assignment.
         // Base can guarantee up to 6 copies of every model; DLC1 can guarantee up to 8.
-        var maximumGuaranteedCopies = hasDlc1 ? 8 : 6;
+        // Without the 13 Extra Gear stash slots (283 / 363 locations) the
+        // same max-flow proves 6x base and 7x DLC1 (8x DLC1 reaches 285/288).
+        var maximumGuaranteedCopies = hasDlc1 ? (extraGearOwnsStashWeapons ? 7 : 8) : 6;
         var guaranteedCopies = Math.Clamp(targetCount / pool.Count, 1, maximumGuaranteedCopies);
 
         // Group concrete locations into compatibility buckets.

@@ -652,8 +652,8 @@ if 'string.Equals(family, "Pistol"' not in _ww_writer_text:
     fail("world weapon compatibility no longer separates pistol and primary slots")
 elif "Math.Abs(TierNumber(weapon.Tier) - TierNumber(location.Tier)) <= 1" not in _ww_writer_text:
     fail("world weapon compatibility no longer enforces +/-1 progression tier")
-elif "var maximumGuaranteedCopies = hasDlc1 ? 8 : 6;" not in _ww_writer_text:
-    fail("world weapon guaranteed-copy topology cap drifted from base=6 / DLC1=8")
+elif "var maximumGuaranteedCopies = hasDlc1 ? (extraGearOwnsStashWeapons ? 7 : 8) : 6;" not in _ww_writer_text:
+    fail("world weapon guaranteed-copy topology cap drifted from base=6 / DLC1=8 (7 with Extra Gear)")
 elif "var requiredFlow = weaponCount * guaranteedCopies;" not in _ww_writer_text:
     fail("world weapon max-flow mandatory allocation is missing")
 elif "underGuaranteed.Count > 0" not in _ww_writer_text:

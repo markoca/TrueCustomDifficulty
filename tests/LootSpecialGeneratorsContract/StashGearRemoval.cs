@@ -69,58 +69,51 @@ internal static partial class Program
                 && !text.Contains("464E8FB14AEEC7B154602AB22BEA1EBC", StringComparison.Ordinal),
                 "Reserved Trophy or protected STC Malachite generator must remain untouched.");
 
-            // Normal UI state has a last-toggle-wins mutual exclusion.
-            // Both orders matter: neither feature should unexpectedly turn
-            // ON the other or allow both weapon-slot writers to operate.
-            var conflict = new MainViewModel(Catalog) { SelectedReferenceDifficulty = "Veteran" };
-            var conflictGear = conflict.AllParameters.Single(x => x.Id == "loot.stashGearEnabled");
-            var conflictShuffle = conflict.AllParameters.Single(x => x.Id == "loot.worldWeaponShuffle");
-            Check(!conflictGear.CurrentBoolean && !conflictShuffle.CurrentBoolean,
-                "Both incompatible weapon features must initialize OFF.");
-            conflictGear.CurrentBoolean = true;
-            Check(conflictGear.CurrentBoolean && !conflictShuffle.CurrentBoolean,
-                "Enabling Extra Stash Gear should leave World Weapon Shuffle OFF.");
-            conflictShuffle.CurrentBoolean = true;
-            Check(conflictShuffle.CurrentBoolean && !conflictGear.CurrentBoolean,
-                "Switching World Weapon Shuffle ON must turn Extra Stash Gear OFF.");
-            conflictGear.CurrentBoolean = true;
-            Check(conflictGear.CurrentBoolean && !conflictShuffle.CurrentBoolean,
-                "Switching Extra Stash Gear ON must turn World Weapon Shuffle OFF.");
+            // Extra Stash Gear and Shuffle Loose Weapons are independent:
+            // toggling one never changes the other, and both ON builds.
+            var both = new MainViewModel(Catalog) { SelectedReferenceDifficulty = "Veteran" };
+            var bothGear = both.AllParameters.Single(x => x.Id == "loot.stashGearEnabled");
+            var bothShuffle = both.AllParameters.Single(x => x.Id == "loot.worldWeaponShuffle");
+            Check(!bothGear.CurrentBoolean && !bothShuffle.CurrentBoolean,
+                "Extra Gear and World Weapon Shuffle must initialize OFF.");
+            bothGear.CurrentBoolean = true;
+            bothShuffle.CurrentBoolean = true;
+            Check(bothGear.CurrentBoolean && bothShuffle.CurrentBoolean,
+                "Enabling World Weapon Shuffle must not turn Extra Stash Gear OFF.");
+            bothShuffle.CurrentBoolean = false;
+            bothShuffle.CurrentBoolean = true;
+            bothGear.CurrentBoolean = false;
+            bothGear.CurrentBoolean = true;
+            Check(bothGear.CurrentBoolean && bothShuffle.CurrentBoolean,
+                "Re-toggling either feature must leave the other unchanged.");
 
-            // The public UI cannot construct the invalid double-ON state.
-            // Force only the private boolean backing field to simulate a
-            // malformed external/legacy state without PropertyChanged UI
-            // normalization, and independently exercise the writer guard.
-            var boolField = typeof(ParameterViewModel).GetField(
-                "_currentBoolean", BindingFlags.Instance | BindingFlags.NonPublic);
-            Check(boolField is not null && boolField.FieldType == typeof(bool),
-                "Unable to construct a malformed dual-ON state for writer safety coverage.");
-            boolField!.SetValue(conflictShuffle, true);
-            Check(conflictGear.CurrentBoolean && conflictShuffle.CurrentBoolean,
-                "Malformed dual-ON state did not reach writer validation.");
-
-            // The guard must reject the unsafe combination before deleting
-            // or modifying any previously staged patch files.
+            // Preset round-trip keeps both ON (save normalization no longer
+            // drops Shuffle Loose Weapons).
             Directory.CreateDirectory(conflictPath);
-            var sentinelPath = Path.Combine(conflictPath, "existing-output.sentinel");
-            const string sentinel = "Original staged output must survive rejected conflicting writer settings.";
-            File.WriteAllText(sentinelPath, sentinel);
-            var blocked = false;
-            try
+            var presetPath = Path.Combine(conflictPath, "both-on.json");
+            new PresetService().Save(both.CreatePresetFile("both-on"), presetPath);
+            var reloaded = new MainViewModel(Catalog);
+            reloaded.ApplyPresetFromPath(presetPath);
+            Check(reloaded.AllParameters.Single(x => x.Id == "loot.stashGearEnabled").CurrentBoolean
+                  && reloaded.AllParameters.Single(x => x.Id == "loot.worldWeaponShuffle").CurrentBoolean,
+                "Extra Gear + World Weapon Shuffle must survive preset save/load.");
+
+            // Writer: Extra Gear owns its 13 authored stash weapon slots; the
+            // shuffle neither re-fills nor re-removes them.
+            var bothOut = Path.Combine(conflictPath, "out");
+            new CfgPatchWriterService().Write(both, Catalog, null, bothOut);
+            var bothText = File.ReadAllText(OutputPath(bothOut, source));
+            foreach (var id in regularStashes)
             {
-                new CfgPatchWriterService().Write(conflict, Catalog, null, conflictPath);
+                var block = Regex.Match(bothText,
+                    @"(?ms)^[^\r\n]*_" + id + @"\s*:\s*struct\.begin\s*\{bpatch\}.*?^struct\.end",
+                    RegexOptions.CultureInvariant).Value;
+                Check(block.Length > 0, "Extra Gear generator missing with shuffle ON: " + id);
+                Check(Regex.Matches(block, @"^\s*\[0\]\s*:\s*removenode\s*$", RegexOptions.Multiline).Count == 1
+                      && !block.Contains("ItemPrototypeSID", StringComparison.Ordinal),
+                    "World Weapon Shuffle edited an Extra Gear-owned stash slot: " + id);
             }
-            catch (InvalidDataException ex) when
-                (ex.Message.Contains("cannot both be enabled", StringComparison.Ordinal))
-            {
-                blocked = true;
-            }
-            Check(blocked, "Malformed overlapping weapon-slot settings must fail closed in the writer.");
-            Check(File.Exists(sentinelPath)
-                  && File.ReadAllText(sentinelPath) == sentinel
-                  && Directory.EnumerateFiles(conflictPath, "*", SearchOption.AllDirectories).Count() == 1,
-                "Writer conflict rejection changed pre-existing staged output.");
-            Console.WriteLine("PASS Extra Gear: 13 safe authored weapons removed only when enabled; protected entries excluded; UI last-toggle wins and malformed dual-ON writer input is rejected without staging changes.");
+            Console.WriteLine("PASS Extra Gear: 13 safe authored weapons removed only when enabled; protected entries excluded; independent of World Weapon Shuffle (UI, preset round-trip, writer slot ownership).");
         }
         finally
         {
