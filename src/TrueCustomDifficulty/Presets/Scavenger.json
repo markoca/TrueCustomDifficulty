@@ -824,7 +824,7 @@
     },
     "loot.blueBoxSupplyReduction": {
       "kind": "slider",
-      "number": 0
+      "number": 0.05
     },
     "loot.stashMixAmmo": {
       "kind": "slider",
@@ -1492,7 +1492,7 @@
     },
     "loot.worldWeaponShuffle": {
       "kind": "toggle",
-      "boolean": false
+      "boolean": true
     },
     "loot.worldWeaponDensity": {
       "kind": "slider",

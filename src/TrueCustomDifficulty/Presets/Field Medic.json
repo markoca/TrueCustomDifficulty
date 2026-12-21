@@ -821,7 +821,7 @@
     },
     "loot.blueBoxSupplyReduction": {
       "kind": "slider",
-      "number": 0
+      "number": 0.15
     },
     "loot.stashMixAmmo": {
       "kind": "slider",

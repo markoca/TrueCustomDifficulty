@@ -96,12 +96,21 @@ assert f'"{PID}",\n            "BLUE BOX REDUCTION", 1, blueRow,' in ui
 assert "private const double BlueBoxRowPitch = 64.0;" in ui
 assert "=> width >= 700.0 ? 571.0 + BlueBoxRowPitch : 699.0 + BlueBoxRowPitch;" in ui
 
-# Factory presets: every preset stores the vanilla 0%.
+# Factory presets: role values from the 2026-12-21 policy, stacked on 15-25%
+# Stash Supply Reduction; scarcity roles cut more than explorer roles.
+policy = json.loads(read(ROOT / "tools/factory_preset_bluebox_shuffle_2026_12_21.json"))
 presets = sorted((SRC / "Presets").glob("*.json"))
-assert len(presets) == 12
+assert len(presets) == 12 and {p.stem for p in presets} == set(policy["roles"])
+kept = {}
 for preset in presets:
-    value = json.loads(read(preset))["values"][PID]
-    assert value == {"kind": "slider", "number": 0}, preset.name
+    values = json.loads(read(preset))["values"]
+    value = values[PID]
+    want = policy["roles"][preset.stem]["changes"][PID]
+    assert value == {"kind": "slider", "number": want}, preset.name
+    assert abs(want * 20 - round(want * 20)) < 1e-9 and 0.05 <= want <= 0.5, preset.name
+    kept[preset.stem] = (1 - values["loot.genericStashReduction"]["number"]) * (1 - want)
+assert max(kept, key=kept.get) == "Wanderer" and min(kept, key=kept.get) == "Hardcore+"
+assert kept["Hardcore+"] < kept["Outcast"] < kept["Hardcore"] < kept["Immersive"]
 
 # Docs.
 for doc in ("docs/UI-DESIGN-LOCK.md", "docs/VISUAL-CONTROL-SYSTEM.md"):
@@ -109,5 +118,5 @@ for doc in ("docs/UI-DESIGN-LOCK.md", "docs/VISUAL-CONTROL-SYSTEM.md"):
 assert "BLUE BOX SUPPLY REDUCTION" in read(ROOT / "docs/STASH-CONTENT-GEAR-IMPLEMENTATION.md")
 
 print("PASS: BLUE BOX SUPPLY REDUCTION — 49 actors (3/10/36), 16 fixed leaves, no shared generator,"
-      " 3 tier writers, mod carry, UI row 2, 12 presets, docs")
+      " 3 tier writers, mod carry, UI row 2, 12 role presets, docs")
 print("LIMIT: static contract; .NET build, Wine and in-game validation pending")

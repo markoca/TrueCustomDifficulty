@@ -272,7 +272,7 @@ for name in names:
     gear_enabled = values["loot.stashGearEnabled"]["boolean"]
     weapon_shuffle = values["loot.worldWeaponShuffle"]["boolean"]
     assert isinstance(gear_enabled, bool) and isinstance(weapon_shuffle, bool), name
-    assert not (gear_enabled and weapon_shuffle), f"{name}: conflicting gear/shuffle settings"
+    assert weapon_shuffle, f"{name}: Shuffle Loose Weapons is ON in every role since 2026-12-21 (coexists with Extra Gear)"
     assert (values["loot.stashGearCoveragePercent"]["number"] > 0) == gear_enabled, name
 
 def csv_rows(filename):

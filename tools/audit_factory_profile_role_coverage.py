@@ -19,6 +19,10 @@ human_roles = json.loads((ROOT/"tools/factory_preset_human_roles_2026_11_19.json
 four_domains = json.loads((ROOT/"tools/factory_preset_four_domain_balance_2026_11_19.json").read_text(encoding="utf-8"))
 radiation = json.loads((ROOT/"tools/factory_preset_radiation_lethality_2026_11_19.json").read_text(encoding="utf-8"))
 overweight = json.loads((ROOT/"tools/factory_preset_overweight_2026_11_23.json").read_text(encoding="utf-8"))
+# 2026-12-21: BLUE BOX SUPPLY REDUCTION per role + Shuffle Loose Weapons ON
+# everywhere (it now coexists with Extra Stash Gear).
+bluebox = json.loads((ROOT/"tools/factory_preset_bluebox_shuffle_2026_12_21.json").read_text(encoding="utf-8"))
+assert len(bluebox["roles"]) == 12
 assert radiation["sourceId"] == "survival.radiationDamage" and len(radiation["roles"]) == 12
 assert len(human_roles["roles"]) == 12
 assert len(world_removal["roles"]) == 12
@@ -69,6 +73,7 @@ for index,name in enumerate(names):
         value = scarcity["roles"][name]["changes"].get(id, value)
         value = role_diversity["roles"][name]["changes"].get(id, value)
         value = world_removal["roles"][name]["changes"].get(id, value)
+        value = bluebox["roles"][name]["changes"].get(id, value)
         value = human_roles["roles"][name]["values"].get(id, value)
         if id == radiation["sourceId"]:
             value = radiation["roles"][name]["damageMultiplier"]
@@ -87,7 +92,9 @@ for index,name in enumerate(names):
     assert [get(id) for id in overweight["ids"]] == overweight["roles"][name]["ratios"], name
     assert all(get(pid) == v for pid, v in four_domains["roles"][name]["values"].items()), name
     assert d.get("traderSellOdds") == four_domains["roles"][name]["traderSellOdds"], name
-    assert get("loot.stashGearEnabled")!=get("loot.worldWeaponShuffle"),name
+    assert get("loot.worldWeaponShuffle") is True, name  # coexists with Extra Gear (2026-12-21)
+    assert all(get(pid) == v for pid, v in bluebox["roles"][name]["changes"].items()), name
+    assert get("loot.blueBoxSupplyReduction") >= 0.05, name
     assert get("loot.stashGearEnabled")==matrix["roleResults"][name]["gear"],name
     if get("loot.stashGearEnabled"):
         assert get("loot.stashGearCoveragePercent")>0 and get("loot.stashGearBonusChance")>0
@@ -103,6 +110,6 @@ for index,name in enumerate(names):
         assert 0<=get(id)<=1,(name,id)
     assert matrix["roleResults"][name]["newChanges"]>=30,name
 print(f"PASS: 12 factory roles / {CATALOG} catalog sources each (40 neutral Trader Buys + 31 Trader Sells) / 49 curated control dimensions")
-print("PASS: native bounds, absolute snaps, ordered stages, stash chance, exclusive gear/shuffle, pristine-only migration map")
+print("PASS: native bounds, absolute snaps, ordered stages, stash chance, gear+shuffle coexist, blue box roles, pristine-only migration map")
 print("PASS: current 2026-11-19 role-specific overlays checked; historical native scope and role invariants preserved")
 print("NOT TESTED: WPF publish, actual .NET preset import, BPatch, Wine or UE gameplay.")

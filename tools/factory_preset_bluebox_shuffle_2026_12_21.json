@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-21",
+  "sourceIds": ["loot.blueBoxSupplyReduction", "loot.worldWeaponShuffle"],
+  "rule": "Blue box reduction stacks on Stash Supply Reduction (kept odds = (1-stash)x(1-blue)). Shuffle Loose Weapons is ON for every role now that it coexists with Extra Stash Gear; the five Extra Gear roles use their already-authored dormant World Weapon Density.",
+  "roles": {
+    "Wanderer":       {"changes": {"loot.blueBoxSupplyReduction": 0.05}, "intent": "Explorer: the big chests stay the reward for travelling off the road."},
+    "Scavenger":      {"changes": {"loot.blueBoxSupplyReduction": 0.05, "loot.worldWeaponShuffle": true}, "intent": "Small stashes are picked over (20%), the rare big chest is still the salvager's payday."},
+    "Anomaly Runner": {"changes": {"loot.blueBoxSupplyReduction": 0.10, "loot.worldWeaponShuffle": true}, "intent": "Deep-Zone explorer: caches near anomaly fields stay worth the risk."},
+    "Smuggler":       {"changes": {"loot.blueBoxSupplyReduction": 0.10, "loot.worldWeaponShuffle": true}, "intent": "Knows the hiding places; big caches only slightly thinner."},
+    "Field Medic":    {"changes": {"loot.blueBoxSupplyReduction": 0.15}, "intent": "Relief supplies come from people and traders, caches are a modest bonus."},
+    "Mutant Hunter":  {"changes": {"loot.blueBoxSupplyReduction": 0.20, "loot.worldWeaponShuffle": true}, "intent": "Lives from the hunt and trophies, not from treasure chests."},
+    "Mercenary":      {"changes": {"loot.blueBoxSupplyReduction": 0.20, "loot.worldWeaponShuffle": true}, "intent": "Paid by contracts; windfall caches should not replace the paycheck."},
+    "Immersive":      {"changes": {"loot.blueBoxSupplyReduction": 0.25}, "intent": "Grounded Zone: a chest is a find, not a loot pinata."},
+    "Tactical":       {"changes": {"loot.blueBoxSupplyReduction": 0.25}, "intent": "Disciplined supply line; no reliance on windfalls."},
+    "Hardcore":       {"changes": {"loot.blueBoxSupplyReduction": 0.35}, "intent": "Harsh but survivable: big caches help, but no longer reset scarcity."},
+    "Outcast":        {"changes": {"loot.blueBoxSupplyReduction": 0.45}, "intent": "Isolated survivor: others got to the caches first."},
+    "Hardcore+":      {"changes": {"loot.blueBoxSupplyReduction": 0.50}, "intent": "Extreme scarcity: even the big chests are half empty."}
+  }
+}

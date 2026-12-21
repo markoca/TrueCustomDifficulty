@@ -1,3 +1,24 @@
+## CURRENT 2026-12-21 — Blue Box Supply Reduction by role; Shuffle Loose Weapons ON in all roles
+
+All twelve factory profiles now set **BLUE BOX REDUCTION** (`loot.blueBoxSupplyReduction`), stacked on their 15–25% STASH SUPPLY REDUCTION, so a blue box keeps (1 − stash) × (1 − blue) of its supply odds and fixed items. Explorer/scrounger roles keep the big chests as a reward; scarcity roles cut them hard. With Shuffle Loose Weapons and Extra Stash Gear now independent, the five Extra Gear roles (Anomaly Runner, Mercenary, Mutant Hunter, Scavenger, Smuggler) also turn **Shuffle Loose Weapons ON** with their already-authored dormant Guns to Find density; Extra Gear keeps its 13 authored stash weapon slots. Policy: `tools/factory_preset_bluebox_shuffle_2026_12_21.json`.
+
+| Profile | Stash reduction | Blue box reduction | Blue box odds kept | Extra Gear | Shuffle (density) | Role intent |
+|---|---:|---:|---:|:-:|:-:|---|
+| Wanderer | 15% | 5% | 81% | — | ON (55%) | Explorer: big chests reward going off-road |
+| Scavenger | 20% | 5% | 76% | ON | ON (40%) | Small stashes picked over, big chest is the payday |
+| Anomaly Runner | 20% | 10% | 72% | ON | ON (60%) | Caches near anomaly fields stay worth the risk |
+| Smuggler | 20% | 10% | 72% | ON | ON (45%) | Knows the hiding places |
+| Field Medic | 15% | 15% | 72% | — | ON (60%) | Supplies come from people and traders |
+| Mutant Hunter | 20% | 20% | 64% | ON | ON (50%) | Lives from the hunt, not from chests |
+| Mercenary | 20% | 20% | 64% | ON | ON (60%) | Paid by contracts, no windfalls |
+| Immersive | 20% | 25% | 60% | — | ON (55%) | A chest is a find, not a loot piñata |
+| Tactical | 20% | 25% | 60% | — | ON (55%) | Disciplined supply line |
+| Hardcore | 20% | 35% | 52% | — | ON (35%) | Big caches help but do not reset scarcity |
+| Outcast | 25% | 45% | 41% | — | ON (30%) | Others reached the caches first |
+| Hardcore+ | 25% | 50% | 38% | — | ON (25%) | Even the big chests are half empty |
+
+Checks: `tools/audit_bluebox_supply_reduction.py`, `tools/audit_factory_profile_role_coverage.py`, `tools/audit_stashes_current.py`. In-game validation pending.
+
 ## CURRENT 2026-11-23 — Direct binocular/NVG pickup removal and full rank tabs
 
 All twelve 2.1 factory profiles now persist 497 native settings. `loot.looseOpticsRemoved` disables only the **17 audited active direct WorldMap binocular/NVG pickups** (15 base, two DLC1). **ON:** Hardcore, Hardcore+, Outcast. **OFF:** the other nine profiles; existing player-authored presets with no new field remain Vanilla OFF. Trader, NPC, quest, stash and mod-added NVG sources remain unchanged. Role rationale: restrictive survival modes cannot collect convenient world optics, while explorer/professional modes preserve the scarce original finds. The four Food/Drink source-selecting rank tabs now show full names alongside the standalone RANK: prefix. All authored Food/Drink chance values, Newbie weight multipliers and Overweight thresholds remain unchanged.
