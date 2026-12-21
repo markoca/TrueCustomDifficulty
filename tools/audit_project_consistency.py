@@ -36,7 +36,7 @@ def walk_parameter_ids(value, path="special"):
     if isinstance(value, dict):
         for key, child in value.items():
             child_path = f"{path}.{key}"
-            if key in {"parameterId", "ammoQuantityParameterId", "grenadeChanceParameterId", "grenadeQuantityParameterId", "couponChanceParameterId", "removalPercentParameterId", "genericReductionParameterId"}:
+            if key in {"parameterId", "ammoQuantityParameterId", "grenadeChanceParameterId", "grenadeQuantityParameterId", "couponChanceParameterId", "removalPercentParameterId", "genericReductionParameterId", "blueBoxReductionParameterId"}:
                 yield child_path, child
             elif key in {"psyParameterKeys"} and isinstance(child, dict):
                 for parameter_id in child:
@@ -4091,7 +4091,7 @@ _stash_ids = {p["id"] for p in _stash_rows}
 _stash_tabs = [t for t in parameters_doc.get("tabs", []) if t.get("id") == "stashes"]
 _stash_include = parameters_doc.get("scope", {}).get("includedTabs", [])
 _stash_tab_text = (ROOT / "src/TrueCustomDifficulty/ViewModels/TabViewModel.cs").read_text(encoding="utf-8")
-if (len(_stash_rows) != 49 or len(_stash_ids) != 49  # + supply reduction, SMART LOOT NEED
+if (len(_stash_rows) != 50 or len(_stash_ids) != 50  # + supply reduction, SMART LOOT NEED, BLUE BOX (2026-12-21)
     or _stash_tabs != [{"id": "stashes", "label": "Stashes", "order": 55}]
     or _stash_include.index("stashes") != _stash_include.index("loot") + 1
     or any(p.get("tab") != "stashes" or not p["id"].startswith("loot.") for p in _stash_rows)
@@ -4123,7 +4123,7 @@ _global_expected_tabs = {
     "master": 20,
     "environment": 10,  # ARTIFACT HUNTING (3 after RESPAWN RATE retired), + ZONE WEATHER
     "loot": 31,  # + NPC SMART LOOT master         # + corpse supply reduction, loose artifacts
-    "stashes": 42,      # + stash supply reduction
+    "stashes": 43,      # + stash supply reduction  # + BLUE BOX REDUCTION 2026-12-21
     "alife": 3,
 }
 _global_confirmed = sum(p.get("support", {}).get("status") == "confirmed" for p in _global_visible)

@@ -701,6 +701,7 @@ public sealed class ParameterViewModel : ObservableObject
         ["loot.blueprintShuffle"] = "WorldLootLayout",
 
         ["loot.genericStashReduction"] = "StashContentMix",
+        ["loot.blueBoxSupplyReduction"] = "StashContentMix",
         ["loot.stashMixAmmo"] = "StashContentMix",
         ["loot.stashMixMedical"] = "StashContentMix",
         ["loot.stashMixFood"] = "StashContentMix",

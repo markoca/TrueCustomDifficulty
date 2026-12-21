@@ -1261,3 +1261,5 @@ None of Backpacks / Repair / AR Goggles patches a `Stash_<tier>_<rank>` wrapper.
 
 **Runtime acceptance (NOT YET RUN):** with a stash tier control changed and WORLD 0%, mod items appear in redirected stashes at the normal rate; at 100% none appear in any stash.
 
+**2026-12-21 addendum.** The BLUE BOX SUPPLY REDUCTION copies (`TCD_BlueBox_*`, one per tier clone) are full templates as well and receive exactly the same audited mod branches as the tier clone they copy (`StashCloneSources` lists 30 clones). Blue box reduction does not scale mod items; MOD ITEMS WORLD does.
+

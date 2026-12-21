@@ -1,0 +1,17 @@
+scope,file,tier,actor_sid,generator_sid,entry_node_path,item_sid,chance,weight,category_weight_total,category_entry_count
+base,GameData/ItemGeneratorPrototypes.cfg,expensive,D996FC754ED61F566A3B0BB1EC9AE50F,CementFactory_Cage_StashGenerator3_D996FC754ED61F566A3B0BB1EC9AE50F,ItemGenerator/[1]/PossibleItems/[0],GunFora230_MagIncreased,,1,1,1
+base,GameData/ItemGeneratorPrototypes.cfg,expensive,CC6A6867427289A4DED2099C745EEE90,Garbage_DetentionCenter_StashGenerator3_CC6A6867427289A4DED2099C745EEE90,ItemGenerator/[1]/PossibleItems/[0],GunViper_MagIncreased,1,,,1
+base,GameData/ItemGeneratorPrototypes.cfg,expensive,B3F81A794CB50D8DD300F794E6FDAF25,Garbage_Factory_StashGenerator4_B3F81A794CB50D8DD300F794E6FDAF25,ItemGenerator/[1]/PossibleItems/[0],GunM860_SG,1,,,1
+base,GameData/ItemGeneratorPrototypes.cfg,expensive,B3F81A794CB50D8DD300F794E6FDAF25,Garbage_Factory_StashGenerator4_B3F81A794CB50D8DD300F794E6FDAF25,ItemGenerator/[2]/PossibleItems/[0],A012A,1,,,1
+base,GameData/ItemGeneratorPrototypes.cfg,expensive,A781417E408DCEDA7F96D48D07C27D52,Garbage_HydroelectricStation_StashGenerator2_A781417E408DCEDA7F96D48D07C27D52,ItemGenerator/[1]/PossibleItems/[0],ArmyMedkit,1,,,1
+base,GameData/ItemGeneratorPrototypes.cfg,expensive,4AB2B2CF48D0FC16B2E853BF27922273,Garbage_Plant_StashGenerator7_4AB2B2CF48D0FC16B2E853BF27922273,ItemGenerator/[1]/PossibleItems/[0],GunBucket_PP,,1,1,1
+base,GameData/ItemGeneratorPrototypes.cfg,expensive,A3B04A9949CA27AA3E62FD9F3CD08ECD,Jupiter_Market_StashGenerator2_A3B04A9949CA27AA3E62FD9F3CD08ECD,ItemGenerator/[1]/PossibleItems/[0],GunMark_SP,,1000,1000,1
+base,GameData/ItemGeneratorPrototypes.cfg,expensive,9B388D9C4782AA6D733A3BB4877769B8,LesserZone_BoilerHouse_StashGenerator1_9B388D9C4782AA6D733A3BB4877769B8,ItemGenerator/[1]/PossibleItems/[0],RU_Silen_1,1,,,1
+base,GameData/ItemGeneratorPrototypes.cfg,expensive,CE3C517D422A62D2F61ECA9A396D06C9,LesserZone_NorthernCheckpoint_StashGenerator1_CE3C517D422A62D2F61ECA9A396D06C9,ItemGenerator/[1]/PossibleItems/[0],RU_X4Scope_1,1,,,1
+base,GameData/ItemGeneratorPrototypes.cfg,expensive,1021AC464E8A74F689435091FF67609F,RedForest_Quarry_StashGenerator4_1021AC464E8A74F689435091FF67609F,ItemGenerator/[1]/PossibleItems/[0],EcoMedkit,1,,,1
+base,GameData/ItemGeneratorPrototypes.cfg,expensive,464E8FB14AEEC7B154602AB22BEA1EBC,STCMalachite__StashGenerator_464E8FB14AEEC7B154602AB22BEA1EBC,ItemGenerator/[1]/PossibleItems/[0],GunGrim_ST,,1000,1000,1
+base,GameData/ItemGeneratorPrototypes.cfg,expensive,717745A84684B392BF29D5B6C157B489,Wild_Island_AzimuthStation_StashGenerator1_717745A84684B392BF29D5B6C157B489,ItemGenerator/[1]/PossibleItems/[0],EcoMedkit,1,,,4
+base,GameData/ItemGeneratorPrototypes.cfg,expensive,717745A84684B392BF29D5B6C157B489,Wild_Island_AzimuthStation_StashGenerator1_717745A84684B392BF29D5B6C157B489,ItemGenerator/[1]/PossibleItems/[1],ArmyMedkit,1,,,4
+base,GameData/ItemGeneratorPrototypes.cfg,expensive,717745A84684B392BF29D5B6C157B489,Wild_Island_AzimuthStation_StashGenerator1_717745A84684B392BF29D5B6C157B489,ItemGenerator/[1]/PossibleItems/[2],Medkit,1,,,4
+base,GameData/ItemGeneratorPrototypes.cfg,expensive,717745A84684B392BF29D5B6C157B489,Wild_Island_AzimuthStation_StashGenerator1_717745A84684B392BF29D5B6C157B489,ItemGenerator/[1]/PossibleItems/[3],Bandage,1,,,4
+base,GameData/ItemGeneratorPrototypes.cfg,medium,BD07510A41003ACB169B1889BC08A29E,Yantar_TunnelunderLake_StashGenerator3_BD07510A41003ACB169B1889BC08A29E,ItemGenerator/[1]/PossibleItems/[0],Heavy_Duty_Helmet,,1,1,1

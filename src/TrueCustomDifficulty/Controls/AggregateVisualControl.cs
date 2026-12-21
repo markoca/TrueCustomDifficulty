@@ -5677,9 +5677,10 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         // Row 1: the three amount / abundance controls that change how much
         // you get, not the odds below: supply reduction, ammo amount (one
         // value mirrored to all tiers by the VM) and the Basic RGD-5 amount.
+        // Row 2: BLUE BOX REDUCTION, same compact cell, under SUPPLY REDUCTION.
         var rowGap = 10.0;
         var firstRowWidth = wide ? (width - 28.0 - 2.0 * rowGap) / 3.0 : width - 28.0;
-        var narrowShift = wide ? 0.0 : 128.0;
+        var narrowShift = wide ? BlueBoxRowPitch : 128.0 + BlueBoxRowPitch;
         Rect RowCell(int i) => wide
             ? new Rect(left + 14.0 + i * (firstRowWidth + rowGap), 53.0, firstRowWidth, 56.0)
             : new Rect(left + 14.0, 53.0 + i * 64.0, firstRowWidth, 56.0);
@@ -5693,6 +5694,12 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         DrawStashNativeRollControl(dc, "loot.cheapStashGrenadeQuantity",
             "RGD-5 AMOUNT · BASIC", 4, RowCell(2),
             text, muted, border, accent, panel, percentage: false);
+        var blueRow = wide
+            ? new Rect(left + 14.0, 53.0 + BlueBoxRowPitch, firstRowWidth, 56.0)
+            : RowCell(3);
+        DrawStashNativeRollControl(dc, "loot.blueBoxSupplyReduction",
+            "BLUE BOX REDUCTION", 1, blueRow,
+            text, muted, border, accent, panel);
 
         // What a stash holds, per tier, after every control below.
         var oddsTop = 121.0 + narrowShift;
@@ -6848,7 +6855,8 @@ public sealed partial class AggregateVisualControl : FrameworkElement
             "environment.flycatcherMovementSpeed" or
             "environment.flycatcherTurnSpeed" => $"{rawValue * 100.0:0.#}%",
             "loot.npcMedicalChance" or "loot.npcWeaponAmmoSupply" => $"{rawValue:0.##}×",
-            "loot.genericCorpseReduction" or "loot.genericStashReduction" => $"{rawValue * 100.0:0}%",
+            "loot.genericCorpseReduction" or "loot.genericStashReduction"
+                or "loot.blueBoxSupplyReduction" => $"{rawValue * 100.0:0}%",
             "loot.destructibleAmmoQuantity" or "loot.destructibleGrenadeQuantity" or
             "loot.cheapStashAmmoQuantity" or "loot.mediumStashAmmoQuantity" or
             "loot.expensiveStashAmmoQuantity" or
@@ -8501,8 +8509,11 @@ public sealed partial class AggregateVisualControl : FrameworkElement
     // last mixer lane and every remaining gear/medical dial stay visible.
     // Mirrors DrawStashContentMix: 121 (+128 narrow: three stacked row-1
     // controls) + ODDS 172 + 8 + ADJUST ODDS 258 + 12 padding.
+    // Row-2 BLUE BOX REDUCTION cell pitch (56-DIP cell + 8-DIP gap).
+    private const double BlueBoxRowPitch = 64.0;
+
     private double StashContentMixHeight(double width)
-        => width >= 700.0 ? 571.0 : 699.0;
+        => width >= 700.0 ? 571.0 + BlueBoxRowPitch : 699.0 + BlueBoxRowPitch;
     // 40 + ODDS 134 + 8 + ADJUST (88 wide / 142 narrow) + 27 + QUANTITY
     // (122 wide / 254 narrow) + 14 padding.
     private static double StashMedicalCompositionHeight(double width)
@@ -8601,6 +8612,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
             "StashContentMix" => new[]
             {
                 "loot.genericStashReduction",
+                "loot.blueBoxSupplyReduction",
                 "loot.stashMixAmmo", "loot.stashMixMedical", "loot.stashMixFood",
                 "loot.stashMixDrinks", "loot.stashMixGrenades", "loot.stashMixCoupons",
                 "loot.cheapStashAmmoQuantity", "loot.mediumStashAmmoQuantity",

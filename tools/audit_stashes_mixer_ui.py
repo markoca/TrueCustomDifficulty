@@ -26,7 +26,7 @@ grid_source = (root / "src/TrueCustomDifficulty/Controls/AggregateVisualControl.
 
 expected = {
     "StashContentMix": [
-        "loot.genericStashReduction",
+        "loot.genericStashReduction", "loot.blueBoxSupplyReduction",
         "loot.stashMixAmmo", "loot.stashMixMedical", "loot.stashMixFood",
         "loot.stashMixDrinks", "loot.stashMixGrenades", "loot.stashMixCoupons",
         "loot.cheapStashAmmoQuantity", "loot.mediumStashAmmoQuantity",
@@ -51,7 +51,7 @@ expected = {
                   "loot.stashGearBonusChance"],
 }
 ids = [p["id"] for p in catalog["parameters"] if p["tab"] == "stashes"]
-assert len(ids) == len(set(ids)) == 49
+assert len(ids) == len(set(ids)) == 50
 assert set(ids) == set(sum(expected.values(), [])) | {"loot.stashSmartStockedChance", "loot.stashSmartShortChance", "loot.stashSmartLootEnabled", "loot.stashSmartMeds", "loot.stashSmartAmmo", "loot.stashSmartFoodDrinks", "loot.stashSmartGrenades"}
 family_ids = source.split("private static IReadOnlyList<string> GetFamilyIds(", 1)[1]
 for family, expected_ids in expected.items():
@@ -233,7 +233,9 @@ assert "var oddsTop = 121.0 + narrowShift;" in content
 assert "DrawStashOdds(dc, new Rect(left, oddsTop, width, StashOddsHeight)," in content
 assert "var controlsTop = oddsTop + StashOddsHeight + 8.0;" in content
 assert "var mixTop" not in content and '"BASIC MIX"' not in content
-assert 'var narrowShift = wide ? 0.0 : 128.0;' in content
+assert 'var narrowShift = wide ? BlueBoxRowPitch : 128.0 + BlueBoxRowPitch;' in content
+assert 'private const double BlueBoxRowPitch = 64.0;' in source
+assert '"loot.blueBoxSupplyReduction",\n            "BLUE BOX REDUCTION", 1, blueRow,' in content
 assert '"MILK IN MIX"' not in content  # Basic DRINKS cell is stashMixDrinks now
 assert '"WEIGHT APPLIES TO ALL TIERS"' not in content
 assert '"RELATIVE SELECTION"' not in source
@@ -351,7 +353,7 @@ for family, branch, sid, expected_chance in samples:
 # The host must exactly contain each painted panel at all breakpoints.
 height_match = re.search(
     r"private double StashContentMixHeight\(double width\)\s*"
-    r"=> width >= ([\d.]+) \? ([\d.]+) : ([\d.]+);",
+    r"=> width >= ([\d.]+) \? ([\d.]+) \+ BlueBoxRowPitch : ([\d.]+) \+ BlueBoxRowPitch;",
     source,
 )
 assert height_match is not None, "missing StashContentMix measured height"
@@ -365,7 +367,7 @@ assert "var wide = width >= 670.0;" in content
 # Old fixed 373/409, 220/383 and 839/1185 lane calculations
 # were retired with the current compact Stashes rendering. Guard the
 # actual measured heights rather than asserting removed helper formulas.
-assert '=> width >= 700.0 ? 571.0 : 699.0;' in source
+assert '=> width >= 700.0 ? 571.0 + BlueBoxRowPitch : 699.0 + BlueBoxRowPitch;' in source
 assert '=> width >= 700.0 ? 433.0 : 619.0;' in source
 assert '=> width < 570.0 ? 670.0 : 502.0;' in source
 for name, document in [("UI-DESIGN-LOCK", lock),
@@ -462,7 +464,7 @@ assert '"loot.expensiveStashGrenadesChance"' in source
 assert "Math.Clamp(Number(updated) * factor, 0.0, 1.0)" in effective
 assert 'StashTierChanceParameterIds.Any(id =>' in tuning
 
-assert '=> width >= 700.0 ? 571.0 : 699.0;' in source
+assert '=> width >= 700.0 ? 571.0 + BlueBoxRowPitch : 699.0 + BlueBoxRowPitch;' in source
 assert "StashBranchPreviewCatalog.Load(StashPreviewBaseline.Value)" in coverage
 assert '"ITEMGEN ' not in coverage and '"WORLD ' not in coverage
 assert '"STASH ITEM WEIGHTS"' not in coverage

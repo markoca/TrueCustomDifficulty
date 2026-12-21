@@ -69,6 +69,10 @@ public sealed partial class CfgPatchWriterService
                 list.Add(("TCD_" + wrapper, new[] { wrapper, parent }));
             }
         }
+        // BLUE BOX copies (TCD_BlueBox_*) are full templates too and carry
+        // the same mod branches as the tier clone they copy. Blue Box Supply
+        // Reduction does not reduce mod items (MOD ITEMS WORLD does).
+        list.AddRange(list.ToArray().Select(c => (BlueBoxCloneSid(c.Item1), c.Item2)));
         return list.ToArray();
     }
 

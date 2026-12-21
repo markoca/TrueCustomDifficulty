@@ -879,6 +879,7 @@ public sealed class MainViewModel : ObservableObject
         WireVisualAggregate(
             "loot.stashMixMedical",
             "loot.genericStashReduction",
+            "loot.blueBoxSupplyReduction",
             "loot.stashMixAmmo",
             "loot.stashMixMedical",
             "loot.stashMixFood",

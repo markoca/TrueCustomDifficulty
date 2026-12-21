@@ -107,6 +107,7 @@ internal static partial class Program
             VerifyNpcConsumableChanceFirstPass();
             VerifyGenericLootPreGame();
             VerifyGenericSupplyReduction();
+            VerifyBlueBoxSupplyReduction();
             VerifyExtraStashGearWeaponRemoval();
             VerifyStashGearCoverage();
             VerifySharedAttachmentAndGearActorSlots();

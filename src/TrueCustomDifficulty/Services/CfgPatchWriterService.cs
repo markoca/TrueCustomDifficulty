@@ -268,6 +268,10 @@ public sealed partial class CfgPatchWriterService
             s_stashPresence = null;
         }
 
+        editCount += WriteBlueBoxFixedItems(allById, hasDlc1, documents);
+        if (modifiedById.ContainsKey(BlueBoxSupplyReductionId))
+            writtenParameters.Add(BlueBoxSupplyReductionId);
+
         editCount += WriteWorldStashSmartLoot(
             modifiedById,
             allById,
@@ -583,6 +587,7 @@ public sealed partial class CfgPatchWriterService
             throw new InvalidDataException("Trader Sells 31-cell source/writer manifest contract drifted.");
         supported.UnionWith(traderSellsIds);
         supported.UnionWith(StashTierChanceParameterIds);
+        supported.Add(BlueBoxSupplyReductionId);
         supported.UnionWith(baseline.Special.ListMembership.Select(p => p.ParameterId));
         supported.UnionWith(baseline.Special.SetList.Select(p => p.ParameterId));
         supported.UnionWith(baseline.Special.PsyParameterKeys.Keys);
@@ -1378,9 +1383,11 @@ public sealed partial class CfgPatchWriterService
         var ammoChanged = modifiedById.ContainsKey(config.AmmoQuantityParameterId);
         var grenadeChanceChanged = modifiedById.ContainsKey(config.GrenadeChanceParameterId);
         var grenadeQuantityChanged = modifiedById.ContainsKey(config.GrenadeQuantityParameterId);
-        if (!ammoChanged && !grenadeChanceChanged && !grenadeQuantityChanged
-            && !HasStashTuningChange(modifiedById, "Cheap")
-            && !StashPresenceChanged("Cheap"))
+        var tierChanged = ammoChanged || grenadeChanceChanged || grenadeQuantityChanged
+            || HasStashTuningChange(modifiedById, "Cheap")
+            || StashPresenceChanged("Cheap");
+        var blueBox = BlueBoxReductionActive(allById);
+        if (!tierChanged && !blueBox)
             return 0;
 
         if (!allById.TryGetValue(config.AmmoQuantityParameterId, out var ammoParameter))
@@ -1394,28 +1401,40 @@ public sealed partial class CfgPatchWriterService
         var customSids = new List<string> { config.CustomGeneratorSid };
         customSids.AddRange(config.RankWrappers.Select(x => x.TargetSid));
 
+        int Template(PatchNode root) => WriteCheapStashTemplate(
+            root,
+            config,
+            ammoChanged ? ammoParameter.CurrentNumber : 1.0,
+            grenadeChanceChanged ? grenadeChanceParameter.CurrentNumber : ParseNumber(config.GrenadeEntry.SourceChanceRaw),
+            grenadeQuantityChanged ? (int)Math.Round(grenadeQuantityParameter.CurrentNumber, MidpointRounding.AwayFromZero) : config.GrenadeEntry.SourceMinCount,
+            allById, baseline, modifiedById);
+
         var edits = 0;
-        foreach (var sid in customSids)
+        if (tierChanged)
         {
-            var root = document.GetOrAddReferencedRoot(
-                sid,
-                config.BaseTemplateRefUrl,
-                config.BaseTemplateRefKey);
-            root.SetAssignment("SID", sid);
-            edits++;
-            edits += WriteCheapStashTemplate(
-                root,
-                config,
-                ammoChanged ? ammoParameter.CurrentNumber : 1.0,
-                grenadeChanceChanged ? grenadeChanceParameter.CurrentNumber : ParseNumber(config.GrenadeEntry.SourceChanceRaw),
-                grenadeQuantityChanged ? (int)Math.Round(grenadeQuantityParameter.CurrentNumber, MidpointRounding.AwayFromZero) : config.GrenadeEntry.SourceMinCount,
-                allById, baseline, modifiedById);
+            foreach (var sid in customSids)
+            {
+                var root = document.GetOrAddReferencedRoot(
+                    sid,
+                    config.BaseTemplateRefUrl,
+                    config.BaseTemplateRefKey);
+                root.SetAssignment("SID", sid);
+                edits++;
+                edits += Template(root);
+            }
         }
+        if (blueBox)
+            edits += WriteBlueBoxTierClones(allById, document, customSids,
+                config.BaseTemplateRefUrl, config.BaseTemplateRefKey, Template);
 
         foreach (var redirect in LoadCheapStashRedirects(config.RedirectManifestResource))
         {
             if (!IsScopeApplicable(redirect.Scope, hasDlc1)
                 || !IsApprovedStashTierRedirect(redirect.File, redirect.Prototype, redirect.PhysicalContainerSid))
+                continue;
+            var target = TierRedirectTarget(redirect.TargetValue, redirect.PhysicalContainerSid,
+                tierChanged, blueBox, customSids);
+            if (target is null)
                 continue;
 
             var redirectDocument = GetDocument(documents, redirect.File);
@@ -1423,7 +1442,7 @@ public sealed partial class CfgPatchWriterService
                 redirect.Prototype,
                 redirect.NodePath,
                 redirect.Key,
-                redirect.TargetValue);
+                target);
             edits++;
         }
 
@@ -1452,7 +1471,7 @@ public sealed partial class CfgPatchWriterService
         // Immutable snapshot shared by the actual CFG writer and Stashes UI.
         var effective = new StashEffectiveState(
             allById.Values, modifiedById.Keys,
-            "Easy").WithValues(s_stashPresence);
+            "Easy").WithValues(s_stashPresence).WithValues(BlueBoxTemplateValues(allById));
         if (ammoMultiplier <= 0)
             throw new InvalidDataException("Cheap Stash Ammo Quantity must be greater than zero.");
         if (grenadeQuantity < 0)
@@ -1571,9 +1590,11 @@ public sealed partial class CfgPatchWriterService
         if (string.IsNullOrWhiteSpace(config.ParameterId))
             return 0;
 
-        if (!modifiedById.ContainsKey(config.ParameterId)
-            && !HasStashTuningChange(modifiedById, "Medium")
-            && !StashPresenceChanged("Medium"))
+        var tierChanged = modifiedById.ContainsKey(config.ParameterId)
+            || HasStashTuningChange(modifiedById, "Medium")
+            || StashPresenceChanged("Medium");
+        var blueBox = BlueBoxReductionActive(allById);
+        if (!tierChanged && !blueBox)
             return 0;
 
         if (!allById.TryGetValue(config.ParameterId, out var parameter))
@@ -1585,24 +1606,36 @@ public sealed partial class CfgPatchWriterService
         var customSids = new List<string> { config.CustomGeneratorSid };
         customSids.AddRange(config.RankWrappers.Select(x => x.TargetSid));
 
+        int Template(PatchNode root) => WriteMediumStashAmmoTemplate(root, config,
+            modifiedById.ContainsKey(config.ParameterId) ? parameter.CurrentNumber : 1.0,
+            allById, baseline, modifiedById);
+
         var edits = 0;
-        foreach (var sid in customSids)
+        if (tierChanged)
         {
-            var root = document.GetOrAddReferencedRoot(
-                sid,
-                config.BaseTemplateRefUrl,
-                config.BaseTemplateRefKey);
-            root.SetAssignment("SID", sid);
-            edits++;
-            edits += WriteMediumStashAmmoTemplate(root, config,
-                modifiedById.ContainsKey(config.ParameterId) ? parameter.CurrentNumber : 1.0,
-                allById, baseline, modifiedById);
+            foreach (var sid in customSids)
+            {
+                var root = document.GetOrAddReferencedRoot(
+                    sid,
+                    config.BaseTemplateRefUrl,
+                    config.BaseTemplateRefKey);
+                root.SetAssignment("SID", sid);
+                edits++;
+                edits += Template(root);
+            }
         }
+        if (blueBox)
+            edits += WriteBlueBoxTierClones(allById, document, customSids,
+                config.BaseTemplateRefUrl, config.BaseTemplateRefKey, Template);
 
         foreach (var redirect in LoadMediumStashRedirects(config.RedirectManifestResource))
         {
             if (!IsScopeApplicable(redirect.Scope, hasDlc1)
                 || !IsApprovedStashTierRedirect(redirect.File, redirect.Prototype, redirect.PhysicalContainerSid))
+                continue;
+            var target = TierRedirectTarget(redirect.TargetValue, redirect.PhysicalContainerSid,
+                tierChanged, blueBox, customSids);
+            if (target is null)
                 continue;
 
             var redirectDocument = GetDocument(documents, redirect.File);
@@ -1610,7 +1643,7 @@ public sealed partial class CfgPatchWriterService
                 redirect.Prototype,
                 redirect.NodePath,
                 redirect.Key,
-                redirect.TargetValue);
+                target);
             edits++;
         }
 
@@ -1632,7 +1665,7 @@ public sealed partial class CfgPatchWriterService
         // Immutable snapshot shared by the actual CFG writer and Stashes UI.
         var effective = new StashEffectiveState(
             allById.Values, modifiedById.Keys,
-            "Easy").WithValues(s_stashPresence);
+            "Easy").WithValues(s_stashPresence).WithValues(BlueBoxTemplateValues(allById));
         var itemGenerator = root.GetOrAddChild("ItemGenerator", useBpatch: false);
         var edits = 0;
 
@@ -1744,8 +1777,10 @@ public sealed partial class CfgPatchWriterService
 
         // Existing coupon-only builds keep using the audited vanilla-wrapper edit points.
         // TCD-owned Expensive roots are needed only when ammo quantity redirects production stash paths.
-        if (!modifiedById.ContainsKey(config.AmmoQuantityParameterId)
-            && !HasStashTuningChange(modifiedById, "Expensive"))
+        var tierChanged = modifiedById.ContainsKey(config.AmmoQuantityParameterId)
+            || HasStashTuningChange(modifiedById, "Expensive");
+        var blueBox = BlueBoxReductionActive(allById);
+        if (!tierChanged && !blueBox)
             return 0;
 
         if (!allById.TryGetValue(config.AmmoQuantityParameterId, out var ammoParameter))
@@ -1763,29 +1798,41 @@ public sealed partial class CfgPatchWriterService
         var customSids = new List<string> { config.CustomGeneratorSid };
         customSids.AddRange(config.RankWrappers.Select(x => x.TargetSid));
 
+        int Template(PatchNode root) => WriteExpensiveStashTemplate(
+            root,
+            config,
+            modifiedById.ContainsKey(config.AmmoQuantityParameterId)
+                ? ammoParameter.CurrentNumber : 1.0,
+            couponChanged ? couponParameter?.CurrentNumber : null,
+            difficultySid,
+            allById, baseline, modifiedById);
+
         var edits = 0;
-        foreach (var sid in customSids)
+        if (tierChanged)
         {
-            var root = document.GetOrAddReferencedRoot(
-                sid,
-                config.BaseTemplateRefUrl,
-                config.BaseTemplateRefKey);
-            root.SetAssignment("SID", sid);
-            edits++;
-            edits += WriteExpensiveStashTemplate(
-                root,
-                config,
-                modifiedById.ContainsKey(config.AmmoQuantityParameterId)
-                    ? ammoParameter.CurrentNumber : 1.0,
-                couponChanged ? couponParameter?.CurrentNumber : null,
-                difficultySid,
-                allById, baseline, modifiedById);
+            foreach (var sid in customSids)
+            {
+                var root = document.GetOrAddReferencedRoot(
+                    sid,
+                    config.BaseTemplateRefUrl,
+                    config.BaseTemplateRefKey);
+                root.SetAssignment("SID", sid);
+                edits++;
+                edits += Template(root);
+            }
         }
+        if (blueBox)
+            edits += WriteBlueBoxTierClones(allById, document, customSids,
+                config.BaseTemplateRefUrl, config.BaseTemplateRefKey, Template);
 
         foreach (var redirect in LoadExpensiveStashRedirects(config.RedirectManifestResource))
         {
             if (!IsScopeApplicable(redirect.Scope, hasDlc1)
                 || !IsApprovedStashTierRedirect(redirect.File, redirect.Prototype, redirect.PhysicalContainerSid))
+                continue;
+            var target = TierRedirectTarget(redirect.TargetValue, redirect.PhysicalContainerSid,
+                tierChanged, blueBox, customSids);
+            if (target is null)
                 continue;
 
             var redirectDocument = GetDocument(documents, redirect.File);
@@ -1793,7 +1840,7 @@ public sealed partial class CfgPatchWriterService
                 redirect.Prototype,
                 redirect.NodePath,
                 redirect.Key,
-                redirect.TargetValue);
+                target);
             edits++;
         }
 
@@ -1817,7 +1864,7 @@ public sealed partial class CfgPatchWriterService
         // Immutable snapshot shared by the actual CFG writer and Stashes UI.
         var effective = new StashEffectiveState(
             allById.Values, modifiedById.Keys,
-            difficultySid).WithValues(s_stashPresence);
+            difficultySid).WithValues(s_stashPresence).WithValues(BlueBoxTemplateValues(allById));
         var itemGenerator = root.GetOrAddChild("ItemGenerator", useBpatch: false);
         var edits = 0;
 

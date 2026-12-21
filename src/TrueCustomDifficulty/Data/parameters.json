@@ -9820,6 +9820,51 @@
       "interaction": "Multiplies with every ADJUST ODDS cell and MEDICAL COMPOSITION; AMMO AMOUNT (stack sizes) and EXTRA STASH GEAR stay separate. Check it on stashes you haven't opened yet."
     },
     {
+      "id": "loot.blueBoxSupplyReduction",
+      "tab": "stashes",
+      "group": "Stash Content",
+      "label": "Blue Box Supply Reduction",
+      "description": "Keeps (100% − X) of the supply odds in the 49 ordinary blue box chests (BlueBox) that TCD already routes to Basic, Standard or Rare stash content: they get their own copy of their tier with this extra reduction. Chance rows roll less often, Weight lists get a native Empty pick with the removed share. Their 16 author-placed fixed items are reduced the same way, except a slot owned by an enabled Shuffle or Extra Stash Gear. Stack sizes stay vanilla. Quest, unique and protected blue boxes, Smart Loot and mod items are never touched.",
+      "control": "slider",
+      "valueKind": "probability",
+      "display": {
+        "primary": "percent",
+        "rawFormat": "0.00",
+        "valueLabel": "Blue box supplies reduction"
+      },
+      "vanilla": {
+        "All": 0
+      },
+      "default": {
+        "mode": "fixedVanilla"
+      },
+      "slider": {
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "stepMode": "absolute"
+      },
+      "targets": [
+        {
+          "scope": "baseGame",
+          "file": "GameData/ItemGeneratorPrototypes.cfg",
+          "prototype": "TCD_BlueBox_GamePass_Stash_ItemGenerator_* / TCD_BlueBox_Stash_*",
+          "path": "49 BlueBox tier redirects + 16 fixed location-generator leaves",
+          "operation": "reduceBlueBoxSupplies"
+        }
+      ],
+      "support": {
+        "status": "runtime_test_required",
+        "notes": [
+          "Same Chance / Empty-pick rule as Stash Supply Reduction, applied on top of it only inside TCD_BlueBox_* clones.",
+          "Fixed items: Chance leaves scaled, Weight leaves get an appended Empty; 100% removes them."
+        ]
+      },
+      "rationale": "Makes the big blue chests hold less. Vanilla: 0% — no change. Ordinary stashes and quest chests are not affected.",
+      "logic": "0% keeps their odds; 50% halves the odds of every supply and fixed item in them; 100% leaves them without supplies. Applied on top of SUPPLY REDUCTION.",
+      "interaction": "Multiplies with SUPPLY REDUCTION and every ADJUST ODDS cell for blue boxes only. A fixed weapon or attachment slot moved by Shuffle or replaced by Extra Stash Gear follows that feature instead."
+    },
+    {
       "id": "loot.stashMixAmmo",
       "tab": "stashes",
       "group": "Stash Content",

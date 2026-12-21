@@ -21,15 +21,15 @@ catalog = {p["id"]: p for p in parameters}
 baseline = json.loads(read(data / "cfg-writer-baseline.json"))
 stash = {p["id"]: p for p in parameters if p["tab"] == "stashes"}
 assert len(parameters) == baseline["supportedParameterCount"] == CATALOG
-assert len(stash) == 49
+assert len(stash) == 50
 assert len(catalog) == len(parameters), "Duplicate parameter ID"
 assert Counter(p["group"] for p in stash.values()) == {
-    "Stash Content": 23,
+    "Stash Content": 24,
     "Stash Medical Composition": 12,
     "Stash Gear": 7,
     "Stash Smart Loot": 7,
 }
-assert sum(p.get("exposeInUi", True) for p in stash.values()) == 42
+assert sum(p.get("exposeInUi", True) for p in stash.values()) == 43
 # Three visible native Basic loot-mix knobs use 0.05x; hidden legacy
 # Weight controls retain 0.10x. No new source IDs or extra UI rows.
 for pid in ("loot.stashMixMedical", "loot.stashMixFood", "loot.stashMixDrinks", "loot.stashMixCoupons"):
@@ -88,7 +88,7 @@ bonus = [
     "loot.stashGearBonusChance",
 ]
 families = {
-    "StashContentMix": ["loot.genericStashReduction"] + mix[:6] + rewards + mix[6:],
+    "StashContentMix": ["loot.genericStashReduction", "loot.blueBoxSupplyReduction"] + mix[:6] + rewards + mix[6:],
     "StashMedicalComposition": medical, "StashGear": bonus
 }
 family_source = ui.split("private static IReadOnlyList<string> GetFamilyIds(", 1)[1]
@@ -97,7 +97,7 @@ for name, expected in families.items():
     assert match, "Missing UI family: " + name
     actual = re.findall(r'"(loot\.[A-Za-z0-9.]+)"', match.group(1))
     assert actual == expected, f"Missing/misordered UI family controls: {name}: {actual}"
-assert set(stash) == set(rewards + mix + medical + bonus + ["loot.genericStashReduction", "loot.stashSmartStockedChance", "loot.stashSmartShortChance", "loot.stashSmartLootEnabled", "loot.stashSmartMeds", "loot.stashSmartAmmo", "loot.stashSmartFoodDrinks", "loot.stashSmartGrenades"])
+assert set(stash) == set(rewards + mix + medical + bonus + ["loot.genericStashReduction", "loot.blueBoxSupplyReduction", "loot.stashSmartStockedChance", "loot.stashSmartShortChance", "loot.stashSmartLootEnabled", "loot.stashSmartMeds", "loot.stashSmartAmmo", "loot.stashSmartFoodDrinks", "loot.stashSmartGrenades"])
 # MEDICAL COMPOSITION (2026-11-16) replaced the medical pair/priority board;
 # its cells and odds are checked by audit_stash_presence.py. No tooltips.
 # Hover feedback must align to the actual converted MIN/MAX handle centers,
