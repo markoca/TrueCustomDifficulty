@@ -1,7 +1,7 @@
 {
   "writerBaselineVersion": 1,
   "gameVersion": "2.1",
-  "supportedParameterCount": 502,
+  "supportedParameterCount": 518,
   "deferredParameterIds": [],
   "editPoints": [
     {
@@ -50885,6 +50885,24 @@
     },
     "zoneScarcityCurve": {
       "parameterId": "loot.zoneScarcityCurve",
+      "parameterIds": [
+        "loot.zoneScarcity.bodyMeds.newbie",
+        "loot.zoneScarcity.bodyMeds.experienced",
+        "loot.zoneScarcity.bodyMeds.veteran",
+        "loot.zoneScarcity.bodyMeds.master",
+        "loot.zoneScarcity.bodySupplies.newbie",
+        "loot.zoneScarcity.bodySupplies.experienced",
+        "loot.zoneScarcity.bodySupplies.veteran",
+        "loot.zoneScarcity.bodySupplies.master",
+        "loot.zoneScarcity.stashes.newbie",
+        "loot.zoneScarcity.stashes.experienced",
+        "loot.zoneScarcity.stashes.veteran",
+        "loot.zoneScarcity.stashes.master",
+        "loot.zoneScarcity.coupons.newbie",
+        "loot.zoneScarcity.coupons.experienced",
+        "loot.zoneScarcity.coupons.veteran",
+        "loot.zoneScarcity.coupons.master"
+      ],
       "manifestResource": "TrueCustomDifficulty.Data.zone-scarcity-story-manifest.csv",
       "couponRewards": 292,
       "blueBoxes": 12

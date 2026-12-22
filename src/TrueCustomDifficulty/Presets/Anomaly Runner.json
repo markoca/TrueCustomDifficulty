@@ -2028,6 +2028,70 @@
       "kind": "slider",
       "number": 0
     },
+    "loot.zoneScarcity.bodyMeds.newbie": {
+      "kind": "slider",
+      "number": 1
+    },
+    "loot.zoneScarcity.bodyMeds.experienced": {
+      "kind": "slider",
+      "number": 1
+    },
+    "loot.zoneScarcity.bodyMeds.veteran": {
+      "kind": "slider",
+      "number": 1
+    },
+    "loot.zoneScarcity.bodyMeds.master": {
+      "kind": "slider",
+      "number": 1
+    },
+    "loot.zoneScarcity.bodySupplies.newbie": {
+      "kind": "slider",
+      "number": 1
+    },
+    "loot.zoneScarcity.bodySupplies.experienced": {
+      "kind": "slider",
+      "number": 1
+    },
+    "loot.zoneScarcity.bodySupplies.veteran": {
+      "kind": "slider",
+      "number": 1
+    },
+    "loot.zoneScarcity.bodySupplies.master": {
+      "kind": "slider",
+      "number": 1
+    },
+    "loot.zoneScarcity.stashes.newbie": {
+      "kind": "slider",
+      "number": 1
+    },
+    "loot.zoneScarcity.stashes.experienced": {
+      "kind": "slider",
+      "number": 1
+    },
+    "loot.zoneScarcity.stashes.veteran": {
+      "kind": "slider",
+      "number": 1
+    },
+    "loot.zoneScarcity.stashes.master": {
+      "kind": "slider",
+      "number": 1
+    },
+    "loot.zoneScarcity.coupons.newbie": {
+      "kind": "slider",
+      "number": 1
+    },
+    "loot.zoneScarcity.coupons.experienced": {
+      "kind": "slider",
+      "number": 1
+    },
+    "loot.zoneScarcity.coupons.veteran": {
+      "kind": "slider",
+      "number": 1
+    },
+    "loot.zoneScarcity.coupons.master": {
+      "kind": "slider",
+      "number": 1
+    },
     "loot.looseOpticsRemoved": {
       "kind": "toggle",
       "boolean": false

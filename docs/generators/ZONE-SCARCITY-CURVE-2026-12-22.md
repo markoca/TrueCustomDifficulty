@@ -14,7 +14,7 @@ Off by default. Not tested in the game yet.
 Vanilla ordinary NPCs carry about 6x more bandages and 3x more medkits from Veteran on
 (Novice to Veteran difficulty). Vanilla stash supply amounts barely depend on rank.
 
-## Zone Scarcity Curve — `loot.zoneScarcityCurve` (0 Vanilla, 1 Hard, 2 Brutal)
+## Zone Scarcity Curve — `loot.zoneScarcityCurve` (0 Vanilla, 1 Hard, 2 Brutal, 3 Custom)
 
 Share of the vanilla amount that stays, Newbie / Experienced / Veteran / Master
 (`Services/ZoneScarcityPolicy.cs`; starting values, to be tuned by play testing):
@@ -25,6 +25,10 @@ Share of the vanilla amount that stays, Newbie / Experienced / Veteran / Master
 | Food, drinks and smart loot on bodies | 100 / 85 / 60 / 50 % | 85 / 60 / 40 / 30 % |
 | Ordinary stash supplies | 90 / 70 / 50 / 40 % | 70 / 50 / 35 / 25 % |
 | Quest coupons | 100 / 75 / 55 / 40 % | 85 / 55 / 40 / 28 % |
+
+**Custom.** 16 cells, `loot.zoneScarcity.<bodyMeds|bodySupplies|stashes|coupons>.<rank>`, 0-100% in 1%
+steps, vanilla 100%. They count only on Custom and are saved on every level. The first click on CUSTOM
+copies Hard or Brutal if one was on and no cell was edited yet. All cells at 100% write nothing.
 
 **Greying.** The curve replaces 50 flat controls (`OwnedParameterIds`): the STASH CONTENT, STASH MEDS
 and STASH SMART LOOT boards, NPC LOOT except DROPPED WEAPON CONDITION and MOD LOOT SCARCITY, and the

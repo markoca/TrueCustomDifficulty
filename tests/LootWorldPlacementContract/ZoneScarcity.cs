@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -83,6 +84,46 @@ internal static partial class Program
                     var dangling = used.Except(defined).ToArray();
                     Must(dangling.Length == 0, "undefined " + string.Join(", ", dangling.Take(3)));
                 }
+            // CUSTOM: own cells, meds independent of other supplies, 0% and 100%.
+            Action<MainViewModel> Cells(params (int Row, int Rank, double Value)[] cells) => vm =>
+            {
+                foreach (var (row, rank, value) in cells)
+                    vm.AllParameters.Single(x => x.Id == ZoneScarcityPolicy.CellId(row, rank)).CurrentNumber = value;
+            };
+            var everyHard = new List<(int, int, double)>();
+            var hardCurve = ZoneScarcityPolicy.ForLevel(1, _ => 1.0);
+            for (var row = 0; row < 4; row++)
+                for (var rank = 0; rank < 4; rank++)
+                    everyHard.Add((row, rank, ZoneScarcityPolicy.Values(hardCurve, row)[rank]));
+            Must(Build("customHard", 3, before: Cells(everyHard.ToArray())) == hard,
+                "CUSTOM with Hard's numbers must equal Hard.");
+            Must(!Build("custom100", 3, dlc: true).Contains("struct.begin", StringComparison.Ordinal),
+                "CUSTOM at 100% must write nothing.");
+            Must(Build("cellsOnHard", 1, before: Cells((2, 0, 0.0), (3, 3, 0.0))) == hard,
+                "saved CUSTOM cells must stay dormant on Hard.");
+            var mixedCells = Build("customMixed", 3, dlc: true,
+                before: Cells((0, 0, 1.0), (1, 0, 0.1), (0, 2, 0.0), (1, 3, 0.0), (2, 1, 0.0), (3, 3, 0.0)));
+            string Chance(string rank, string item) => Regex.Match(
+                Block(mixedCells, "TCD_GeneralNPC_Consumables_Recon_Rank" + rank),
+                @"Chance = ([\d.]+)\s*ItemPrototypeSID = " + item + @"\s").Groups[1].Value;
+            Must(Chance("Newbie", "Bandage") == "0.3" && Chance("Newbie", "Bread") == "0.07",
+                $"meds 100% / food 10% gave {Chance("Newbie", "Bandage")} / {Chance("Newbie", "Bread")}.");
+            Must(Regex.Matches(Block(mixedCells, "TCD_GeneralNPC_Consumables_Recon_RankVeteran"),
+                    @"Chance = ([\d.]+)\s*ItemPrototypeSID = (Bandage|Medkit|ArmyMedkit|AntiRad)\s")
+                    .All(m => m.Groups[1].Value == "0"), "0% meds must be zero.");
+            Must(Block(mixedCells, "E14_MQ01_reward_var1").Contains("MinCount = 0", StringComparison.Ordinal),
+                "0% coupons must pay nothing.");
+            foreach (var difficulty in new[] { "Novice", "Stalker", "Master" })
+            {
+                var text = Build("customMixed" + difficulty, 3, dlc: true, difficulty,
+                    Cells((1, 0, 0.0), (1, 2, 0.5), (2, 3, 0.0), (2, 1, 0.45)));
+                var defined = Regex.Matches(text, @"(?m)^(TCD_\S+)\s*:\s*struct\.begin")
+                    .Select(m => m.Groups[1].Value).ToHashSet();
+                var dangling = Regex.Matches(text, @"(?m)= *(TCD_[^\r\n]+)").SelectMany(m =>
+                    m.Groups[1].Value.Split(',', StringSplitOptions.TrimEntries)).Where(x => !defined.Contains(x)).ToArray();
+                Must(dangling.Length == 0, "custom undefined " + string.Join(", ", dangling.Take(3)));
+            }
+
             // Features that stay live must still build next to the curve.
             Build("combo", 2, dlc: true, before: vm =>
             {
@@ -104,6 +145,10 @@ internal static partial class Program
             var boards = new[] { "StashContentMix", "StashMedicalComposition", "StashSmartLoot" };
             Must(ui.AllParameters.Where(p => boards.Contains(p.VisualAggregateFamily)).All(p => p.IsZoneScarcityLocked),
                 "stash boards must lock as a whole.");
+            var cell = ui.AllParameters.Single(x => x.Id == ZoneScarcityPolicy.CellIds[0]);
+            Must(!cell.IsControlEnabled, "cells must be locked outside CUSTOM.");
+            curve.CurrentNumber = 3;
+            Must(cell.IsControlEnabled && owned.All(p => !p.IsControlEnabled), "CUSTOM must unlock its cells only.");
             curve.CurrentNumber = 0;
             Must(owned.All(p => p.IsControlEnabled) && Math.Abs(knob.CurrentNumber - 0.35) < 1e-9,
                 "saved values must return on Vanilla.");

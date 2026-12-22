@@ -5086,4 +5086,4 @@ In Consumable Effects, the top three native knobs now read WATER INSTANT STAMINA
 
 ## CURRENT 2026-12-22 — ZoneScarcityCurve family
 
-`ZoneScarcityCurve` / anchor `loot.zoneScarcityCurve`, drawn by `AggregateVisualControl.ZoneScarcity.cs`. The same file draws the grey cover for controls with `ParameterViewModel.IsZoneScarcityLocked`; `IsControlEnabled` is false for them, so the writer skips their saved values. Catalog now 502 controls. Details: docs/generators/ZONE-SCARCITY-CURVE-2026-12-22.md.
+`ZoneScarcityCurve` / anchor `loot.zoneScarcityCurve`, drawn by `AggregateVisualControl.ZoneScarcity.cs`. The same file draws the grey cover for controls with `ParameterViewModel.IsZoneScarcityLocked`; `IsControlEnabled` is false for them, so the writer skips their saved values. The 16 `loot.zoneScarcity.*` cells are members of the family. Catalog now 518 controls. Details: docs/generators/ZONE-SCARCITY-CURVE-2026-12-22.md.

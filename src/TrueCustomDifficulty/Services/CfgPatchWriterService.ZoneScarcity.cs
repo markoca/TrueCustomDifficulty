@@ -38,7 +38,7 @@ public sealed partial class CfgPatchWriterService
             if (all.TryGetValue(id, out var saved))
                 all[id] = new ParameterViewModel(saved.Definition, difficulty);
         }
-        return ZoneScarcityPolicy.ForLevel(level.CurrentNumber);
+        return ZoneScarcityPolicy.ForLevel(level.CurrentNumber, id => all[id].CurrentNumber);
     }
 
     private static int WriteZoneScarcity(
@@ -53,6 +53,12 @@ public sealed partial class CfgPatchWriterService
         ISet<string> written)
     {
         if (curve is null)
+            return 0;
+        written.Add(ZoneScarcityPolicy.ParameterId);
+        written.UnionWith(ZoneScarcityPolicy.CellIds.Where(modified.ContainsKey));
+        // CUSTOM with every cell at 100% is vanilla: nothing to write.
+        if (Enumerable.Range(0, ZoneScarcityPolicy.Rows.Count)
+            .All(row => ZoneScarcityPolicy.Values(curve, row).All(share => share >= 1.0)))
             return 0;
 
         var vanillaItems = NpcConsumableItemViewModel.SourceItems
@@ -71,14 +77,17 @@ public sealed partial class CfgPatchWriterService
                 // Every rank must emit the same structure, also at 100%.
                 rankModified[id] = parameter;
             }
-            Set(NpcSupplyReductionId, 1.0 - curve.BodySupplies[rank]);
-            Set("loot.npcMedicalChance", curve.BodyMeds[rank] / curve.BodySupplies[rank]);
             Set(StashSupplyReductionId, 1.0 - curve.Stashes[rank]);
 
             var run = new Dictionary<string, PatchDocument>(StringComparer.OrdinalIgnoreCase);
             var ignored = new HashSet<string>(StringComparer.Ordinal);
+            // 0% for one rank must keep the package link that other ranks still
+            // use, so its spawn chances are written as 0 instead of removing it.
+            Set(NpcSupplyReductionId, 1.0 - Math.Max(curve.BodySupplies[rank], 0.0000001));
             WriteNpcBonusSupplyReduction(baseline, rankModified, rankAll, difficultySid, 1.0, run, ignored);
-            WriteNpcMedicalLootProduction(baseline, rankModified, rankAll, vanillaItems, hasDlc1, run, ignored);
+            Set(NpcSupplyReductionId, 1.0 - curve.BodySupplies[rank]);
+            WriteNpcMedicalLootProduction(baseline, rankModified, rankAll, vanillaItems, hasDlc1, run, ignored,
+                medicalRemaining: curve.BodyMeds[rank]);
             s_stashPresence = vanillaPresence;
             try
             {
@@ -97,7 +106,6 @@ public sealed partial class CfgPatchWriterService
 
         var edits = MergeRankRuns(runs, documents);
         edits += WriteZoneScarcityStory(curve, all, hasDlc1, documents);
-        written.Add(ZoneScarcityPolicy.ParameterId);
         return edits;
     }
 
@@ -127,8 +135,7 @@ public sealed partial class CfgPatchWriterService
                 var present = nodes.OfType<PatchNode>().ToArray();
                 var first = present[0];
                 var smartLoot = file.Equals(StashPrototypesFile, StringComparison.OrdinalIgnoreCase);
-                if (present.All(node => Text(node) == Text(first))
-                    && (present.Length == nodes.Length || !smartLoot))
+                if (present.Length == nodes.Length && present.All(node => Text(node) == Text(first)))
                 {
                     var same = first.ReferenceKey.Length > 0
                         ? target.GetOrAddReferencedRoot(sid, first.ReferenceUrl, first.ReferenceKey)
@@ -137,7 +144,18 @@ public sealed partial class CfgPatchWriterService
                     continue;
                 }
                 if (!sid.StartsWith("TCD_", StringComparison.Ordinal))
-                    throw new InvalidDataException("Zone Scarcity cannot split a game root by rank: " + sid);
+                {
+                    // Game roots only hold links to TCD generators. A rank left
+                    // at 100% may need fewer links, but never different ones.
+                    var link = target.GetOrAddNode(sid, Array.Empty<string>());
+                    foreach (var node in present)
+                    {
+                        if (present.Any(other => node.ConflictsWith(other)))
+                            throw new InvalidDataException("Zone Scarcity cannot split a game root by rank: " + sid);
+                        edits += node.CopyEditsInto(link, sid);
+                    }
+                    continue;
+                }
 
                 if (smartLoot)
                 {
@@ -147,8 +165,8 @@ public sealed partial class CfgPatchWriterService
                     edits++;
                     for (var rank = 0; rank < nodes.Length; rank++)
                     {
-                        if (nodes[rank] is not { } source
-                            || !source.TryGetChild("ItemGenerators", out var generators)
+                        if (nodes[rank] is not { } smart
+                            || !smart.TryGetChild("ItemGenerators", out var generators)
                             || !generators.TryGetChild($"[{rank}]", out var entry))
                             continue;
                         edits += entry.CopyEditsInto(root.GetOrAddChild("ItemGenerators", generators.UseBpatch)
@@ -157,7 +175,9 @@ public sealed partial class CfgPatchWriterService
                     continue;
                 }
 
-                if (present.Length != nodes.Length)
+                // An untouched CheapNoFresh pool emits no clone: that rank links
+                // the original game generator.
+                if (present.Length != nodes.Length && sid != TcdCheapNoFreshSid)
                     throw new InvalidDataException("Zone Scarcity ranks disagree on " + sid);
                 var dispatcher = target.GetOrAddReferencedRoot(sid, "../ItemGeneratorPrototypes.cfg", "[0]");
                 dispatcher.SetAssignment("SID", sid);
@@ -166,11 +186,14 @@ public sealed partial class CfgPatchWriterService
                 for (var rank = 0; rank < nodes.Length; rank++)
                 {
                     var name = ZoneScarcityPolicy.Ranks[rank];
-                    var cloneSid = sid + "_Rank" + name;
-                    var clone = target.GetOrAddReferencedRoot(cloneSid,
-                        present[rank].ReferenceUrl, present[rank].ReferenceKey);
-                    clone.SetAssignment("SID", cloneSid);
-                    edits += 1 + present[rank].CopyEditsInto(clone, cloneSid);
+                    var cloneSid = nodes[rank] is null ? CheapNoFreshSid : sid + "_Rank" + name;
+                    if (nodes[rank] is { } source)
+                    {
+                        var clone = target.GetOrAddReferencedRoot(cloneSid,
+                            source.ReferenceUrl, source.ReferenceKey);
+                        clone.SetAssignment("SID", cloneSid);
+                        edits += 1 + source.CopyEditsInto(clone, cloneSid);
+                    }
 
                     var branch = list.GetOrAddChild($"[{rank}]", useBpatch: false);
                     branch.SetAssignment("Category", "EItemGenerationCategory::SubItemGenerator");
