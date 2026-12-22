@@ -701,7 +701,6 @@ public sealed class ParameterViewModel : ObservableObject
         ["loot.looseArtifactsRemoved"] = "WorldLootLayout",
         ["loot.looseOpticsRemoved"] = "WorldLootLayout",
         ["loot.blueprintShuffle"] = "WorldLootLayout",
-        ["loot.topGearDelay"] = "WorldLootLayout",
         [ZoneScarcityPolicy.ParameterId] = ZoneScarcityPolicy.Family,
 
         ["loot.genericStashReduction"] = "StashContentMix",
@@ -1571,8 +1570,6 @@ public sealed class ParameterViewModel : ObservableObject
                 return "ON removes 4 fixed Weird artifact spots (+1 Water Drip with DLC). Anomaly fields stay.";
             if (Id == "loot.looseOpticsRemoved")
                 return "ON removes 12 loose binoculars and 3 NVG (+1 of each with DLC1). NPC gear and traders stay.";
-            if (Id == "loot.topGearDelay")
-                return "Swaps gear that is too strong for its region or story act. Uniques and quest items stay.";
             if (Id == "loot.blueprintShuffle")
                 return "Moves blueprints between their spots.";
             if (Id == "combat.accumulatedDamageIncludesHealedHealth")

@@ -60,7 +60,6 @@
     <EmbeddedResource Include="Data\world-armor-stash-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-armor-stash-manifest.csv" />
     <EmbeddedResource Include="Data\loose-artifact-spawner-manifest.csv" LogicalName="TrueCustomDifficulty.Data.loose-artifact-spawner-manifest.csv" />
     <EmbeddedResource Include="Data\loose-optics-direct-manifest.csv" LogicalName="TrueCustomDifficulty.Data.loose-optics-direct-manifest.csv" />
-    <EmbeddedResource Include="Data\top-gear-delay-manifest.csv" LogicalName="TrueCustomDifficulty.Data.top-gear-delay-manifest.csv" />
     <EmbeddedResource Include="Data\zone-scarcity-story-manifest.csv" LogicalName="TrueCustomDifficulty.Data.zone-scarcity-story-manifest.csv" />
     <EmbeddedResource Include="Data\world-detector-direct-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-detector-direct-manifest.csv" />
     <EmbeddedResource Include="Data\world-detector-stash-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-detector-stash-manifest.csv" />

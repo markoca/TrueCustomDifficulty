@@ -2239,11 +2239,10 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         var artifacts = P("loot.looseArtifactsRemoved");
         var optics = P("loot.looseOpticsRemoved");
         var blueprints = P("loot.blueprintShuffle");
-        var topGear = P("loot.topGearDelay");
         DrawHeader(dc, "WORLD ITEM SPAWNS", "", text, muted, accent);
         if (uniqueWeapons is null || weapons is null || density is null || attachments is null
             || detectors is null || armor is null || artifacts is null
-            || optics is null || blueprints is null || topGear is null)
+            || optics is null || blueprints is null)
         {
             DrawCenteredText(dc, "World placement data unavailable.",
                 new Point(ActualWidth / 2.0, 125.0),
@@ -2266,15 +2265,14 @@ public sealed partial class AggregateVisualControl : FrameworkElement
 
         var shuffleRows = new (ParameterViewModel Parameter, string Label)[]
         {
-            (attachments, "Attachments"), (blueprints, "Blueprints"),
-            (topGear, "Delay Top Gear")
+            (attachments, "Attachments"), (blueprints, "Blueprints")
         };
         var removeRows = new (ParameterViewModel Parameter, string Label)[]
         {
             (detectors, "Loose Detectors"), (armor, "Loose Armor"),
             (artifacts, "Loose Artifacts"), (optics, "Loose Binoculars / NVGs")
         };
-        DrawWorldToggleListCard(dc, layout.Shuffle, "SHUFFLE / SWAP", shuffleRows,
+        DrawWorldToggleListCard(dc, layout.Shuffle, "SHUFFLE", shuffleRows,
             text, muted, border, accent, panel);
         DrawWorldToggleListCard(dc, layout.Remove, "REMOVE", removeRows,
             text, muted, border, accent, panel);
@@ -8621,8 +8619,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
                 "loot.worldArmorRemoved",
                 "loot.looseArtifactsRemoved",
                 "loot.looseOpticsRemoved",
-                "loot.blueprintShuffle",
-                "loot.topGearDelay"
+                "loot.blueprintShuffle"
             },
             "StashContentMix" => new[]
             {

@@ -393,9 +393,6 @@ public sealed partial class CfgPatchWriterService
             documents,
             writtenParameters);
 
-        // DELAY TOP GEAR: manifest-driven swaps in stashes and quest rewards.
-        editCount += WriteTopGearDelay(modifiedById, allById, hasDlc1, documents, writtenParameters);
-
         editCount += WriteBlueprintShuffle(
             modifiedById,
             allById,
@@ -566,7 +563,6 @@ public sealed partial class CfgPatchWriterService
         supported.Add("loot.worldArmorRemoved");
         supported.Add(LooseArtifactsRemovedId);
         supported.Add(LooseOpticsRemovedId);
-        supported.Add(TopGearDelayId);
         supported.Add(ZoneScarcityPolicy.ParameterId);
         supported.Add("loot.worldF1GrenadeBoxes");
         supported.Add("loot.blueprintShuffle");

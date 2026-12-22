@@ -86,7 +86,7 @@ internal static partial class Program
             // Features that stay live must still build next to the curve.
             Build("combo", 2, dlc: true, before: vm =>
             {
-                foreach (var id in new[] { "loot.topGearDelay", "loot.worldWeaponShuffle", "loot.worldAttachmentShuffle", "loot.stashGearEnabled" })
+                foreach (var id in new[] { "loot.worldWeaponShuffle", "loot.worldAttachmentShuffle", "loot.stashGearEnabled" })
                     vm.AllParameters.Single(x => x.Id == id).CurrentBoolean = true;
                 vm.AllParameters.Single(x => x.Id == "loot.stashGearCoveragePercent").CurrentNumber = 50;
             });
