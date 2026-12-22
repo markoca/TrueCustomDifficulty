@@ -2025,6 +2025,10 @@
       "kind": "slider",
       "number": 0
     },
+    "loot.topGearDelay": {
+      "kind": "toggle",
+      "boolean": false
+    },
     "loot.looseOpticsRemoved": {
       "kind": "toggle",
       "boolean": false

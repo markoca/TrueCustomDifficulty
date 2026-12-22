@@ -330,7 +330,8 @@ public sealed class MainViewModel : ObservableObject
             "loot.worldArmorRemoved",
             "loot.looseArtifactsRemoved",
             "loot.looseOpticsRemoved",
-            "loot.blueprintShuffle"
+            "loot.blueprintShuffle",
+            "loot.topGearDelay"
         };
 
         var medicalHealingParameterIds = new HashSet<string>(StringComparer.Ordinal)
@@ -860,7 +861,8 @@ public sealed class MainViewModel : ObservableObject
             "loot.worldArmorRemoved",
             "loot.looseArtifactsRemoved",
             "loot.looseOpticsRemoved",
-            "loot.blueprintShuffle");
+            "loot.blueprintShuffle",
+            "loot.topGearDelay");
 
         // Shuffle Loose Weapons and Extra Stash Gear are independent. With
         // Extra Gear ON its 13 authored stash weapon slots leave the shuffle,
@@ -2725,6 +2727,7 @@ public sealed class MainViewModel : ObservableObject
                 "loot.worldArmorRemoved" => 106,
                 "loot.looseArtifactsRemoved" => 107,
                 "loot.looseOpticsRemoved" => 108,
+                "loot.topGearDelay" => 109,
                 ZoneScarcityPolicy.ParameterId => -10,
 
                 // NPC loot and equipment

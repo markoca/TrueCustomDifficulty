@@ -59,6 +59,7 @@ ALLOWED: dict[tuple[str, str, str], tuple[int, str]] = {
     ("StashGearCoverage", "WriteStashGearCoverage", "full"): (5, CLONE_BODY),
     ("StashSmartLoot", "WriteWorldStashSmartLoot", "ref"): (1, CLONE),
     ("StashTuning", "WriteStashPresenceEmpty", "full"): (1, APPEND),
+    ("TopGearDelay", "WriteTopGearDelay", "remove"): (1, REMOVE),
     ("TraderBuys", "WriteTraderBuys", "remove"): (1, REMOVE),
     ("TraderBuys", "WriteTraderBuys", "replace"): (1, LIST + ": BuyLimitations"),
     ("TraderSells", "WriteTraderSells", "remove"): (1, REMOVE),

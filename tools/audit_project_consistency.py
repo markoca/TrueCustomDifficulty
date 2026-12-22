@@ -4122,7 +4122,7 @@ _global_expected_tabs = {
     "equipment": 6,
     "master": 20,
     "environment": 10,  # ARTIFACT HUNTING (3 after RESPAWN RATE retired), + ZONE WEATHER
-    "loot": 32,  # + ZONE SCARCITY CURVE 2026-12-22 # + NPC SMART LOOT master         # + corpse supply reduction, loose artifacts
+    "loot": 33,  # + ZONE SCARCITY CURVE, DELAY TOP GEAR 2026-12-22 # + NPC SMART LOOT master         # + corpse supply reduction, loose artifacts
     "stashes": 43,      # + stash supply reduction  # + BLUE BOX REDUCTION 2026-12-21
     "alife": 3,
 }
@@ -5693,7 +5693,7 @@ _world_paint = _npc_preview_source.split("private void DrawWorldLootLayout(", 1)
 if any(_tok not in _world_paint for _tok in (
     "var layout = LayoutWorldLoot(ActualWidth);",
     'DrawWorldListCard(dc, weaponCard, "WEAPONS",',
-    'DrawWorldToggleListCard(dc, layout.Shuffle, "SHUFFLE",',
+    'DrawWorldToggleListCard(dc, layout.Shuffle, "SHUFFLE / SWAP",',
     'DrawWorldToggleListCard(dc, layout.Remove, "REMOVE",',
     "var content = Math.Min(620.0, available);",
     "BooleanCheckboxChrome.Draw(dc, box, parameter.CurrentBoolean,",

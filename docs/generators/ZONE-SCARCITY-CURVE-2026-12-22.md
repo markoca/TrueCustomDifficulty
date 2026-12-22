@@ -1,6 +1,6 @@
-# Zone Scarcity Curve (2026-12-22)
+# Zone Scarcity Curve and Delay Top Gear (2026-12-22)
 
-Off by default. Not tested in the game yet.
+Both are off by default. Neither has been tested in the game yet.
 
 ## Player rank is story state
 
@@ -46,7 +46,17 @@ DLC01_EQ00). Difficulty coupon multipliers still apply on top.
 **Not covered:** traders, NPC guns, artifacts, mutant parts, breakable boxes, quest and unique stashes,
 fixed medical items in ordinary stashes, coupons found on quest bodies and in quest stashes.
 
+## Delay Top Gear — `loot.topGearDelay`
+
+47 edits in 23 swaps (`top-gear-delay-manifest.csv`, built and checked against the 2.1 dump by
+`tools/build_top_gear_delay_manifest.py`). Gear above the tier of its region or story act becomes the
+same kind of gear from the allowed tier. Two optics trade places with a stash in an allowed region.
+
+Left vanilla: uniques; the SQ20 arena RPG-7 (the quest waits for the player to take it); the E01 M16
+(the inventory is replaced in E02). Extra Stash Gear and the weapon / attachment shuffles win where
+they own the same stash slot.
+
 ## Checks
 
-`tools/audit_zone_scarcity.py`,
-`tests/LootWorldPlacementContract/ZoneScarcity.cs`.
+`tools/audit_zone_scarcity.py`, `tools/audit_top_gear_delay.py`,
+`tests/LootWorldPlacementContract/{ZoneScarcity,TopGearDelay}.cs`.
