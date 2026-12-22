@@ -55,9 +55,11 @@ required(writer, 'new[] { "ItemGenerator", branch, "PossibleItems", "[0]" }',
          "intermediate isolated leaf Chance edit")
 required(writer, 'var slidersActive = worldRemoval > 0.0 || corpseRemoval > 0.0;', "zero emit nothing")
 required(writer, 'if (!slidersActive && clones.Length == 0)', "zero emit nothing without TCD stash clones")
-required(writer, "SHA256.HashData(stream)", "exact PAK fingerprint")
+# 2026-12-22: mods are recognized by PAK name only; no version/hash gate.
+assert "SHA256" not in writer and "not the audited version" not in writer, "mod version check returned"
+assert not re.search(r'"[0-9a-f]{64}"', writer), "pinned mod PAK hash returned"
 required(writer, "ProjectItemizationReborn", "unsafe PIR exclusion")
-required(writer, "no matching audited mod PAK set was found", "fail closed without mod")
+required(writer, "no supported mod PAK set was found", "fail closed without mod")
 assert not re.search(r'AddRemovalNode\([^;\n]*Pool', writer), "never globally remove shared rank pools"
 # Native integrated editors replaced the retired XAML overlay and its
 # MainWindow handlers. Assert actual source controls, not obsolete names.
@@ -128,8 +130,8 @@ assert sorted(r for r in knives_world if r.startswith("Stash_")) == sorted(
     for k in ("Newbie", "Experienced", "Veteran", "Master"))
 required(writer, 'KnivesWorldRoots.Select(root => (root, "KnivesPack")).ToArray()', "knives world branch")
 required(writer, 'RepairCorpseRoots.Select(root => (root, "KnivesPack")).ToArray()', "knives corpse branch")
-required(writer, "e0e0b495de4a3b12e6a32f1117dd6b9aeaad2624b51a2da0843417813cb2c96a", "knives NewContent hash")
-required(writer, "122cf77e4b6af5442ea3f899bb1aee74978f301fbaa24a5c1f613402733d7b4b", "knives Override hash")
+required(writer, '"PointOfNoReturn-KnivesPackStalker2-Windows-NewContent.pak"', "knives NewContent PAK name")
+required(writer, '"PointOfNoReturn-KnivesPackStalker2-Windows-OverrideContent.pak"', "knives Override PAK name")
 assert "PointOfNoReturn-SleepingBags\"," not in writer, "trader-only Sleeping Bags must not join world/corpse sliders"
 for text in ("AR Goggles Pack; \"", "Point of No Return — Knives Pack.\\n"):
     required(vm, text, "rationale lists Knives Pack")
@@ -144,7 +146,7 @@ for original in (1.0, 0.10, 0.05, 0.04):
         chance = round(original * (1.0 - reduction), 6)
         assert abs(chance - original * ratio) < 1e-10
 # 2026-12-20: installed ZoneWatch name (no browser "(1)") and empty-domain skip.
-required(writer, 'new AuditedPak("ZoneWatchStalker2-Windows-NewContent.pak",', "ZoneWatch installed PAK name")
+required(writer, '"ZoneWatchStalker2-Windows-NewContent.pak"', "ZoneWatch installed PAK name")
 assert "NewContent(1).pak" not in writer, "browser download suffix must not be an expected PAK name"
 assert writer.index("branches.Length == 0") < writer.index("Invalid audited source Chance"), \
     "empty domain must be skipped before source Chance validation"
@@ -189,5 +191,5 @@ for text in ('root, "Backpacks", "BackpackStashPoolGeneric", 0.10, 1, 1)',
              '"GamePass_Stash_ItemGenerator_Rare", "ArGoggles",\n                    "ArGogglesExperiencedPoolGeneric", 0.05, 1, 1)'):
     required(writer, text, "source-exact stash clone template")
 print("[OK] 0-100% world and corpse mod Chance reduction, 0% neutral, 100% branch removal;")
-print("     exact PAKs, isolated pools, 48/55 NPC roots, Knives 16 world + 55 corpse,")
+print("     PAK names (any version), isolated pools, 48/55 NPC roots, Knives 16 world + 55 corpse,")
 print("     UI, old preset migration, native 399-lock, stash clone carry-over (15 clones).")

@@ -24,7 +24,7 @@ SID reference, removal and value in every staged patch file (10,157 files, of wh
 - No `Chance` outside 0–1, no negative `Weight`, no `MinCount > MaxCount`.
 - `TradeGenerators/[n].ArmorSellMinDurability / WeaponSellMinDurability` are real fields (47 vanilla uses) even where a trader does not set them.
 - `CorpseSmartLoot =` on `Stalker` equals vanilla (inherited from `Empty`).
-- Mod branches (`KnivesPack`, `Backpacks`, `RepairKits`, `ArGoggles`, `ZST_*`) exist only with those mods installed; TCD writes them only when the audited PAK hash matches.
+- Mod branches (`KnivesPack`, `Backpacks`, `RepairKits`, `ArGoggles`, `ZST_*`) exist only with those mods installed; TCD writes them only when the mod's PAK files are installed (matched by name; the hash check was removed on 2026-12-22).
 - `GeneralZombie_*` inherit from patched `GeneralNPC_*`; zombie loot is intentionally not a TCD domain (see `generators/ZOMBIE-LOADOUTS-AUDIT.md`). Emission `[1]`–`[4]` are scripted quest emissions with their own stages.
 
 ## Gameplay consequence of fix #1

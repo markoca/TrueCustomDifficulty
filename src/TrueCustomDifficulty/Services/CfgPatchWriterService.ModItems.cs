@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.IO;
-using System.Security.Cryptography;
 using TrueCustomDifficulty.Models;
 using TrueCustomDifficulty.ViewModels;
 
@@ -8,18 +7,17 @@ namespace TrueCustomDifficulty.Services;
 
 /// <summary>
 /// Strict, source-audited percentage reduction of mod-added generator Chance.
-/// No installed third-party content is copied, unpacked or edited. An unmatched
-/// version fails closed instead of claiming to affect that mod's loot.
+/// No installed third-party content is copied, unpacked or edited. Installed mods
+/// are recognized by PAK file name only; any version is accepted (2026-12-22).
 /// TCD's own full-template stash clones receive the audited mod branches
 /// (recreated from audit data, scaled by WORLD) so redirected stashes keep
 /// the same mod items as native ones.
 /// </summary>
 public sealed partial class CfgPatchWriterService
 {
-    private sealed record AuditedPak(string Name, string Sha256);
     private sealed record AuditedMod(
         string Name,
-        AuditedPak[] Packages,
+        string[] Packages,
         (string Root, string Branch)[] WorldBranches,
         (string Root, string Branch)[] CorpseBranches,
         double WorldSourceChance,
@@ -217,19 +215,16 @@ public sealed partial class CfgPatchWriterService
         "GeneralNPC_Varta_Stormtrooper_ItemGenerator"
     };
 
-    // Exact user-supplied 2.1 mod PAK fingerprints, audited on 2026-11-15.
-    // Absence does not trigger an edit; mismatching installed versions fail
-    // explicitly rather than silently producing a broken or inert BPatch.
+    // Installed PAK names per mod. There is deliberately no version check:
+    // branch names, pools and source Chances below come from the versions
+    // recorded in docs/MOD-AUDIT.md and are assumed unchanged in updates.
     private static readonly AuditedMod[] AuditedLootMods =
     {
         new(
             "ZoneWatch",
             new[]
             {
-                // Installed name. The 2026-11-15 audit copy carried a browser "(1)"
-                // download suffix; the hash below is that same PAK.
-                new AuditedPak("ZoneWatchStalker2-Windows-NewContent.pak",
-                    "df9a997ed67c3f3871778c5d6fbb18cc11721b2205cb1915ce719eb2a0caf466")
+                "ZoneWatchStalker2-Windows-NewContent.pak"
             },
             new[]
             {
@@ -244,10 +239,8 @@ public sealed partial class CfgPatchWriterService
             "PointOfNoReturn-BackpacksPack",
             new[]
             {
-                new AuditedPak("PointOfNoReturn-BackpacksPackStalker2-Windows-NewContent.pak",
-                    "1fd91e43629889a279268c6b8a66d9e4bf310f5295f27f55fccd8dcc011490c6"),
-                new AuditedPak("PointOfNoReturn-BackpacksPackStalker2-Windows-OverrideContent.pak",
-                    "5326668aba6a7a9fe2b1cfefe7081e2624f3c3dbb4a073244990520084089816")
+                "PointOfNoReturn-BackpacksPackStalker2-Windows-NewContent.pak",
+                "PointOfNoReturn-BackpacksPackStalker2-Windows-OverrideContent.pak"
             },
             GamePassStashRoots.Select(root => (root, "Backpacks")).ToArray(),
             BackpackCorpseRoots.Select(root => (root, "Backpacks")).ToArray(),
@@ -260,10 +253,8 @@ public sealed partial class CfgPatchWriterService
             "PointOfNoReturn-RepairSystem",
             new[]
             {
-                new AuditedPak("PointOfNoReturn-RepairSystemStalker2-Windows-NewContent.pak",
-                    "4da21f3a08c9ee1eb369c09a30e99a103c7e197a6469ab93cfe55199738e86c3"),
-                new AuditedPak("PointOfNoReturn-RepairSystemStalker2-Windows-OverrideContent.pak",
-                    "d22f05b500efdbc89989b9596cb87a2711ba896997f82378bcf99c00fb73c707")
+                "PointOfNoReturn-RepairSystemStalker2-Windows-NewContent.pak",
+                "PointOfNoReturn-RepairSystemStalker2-Windows-OverrideContent.pak"
             },
             GamePassStashRoots.Select(root => (root, "RepairKits")).ToArray(),
             RepairCorpseRoots.Select(root => (root, "RepairKits")).ToArray(),
@@ -275,10 +266,8 @@ public sealed partial class CfgPatchWriterService
             "PointOfNoReturn-ArGogglesPack",
             new[]
             {
-                new AuditedPak("PointOfNoReturn-ArGogglesPackStalker2-Windows-NewContent.pak",
-                    "5ae6c754f276a0f0ea6102569066a2562c6fc4283f440cd5a2721ca7c20ac55c"),
-                new AuditedPak("PointOfNoReturn-ArGogglesPackStalker2-Windows-OverrideContent.pak",
-                    "298598de23359b5397550a4c44331055e3c02665503d1cdddd617942731e03e2")
+                "PointOfNoReturn-ArGogglesPackStalker2-Windows-NewContent.pak",
+                "PointOfNoReturn-ArGogglesPackStalker2-Windows-OverrideContent.pak"
             },
             GamePassStashRoots.Select(root => (root, "ArGoggles")).ToArray(),
             Array.Empty<(string, string)>(),
@@ -303,10 +292,8 @@ public sealed partial class CfgPatchWriterService
             "PointOfNoReturn-KnivesPack",
             new[]
             {
-                new AuditedPak("PointOfNoReturn-KnivesPackStalker2-Windows-NewContent.pak",
-                    "e0e0b495de4a3b12e6a32f1117dd6b9aeaad2624b51a2da0843417813cb2c96a"),
-                new AuditedPak("PointOfNoReturn-KnivesPackStalker2-Windows-OverrideContent.pak",
-                    "122cf77e4b6af5442ea3f899bb1aee74978f301fbaa24a5c1f613402733d7b4b")
+                "PointOfNoReturn-KnivesPackStalker2-Windows-NewContent.pak",
+                "PointOfNoReturn-KnivesPackStalker2-Windows-OverrideContent.pak"
             },
             KnivesWorldRoots.Select(root => (root, "KnivesPack")).ToArray(),
             RepairCorpseRoots.Select(root => (root, "KnivesPack")).ToArray(),
@@ -379,33 +366,25 @@ public sealed partial class CfgPatchWriterService
             var candidates = packagePaths
                 .Where(path => Path.GetFileName(path).Contains(mod.Name, StringComparison.OrdinalIgnoreCase)
                     || mod.Packages.Any(p => Path.GetFileName(path)
-                        .Equals(p.Name, StringComparison.OrdinalIgnoreCase)))
+                        .Equals(p, StringComparison.OrdinalIgnoreCase)))
                 .ToArray();
             if (candidates.Length == 0)
                 continue;
 
             // Strict when the user asked MOD ITEMS to change this mod. When
-            // only clone carry-over is needed, an unaudited version is left
-            // as before (no guessed branch is written into TCD clones).
+            // only clone carry-over is needed, an incomplete installation is
+            // skipped (no branch is written into TCD clones).
             string? failure = null;
             foreach (var package in mod.Packages)
             {
                 var matches = candidates
-                    .Where(path => Path.GetFileName(path).Equals(package.Name, StringComparison.OrdinalIgnoreCase))
+                    .Where(path => Path.GetFileName(path).Equals(package, StringComparison.OrdinalIgnoreCase))
                     .ToArray();
                 if (matches.Length != 1)
                 {
                     failure = "Unsupported or incomplete " + mod.Name
-                        + " installation: expected exactly one " + package.Name
+                        + " installation: expected exactly one " + package
                         + ". No CFG was generated for changed mod item controls.";
-                    break;
-                }
-                using var stream = File.OpenRead(matches[0]);
-                var actual = Convert.ToHexString(SHA256.HashData(stream));
-                if (!actual.Equals(package.Sha256, StringComparison.OrdinalIgnoreCase))
-                {
-                    failure = "Installed " + mod.Name + " PAK is not the audited version ("
-                        + package.Name + "). No mod-item removal BPatch was generated.";
                     break;
                 }
             }
@@ -463,9 +442,9 @@ public sealed partial class CfgPatchWriterService
 
         if ((worldRemoval > 0.0 && worldMatches == 0) || (corpseRemoval > 0.0 && corpseMatches == 0))
             throw new InvalidDataException(
-                "MOD ITEMS: no matching audited mod PAK set was found for "
+                "MOD ITEMS: no supported mod PAK set was found for "
                 + (worldRemoval > 0.0 && worldMatches == 0 ? "WORLD" : "CORPSE")
-                + ". Install the documented exact mod version or reset the checkbox. "
+                + ". Install a supported mod or reset the checkbox. "
                 + "No unverified mod content was changed.");
 
         return changes;

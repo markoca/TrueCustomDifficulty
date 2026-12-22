@@ -104,7 +104,7 @@ This creates one narrow NPC-to-stash cross-reference. The source parent has many
 | NPC standalone loose ammo | No all-human native isolated amount surface | One Prologue-only source plus 25 rows in the shared Rare stash pool; **do not implement generic loose NPC ammo** |
 | Basic/Standard/Rare stash categories | Six-category Weight mixer, independent reward and medical/quantity controls, guarded ItemGenerator/SmartLoot edits | Covered only on eligible, source-audited consumers; native Chance is not necessarily removed by zero Weight |
 | Stash weapons/armor/artifacts | Extra Stash Gear opt-in, separately protected world/quest scope | These are **not** original Basic/Standard/Rare tier parent content; don't misattribute bonus slots to normal stash parents |
-| Mod-added items | Separate opt-in corpse/world MOD ITEMS audited PAK controls | Only recognized source-hash allowlisted mod generator branches; no automatic coverage of unknown mods |
+| Mod-added items | Separate opt-in corpse/world MOD ITEMS audited PAK controls | Only allowlisted mod (recognized by PAK name) generator branches; no automatic coverage of unknown mods |
 | Quest/named/physical scripted corpses | Not a generic editing surface | Keep excluded, including 99 separate `CorpseStashSID` source edges into 39 direct roots |
 
 ### Priority and scope lock
