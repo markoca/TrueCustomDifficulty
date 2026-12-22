@@ -25,7 +25,6 @@ public sealed class ParameterViewModel : ObservableObject
     private Func<double>? _drinkDurationStepProvider;
     private Func<double>? _effectiveDamageMultiplierProvider;
     private Func<bool>? _dependencyEnabledProvider;
-    private Func<bool>? _zoneScarcityProvider;
     private Func<bool>? _extraGearOwnsStashWeaponsProvider;
     private Func<bool>? _aggregateModifiedProvider;
     private Func<double>? _dynamicMaximumProvider;
@@ -151,7 +150,6 @@ public sealed class ParameterViewModel : ObservableObject
                     "ArtifactHunting" => "Turn a knob: SPAWN CHANCE (odds a field actually grows an artifact when it refills), RARE LUCK (how often a find is rare or epic, shown per zone below) and PER SPAWN (how many drop at once). Quest and unique artifacts are not changed.",
                     "AnomalySpecialEffects" => "Adjust Glass Shards bleeding and Psy drain independently. Their other damage effects remain separate.",
                     "NpcLootLoadout" => "SCARCITY thins the food, drinks, meds and SMART LOOT packs on ordinary corpses, not weapons. R resets the board, NEED BOOST and the item rows; MOD LOOT SCARCITY resets on its own (R with it selected).",
-                    ZoneScarcityPolicy.Family => "Click VANILLA, HARD or BRUTAL. The table shows how much of the vanilla amount is left at each of your ranks. While the curve is on, the flat supply and quest coupon boards are grey; their saved settings return on VANILLA.",
                     "WorldLootLayout" => "Shuffle weapons, attachments and blueprints separately. Remove loose armor, loose detectors or the fixed loose artifacts on their own; quest rewards and anomaly fields stay. GUNS TO FIND sets how many loose guns appear with weapon shuffle on (0% still keeps one of each model).",
                     "StashContentMix" => "ADJUST ODDS: each cell keeps X% of the vanilla odds for that kind of loot in that stash tier (100% = vanilla, 0% = never); Basic GRENADES and Rare COUPONS set the real chance per stash. ODDS PER STASH shows the result. SUPPLY REDUCTION lowers the odds of all supplies; AMMO AMOUNT and RGD-5 AMOUNT change how much you get.",
                     "StashMedicalComposition" => "ADJUST ODDS: each item keeps X% of the vanilla odds in every stash (100% = vanilla, 0% = never); ODDS PER STASH · MEDS shows the result per tier. QUANTITY sets Medkit and Army Medkit MIN/MAX stack sizes.",
@@ -701,8 +699,6 @@ public sealed class ParameterViewModel : ObservableObject
         ["loot.looseArtifactsRemoved"] = "WorldLootLayout",
         ["loot.looseOpticsRemoved"] = "WorldLootLayout",
         ["loot.blueprintShuffle"] = "WorldLootLayout",
-        ["loot.topGearDelay"] = "WorldLootLayout",
-        [ZoneScarcityPolicy.ParameterId] = ZoneScarcityPolicy.Family,
 
         ["loot.genericStashReduction"] = "StashContentMix",
         ["loot.blueBoxSupplyReduction"] = "StashContentMix",
@@ -840,7 +836,6 @@ public sealed class ParameterViewModel : ObservableObject
         ["AnomalySpecialEffects"] = "environment.razorBleeding",
         ["NpcLootLoadout"] = "loot.npcCorpseBonus",
         ["WorldLootLayout"] = "loot.worldWeaponShuffle",
-        [ZoneScarcityPolicy.Family] = ZoneScarcityPolicy.ParameterId,
         ["StashContentMix"] = "loot.stashMixMedical",
         ["StashMedicalComposition"] = "loot.stashMedicalBandageBias",
         ["StashSmartLoot"] = "loot.stashSmartStockedChance",
@@ -896,10 +891,7 @@ public sealed class ParameterViewModel : ObservableObject
         Definition.Tab != "master" || _referenceDifficulty == "Master";
 
     public bool IsControlEnabled =>
-        IsAvailableForReferenceDifficulty && (_dependencyEnabledProvider?.Invoke() ?? true) && !IsZoneScarcityLocked;
-    // ZONE SCARCITY CURVE is on and replaces this flat control. The board
-    // stays visible but grey, and the saved value waits until it is off.
-    public bool IsZoneScarcityLocked => _zoneScarcityProvider?.Invoke() == true;
+        IsAvailableForReferenceDifficulty && (_dependencyEnabledProvider?.Invoke() ?? true);
     // Backing parameters for semantic visual families remain in the live VM/preset/writer graph
     // but are collapsed as individual rows. Each family exposes one visible anchor control.
     public bool IsControlVisible =>
@@ -1395,7 +1387,6 @@ public sealed class ParameterViewModel : ObservableObject
 
             // Loot: distinguish literal chance from "times vanilla" amount scalers.
             "loot.npcMedicalChance" => Times(CurrentNumber, "drop chance"),
-            ZoneScarcityPolicy.ParameterId => ZoneScarcityPolicy.Levels[ZoneScarcityPolicy.LevelIndex(CurrentNumber)],
             "loot.npcWeaponAmmoSupply" => Times(CurrentNumber, "ammo"),
             "loot.cheapStashGrenadeChance" => $"{CurrentNumber * 100:0.#}% chance",
             "loot.cheapStashGrenadeQuantity" => Count(CurrentNumber, "grenade"),
@@ -1571,8 +1562,6 @@ public sealed class ParameterViewModel : ObservableObject
                 return "ON removes 4 fixed Weird artifact spots (+1 Water Drip with DLC). Anomaly fields stay.";
             if (Id == "loot.looseOpticsRemoved")
                 return "ON removes 12 loose binoculars and 3 NVG (+1 of each with DLC1). NPC gear and traders stay.";
-            if (Id == "loot.topGearDelay")
-                return "Swaps gear that is too strong for its region or story act. Uniques and quest items stay.";
             if (Id == "loot.blueprintShuffle")
                 return "Moves blueprints between their spots.";
             if (Id == "combat.accumulatedDamageIncludesHealedHealth")
@@ -1911,12 +1900,6 @@ public sealed class ParameterViewModel : ObservableObject
         _dependencyEnabledProvider = provider;
         OnPropertyChanged(nameof(IsControlEnabled));
         OnPropertyChanged(nameof(IsControlVisible));
-    }
-
-    public void SetZoneScarcityProvider(Func<bool> provider)
-    {
-        _zoneScarcityProvider = provider;
-        OnPropertyChanged(nameof(IsControlEnabled));
     }
 
     public void RefreshDependencyState()

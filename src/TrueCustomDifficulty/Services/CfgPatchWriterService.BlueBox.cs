@@ -188,12 +188,11 @@ public sealed partial class CfgPatchWriterService
     private static int WriteBlueBoxFixedItems(
         IReadOnlyDictionary<string, ParameterViewModel> all,
         bool hasDlc1,
-        IDictionary<string, PatchDocument> documents,
-        Func<string, double>? remainingByActor = null)
+        IDictionary<string, PatchDocument> documents)
     {
-        if (remainingByActor is null && !BlueBoxReductionActive(all))
+        if (!BlueBoxReductionActive(all))
             return 0;
-        var flatRemaining = remainingByActor is null ? BlueBoxRemaining(all) : 1.0;
+        var remaining = BlueBoxRemaining(all);
 
         bool On(string id) => all.TryGetValue(id, out var p) && p.IsToggle && p.CurrentBoolean;
         var owned = new HashSet<(string, string)>();
@@ -217,8 +216,6 @@ public sealed partial class CfgPatchWriterService
             if (path.Length != 4 || path[0] != "ItemGenerator" || path[2] != "PossibleItems")
                 throw new InvalidDataException("Invalid BlueBox fixed-item node path: " + row.EntryNodePath);
             var document = GetDocument(documents, row.File);
-            // ZONE SCARCITY CURVE passes one factor per box (story rank).
-            var remaining = remainingByActor?.Invoke(row.ActorSid) ?? flatRemaining;
 
             if (remaining <= 0.0)
             {

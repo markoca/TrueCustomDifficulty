@@ -54,15 +54,6 @@ public sealed partial class CfgPatchWriterService
         var modifiedById = modified.ToDictionary(p => p.Id, StringComparer.Ordinal);
         var allById = vm.AllParameters.ToDictionary(p => p.Id, StringComparer.Ordinal);
         ValidateFoodDrinkBoxWeights(allById);
-        // ZONE SCARCITY CURVE replaces the flat supply controls it greys out.
-        var zoneScarcity = TakeOverZoneScarcity(vm.SelectedReferenceDifficulty, modifiedById, allById);
-        if (zoneScarcity is not null)
-            modified.RemoveAll(p => ZoneScarcityPolicy.OwnedParameterIds.Contains(p.Id));
-        var npcConsumableItems = zoneScarcity is null ? vm.NpcConsumableItems
-            : (IReadOnlyList<NpcConsumableItemViewModel>)NpcConsumableItemViewModel.SourceItems
-                .Select(source => new NpcConsumableItemViewModel(source)).ToList();
-        var stashPresence = zoneScarcity is null ? vm.StashPresence.Values
-            : new StashPresenceViewModel().Values;
         // Extra Stash Gear and Shuffle Loose Weapons may both be ON: Extra
         // Gear owns its 13 authored stash weapon slots and the shuffle skips
         // them (WriteWorldWeaponDistribution), so no node is edited twice.
@@ -231,21 +222,20 @@ public sealed partial class CfgPatchWriterService
 
         editCount += WriteNpcBonusSupplyReduction(
             baseline, modifiedById, allById, difficulty.Sid,
-            zoneScarcity is null ? vm.EffectiveCorpseSmartLootNeedBoost : 1.0,
-            documents, writtenParameters);
+            vm.EffectiveCorpseSmartLootNeedBoost, documents, writtenParameters);
 
         editCount += WriteNpcMedicalLootProduction(
             baseline,
             modifiedById,
             allById,
-            npcConsumableItems,
+            vm.NpcConsumableItems,
             hasDlc1,
             documents,
             writtenParameters);
 
         // STASH LOOT MIX presence sidecars reach the three tier template
         // writers through one scoped value (no catalog parameters).
-        s_stashPresence = stashPresence;
+        s_stashPresence = vm.StashPresence.Values;
         try
         {
             editCount += WriteCheapStashProduction(
@@ -299,13 +289,10 @@ public sealed partial class CfgPatchWriterService
             baseline,
             modifiedById,
             allById,
-            stashPresence,
+            vm.StashPresence.Values,
             hasDlc1,
             documents,
             writtenParameters);
-
-        editCount += WriteZoneScarcity(zoneScarcity, baseline, vm.SelectedReferenceDifficulty,
-            difficulty.Sid, modifiedById, allById, hasDlc1, documents, writtenParameters);
 
         editCount += WriteDestructibleAmmoProduction(
             baseline,
@@ -392,9 +379,6 @@ public sealed partial class CfgPatchWriterService
             hasDlc1,
             documents,
             writtenParameters);
-
-        // DELAY TOP GEAR: manifest-driven swaps in stashes and quest rewards.
-        editCount += WriteTopGearDelay(modifiedById, allById, hasDlc1, documents, writtenParameters);
 
         editCount += WriteBlueprintShuffle(
             modifiedById,
@@ -566,8 +550,6 @@ public sealed partial class CfgPatchWriterService
         supported.Add("loot.worldArmorRemoved");
         supported.Add(LooseArtifactsRemovedId);
         supported.Add(LooseOpticsRemovedId);
-        supported.Add(TopGearDelayId);
-        supported.Add(ZoneScarcityPolicy.ParameterId);
         supported.Add("loot.worldF1GrenadeBoxes");
         supported.Add("loot.blueprintShuffle");
         supported.Add("loot.looseWorldLootRemoved");
@@ -4051,10 +4033,6 @@ public sealed partial class CfgPatchWriterService
         }
 
         public void RemoveAssignment(string key) => _assignments.Remove(key);
-
-        public bool TryGetChild(string name,
-            [System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out PatchNode node)
-            => _children.TryGetValue(name, out node);
 
         /// <summary>
         /// Copies this BPatch subtree into <paramref name="target"/>. A value

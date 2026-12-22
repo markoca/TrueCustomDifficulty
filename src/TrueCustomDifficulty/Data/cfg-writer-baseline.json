@@ -1,7 +1,7 @@
 {
   "writerBaselineVersion": 1,
   "gameVersion": "2.1",
-  "supportedParameterCount": 503,
+  "supportedParameterCount": 501,
   "deferredParameterIds": [],
   "editPoints": [
     {
@@ -50882,17 +50882,6 @@
       "parameterId": "loot.looseOpticsRemoved",
       "manifestResource": "TrueCustomDifficulty.Data.loose-optics-direct-manifest.csv",
       "actors": 17
-    },
-    "zoneScarcityCurve": {
-      "parameterId": "loot.zoneScarcityCurve",
-      "manifestResource": "TrueCustomDifficulty.Data.zone-scarcity-story-manifest.csv",
-      "couponRewards": 292,
-      "blueBoxes": 12
-    },
-    "topGearDelay": {
-      "parameterId": "loot.topGearDelay",
-      "manifestResource": "TrueCustomDifficulty.Data.top-gear-delay-manifest.csv",
-      "edits": 47
     },
     "traderBuys": {
       "parameterIds": [
