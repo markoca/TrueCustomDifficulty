@@ -41,3 +41,28 @@ not a new reduction.
   game confirms key-based matching for those files.
 - Runtime refkey propagation of parent BPatches to vanilla children is still unproven; TCD now
   avoids relying on it for wear.
+
+## Packing check: are unchanged values written? (2026-12-22 build)
+
+Tool: `tools/audit_built_mod_noop_edits.py`. The writer works from "modified versus
+reference difficulty" (`IsValueModifiedFromReference`), so a slider left at its
+reference value produces no CFG line. Melancholy build (Master reference):
+
+- 5,983 assignments in BPatch roots: 5,634 change a vanilla value, 265 add list
+  entries / mod branches / real optional fields, **84 equal vanilla**.
+- No change smaller than 0.5 % (no float-formatting drift).
+- 415 new TCD roots, none unreferenced.
+
+The 84 equal-vanilla lines, all intentional or harmless:
+
+| Lines | Source | Why |
+|---:|---|---|
+| 77 | Blueprint Shuffle `Stash_Blueprint_*` | `Chance = 1` restated next to the swapped `ItemPrototypeSID` (the swap itself is a real change). |
+| 4 | `Stalker/EnvironmentDifficulty/AdditionalMechanicsEffects [0..3]` | The list is replaced as a whole; Master Effect Modifier OFF removes `[4]`. A real change, the kept elements just match. |
+| 2 | `BaseDurability` on `Gun_SkifGun_HG`, `GunPM_PDA_Tutorial_HG` | `preserveSource`: pins story weapons to vanilla so a parent edit cannot leak in. |
+| 1 | `Stalker/EconomyDifficulty.CorpseSmartLoot =` | NPC Smart Loot OFF on a difficulty whose native package list is already empty. **Removed**: the writer now records the toggle without emitting the line when the reference list is empty. |
+
+Also by design: World Attachment Shuffle clones every physical generator slot even
+when the shuffle hands a slot its own vanilla attachment (6 of 55 clones in this
+build). Blue Box fixed items and Extra Stash Gear decide slot ownership from the
+toggle, not from the random result, so those clones stay.

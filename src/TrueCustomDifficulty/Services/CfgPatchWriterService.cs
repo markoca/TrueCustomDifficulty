@@ -1005,6 +1005,14 @@ public sealed partial class CfgPatchWriterService
                 continue;
             if (!IsScopeApplicable(item.Scope, hasDlc1))
                 continue;
+            // OFF over a reference list that is already empty (Veteran,
+            // Master) changes nothing: record the toggle, emit no line.
+            if (smartLootOff && !modifiedById.ContainsKey(item.ParameterId)
+                && string.IsNullOrWhiteSpace(parameter.CurrentText))
+            {
+                writtenParameters.Add("loot.npcSmartLootEnabled");
+                continue;
+            }
 
             var document = GetDocument(documents, item.File);
             var parts = item.Path.Split('.', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
