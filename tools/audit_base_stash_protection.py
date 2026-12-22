@@ -124,7 +124,14 @@ def main():
     contract = (ROOT / "tests/LootSpecialGeneratorsContract/Program.cs").read_text(encoding="utf-8")
     assert writer.count("!IsApprovedStashTierRedirect(redirect.File, redirect.Prototype, redirect.PhysicalContainerSid)") == 3, (
         "All 3 rank ItemGenerator redirect writers must enforce base AND DLC protection")
-    assert "return actors.Any(BaseProtectedStashActors.Value.Contains);" in guard
+    # 2026-12-22: loot REDUCTION writers (tier production, Blue Box, stash
+    # SmartLoot) skip only the 77 special-generator actors; the 29 clue-only
+    # actors (a GDN_* note just reveals them) are reduced like ordinary ones.
+    assert "return actors.Any(LootProtectedStashActors.Value.Contains);" in guard
+    assert "|| !LootProtectedStashActors.Value.Contains(actorSid))" in guard
+    assert '.Where(x => x[1] == "NAMED_CLUE")' in guard and "ids.Count != 29" in guard
+    assert "ids.Count != 77" in guard and "actors.Length != 28" in guard
+    assert "LoadSmartStashActors().Concat(LoadClueOnlySmartStashActors())" in guard
     assert "ordinary.Any(x => BaseProtectedStashActors.Value.Contains(x.ActorSid))" in guard
     assert 'x[1].Contains("Blueprint", StringComparison.OrdinalIgnoreCase)' in guard
     directMedical = (SRC / "CfgPatchWriterService.StashDirectMedical.cs").read_text(
@@ -152,6 +159,8 @@ def main():
     print("PASS: 106 protected world stash actors; 77 special generator actors,")
     print("      34 named clues with 5 overlaps, 105 tier redirects excluded")
     print("      (Basic 2 direct + 10 indirect; Standard 17 + 26; Rare 11 + 39).")
+    print("PASS: loot reductions skip 77 special-generator actors; 29 clue-only")
+    print("      actors (e.g. Baptist Hill GDN_84) are reduced since 2026-12-22.")
     print("NOT VERIFIED: .NET build, generated CFG, Wine/Unreal runtime.")
 
 

@@ -60,3 +60,33 @@ To recheck: `python tools/audit_base_stash_protection.py`, `dotnet build tests/L
 - Actual .NET/Wine and in-game stash behavior still require runtime acceptance; source/static checks alone do not prove Unreal/IoStore deployment behavior.
 
 UI and preset compatibility: the same five compact STASHES graphs and existing `loot.*` source IDs. No UI editor or presets were added.
+
+## 2026-12-22 — clue-only stashes take loot reductions
+
+In-game report: the Baptist Hill stash (`2050CB3B4844A80A9404ACBC69DBD4F4`,
+`LesserZone_BaptistHill_StashGenerator1`, Rare tier) was full on an 80% Supply
+Reduction profile, found without any note. Its only protection reason was
+`ClueVariablePrototypeSID = GDN_84_StashOnCrossHill`. A `GDN_*` clue is a note
+(`NotePrototypes`) whose quest node sets a global variable that marks the stash
+on the PDA; it does not author the stash content.
+
+Content check of all 29 `NAMED_CLUE` actors (dump 2.1): every one reaches an
+ordinary Basic/Standard/Rare tier; none contains a unique, blueprint or quest
+item. Some carry ordinary fixed extras (APG7V + Fora mag at Sunken Tug Boat,
+Heavy_Varta_Helmet near the Autotunnel, RU_ColimScope_1 near Electric Field,
+SKP mag at the grave, food at the gas station); a tier redirect only replaces
+the tier branch, so those extras stay.
+
+Rule now:
+
+| Writer | Protected roster |
+|---|---|
+| Tier production (Basic/Standard/Rare: Supply Reduction, mix, presence), Blue Box, stash SmartLoot | **77** special-generator actors (`SPECIAL_GENERATOR` 72 + `SPECIAL_GENERATOR_AND_NAMED_CLUE` 5) |
+| Extra Stash Gear, authored-weapon / armor removals, direct medical, Cabin medkit | all **106** (unchanged) |
+
+Released: 29 clue-only actors; 28 of them also join the stash SmartLoot rewrite
+(803 → 831). Suppressed tier redirects drop from 106 to 75 (25 direct / 50
+indirect). Levitating Silo (`20E378CF…`, IntChest) is the one clue-only Blue Box
+and now also gets Blue Box Reduction. The manifest file itself is unchanged
+(provenance); `ClueOnlyStashActors` / `LootProtectedStashActors` in
+`CfgPatchWriterService.StashSmartLoot.cs` derive the split from its reason column.

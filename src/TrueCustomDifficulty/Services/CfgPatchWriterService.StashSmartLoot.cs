@@ -207,6 +207,50 @@ public sealed partial class CfgPatchWriterService
         return ids;
     }
 
+    // 2026-12-22: a named clue (GDN_* note / PDA marker, e.g. Baptist Hill
+    // GDN_84_StashOnCrossHill) only REVEALS a stash; it does not author its
+    // loot. The 29 clue-only actors hold ordinary Basic/Standard/Rare tier
+    // content (some with ordinary fixed extras, which stay untouched), so loot
+    // REDUCTION writers (tier production, Blue Box, stash SmartLoot) treat them
+    // as ordinary. The 77 special-generator actors (blueprint/unique/quest,
+    // incl. 5 that also have a clue) stay fully protected. Gear additions,
+    // armor/weapon removals and direct medical still use the full 106 roster.
+    private static readonly Lazy<HashSet<string>> ClueOnlyStashActors = new(() =>
+    {
+        var ids = ReadStashCsv(BaseProtectedActorResource, 2)
+            .Where(x => x[1] == "NAMED_CLUE").Select(x => x[0])
+            .ToHashSet(StringComparer.Ordinal);
+        if (ids.Count != 29 || !ids.Contains("2050CB3B4844A80A9404ACBC69DBD4F4")
+            || !ids.IsSubsetOf(BaseProtectedStashActors.Value))
+            throw new InvalidDataException("Clue-only stash roster drifted (expected 29).");
+        return ids;
+    });
+
+    private static readonly Lazy<HashSet<string>> LootProtectedStashActors = new(() =>
+    {
+        var ids = BaseProtectedStashActors.Value
+            .Where(x => !ClueOnlyStashActors.Value.Contains(x))
+            .ToHashSet(StringComparer.Ordinal);
+        if (ids.Count != 77 || !ids.Contains("098E76F14ADD5CFF9C62508DB31013E3"))
+            throw new InvalidDataException("Loot-protected stash roster drifted (expected 77).");
+        return ids;
+    });
+
+    // The 28 clue-only SmartLoot candidates (the 29th clue-only actor has no
+    // SmartLoot StashPrototypeSID). Used only by the stash SmartLoot writer.
+    private static IReadOnlyList<SmartStashActor> LoadClueOnlySmartStashActors()
+    {
+        var actors = ReadStashCsv(SmartLootActorResource, 8)
+            .Where(x => x[3] != "EmptyInherited")
+            .Select(x => new SmartStashActor(x[0],
+                x[1].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+                x[3])).ToArray();
+        if (actors.Length != 28
+            || actors.Any(x => !ClueOnlyStashActors.Value.Contains(x.ActorSid) || x.SourceSids.Length == 0))
+            throw new InvalidDataException("Clue-only SmartLoot stash candidates drifted (expected 28).");
+        return actors;
+    }
+
     // The redirect manifest sometimes gives ONE shared wrapper generator
     // multiple physical actor SIDs joined by '|'. Reject the entire edit
     // whenever ANY consumer is protected: partial approval would rewrite
@@ -220,7 +264,7 @@ public sealed partial class CfgPatchWriterService
             throw new InvalidDataException(
                 "Malformed stash tier redirect physical actor SID roster: "
                 + physicalContainerSids);
-        return actors.Any(BaseProtectedStashActors.Value.Contains);
+        return actors.Any(LootProtectedStashActors.Value.Contains);
     }
 
     // Shared for all three Basic/Standard/Rare writer paths. Direct and
@@ -229,7 +273,7 @@ public sealed partial class CfgPatchWriterService
         string file, string actorSid, string physicalContainerSid)
         => !TouchesProtectedStashTierActor(physicalContainerSid)
            && (!file.Equals(BaseProtectedActorFile, StringComparison.OrdinalIgnoreCase)
-               || !BaseProtectedStashActors.Value.Contains(actorSid))
+               || !LootProtectedStashActors.Value.Contains(actorSid))
            && (!file.Equals(DlcSmartLootActorFile, StringComparison.OrdinalIgnoreCase)
                || DlcActors.Value.Any(x => x.ActorSid == actorSid));
 
@@ -267,7 +311,7 @@ public sealed partial class CfgPatchWriterService
         var smartOff = !effective.SmartLootEnabled;
         var remaining = GenericSupplyRemaining(all, StashSupplyReductionId);
         var source = LoadSmartStashItems();
-        var actors = LoadSmartStashActors();
+        var actors = LoadSmartStashActors().Concat(LoadClueOnlySmartStashActors()).ToArray();
         var groups = source.GroupBy(x => x.Prototype, StringComparer.Ordinal).ToArray();
         var rewritten = new Dictionary<string, string>(StringComparer.Ordinal);
         var edits = 0;

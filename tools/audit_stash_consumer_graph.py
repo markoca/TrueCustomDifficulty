@@ -291,7 +291,7 @@ def build_graph():
         "redirect.PhysicalContainerSid)") == 3
     for contract in (
         "TouchesProtectedStashTierActor(physicalContainerSid)",
-        "actors.Any(BaseProtectedStashActors.Value.Contains)",
+        "actors.Any(LootProtectedStashActors.Value.Contains)",
         'file.Equals(DlcSmartLootActorFile',
         'x.ClueSid == "EmptyInherited"',
         'if (hasDlc1)',

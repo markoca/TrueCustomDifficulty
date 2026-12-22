@@ -446,11 +446,16 @@ internal static partial class Program
             {
                 var lines = File.ReadAllLines(file).Skip(1)
                     .Where(line => !string.IsNullOrWhiteSpace(line)).ToArray();
-                var ids = lines.Select(line => line.Split(',')[0])
+                // 2026-12-22: the 29 clue-only actors (a GDN_* note only
+                // reveals them) take ordinary loot reductions; the 77
+                // special-generator actors stay untouched by loot writers.
+                var ids = lines.Where(line => line.Split(',')[1] != "NAMED_CLUE")
+                    .Select(line => line.Split(',')[0])
                     .ToHashSet(StringComparer.Ordinal);
-                Check(lines.Length == 106 && ids.Count == 106
+                Check(lines.Length == 106 && ids.Count == 77
                     && ids.Contains("098E76F14ADD5CFF9C62508DB31013E3")
-                    && ids.Contains("02E9BD8341141FEC43FBBB9B6E8F8891"),
+                    && !ids.Contains("02E9BD8341141FEC43FBBB9B6E8F8891")
+                    && !ids.Contains("2050CB3B4844A80A9404ACBC69DBD4F4"),
                     "Protected base-world actor manifest drift");
                 return ids;
             }
@@ -509,9 +514,10 @@ internal static partial class Program
     {
         var tiers = new[]
         {
-            (Name: "cheapStashProduction", Direct: 2, Indirect: 10),
-            (Name: "mediumStashAmmoProduction", Direct: 17, Indirect: 26),
-            (Name: "expensiveStashProduction", Direct: 11, Indirect: 40)
+            // 77 loot-protected actors (clue-only stashes are reduced since 2026-12-22).
+            (Name: "cheapStashProduction", Direct: 1, Indirect: 4),
+            (Name: "mediumStashAmmoProduction", Direct: 13, Indirect: 17),
+            (Name: "expensiveStashProduction", Direct: 11, Indirect: 29)
         };
         foreach (var (name, direct, indirect) in tiers)
         {
@@ -533,7 +539,7 @@ internal static partial class Program
                     || !BaseProtectedActorIds.Value.Contains(row.Prototype))),
                 name + ": protected physical actor passed tier redirect gate");
         }
-        Console.WriteLine("PASS base-world tier guard: 106 protected actors, 106 suppressed redirects (30 direct / 76 indirect)");
+        Console.WriteLine("PASS base-world tier guard: 77 loot-protected actors, 75 suppressed redirects (25 direct / 50 indirect)");
     }
 
     static void VerifyCabinDirectMedical()

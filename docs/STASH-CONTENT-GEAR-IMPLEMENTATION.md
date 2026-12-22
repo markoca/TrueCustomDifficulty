@@ -364,3 +364,5 @@ Writer modification count and catalog `supportedParameterCount` include the twel
 ## 2026-12-21 built-output audit
 
 See `BUILD-OUTPUT-AUDIT-2026-12-21.md`. SpawnActor generator redirects (stash tiers, destructible ammo/grenade, DLC CheapNoFresh) now target the native `ItemGeneratorSettings/[n]/ItemGenerators/[m]/PrototypeSID`; before this fix 2,770 of them patched a key the engine does not have. BPatch roots must be struct keys (no SID with spaces), removed actors get no BPatch, and 22 unique weapons carry explicit wear edits.
+
+**CURRENT 2026-12-22 — clue-only stashes are reduced:** loot reduction writers (tier production, Blue Box, stash SmartLoot) now skip only the 77 special-generator actors (blueprint / unique / quest). The 29 actors protected only by a `GDN_*` clue note (e.g. Baptist Hill) hold ordinary tier content and are reduced like any stash; their ordinary fixed extras stay. Gear additions and armor/weapon removals still exclude all 106. See `generators/BASE-STASH-PROTECTED-ACTORS-2026-10-16.md` (2026-12-22 section).
