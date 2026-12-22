@@ -11,7 +11,7 @@ namespace TrueCustomDifficulty.Services;
 // BLUE BOX SUPPLY REDUCTION (2026-12-21).
 // BlueBox is only a container look (ItemContainerPrototypes: IntChest mesh,
 // own open/close sound); its loot comes from the actor's location generator,
-// which reaches an ordinary Cheap / Common_Var1 / Rare tier. The 49 BlueBox
+// which reaches an ordinary Cheap / Common_Var1 / Rare tier. The 50 BlueBox
 // actors that TCD tier-redirects are routed to their own TCD_BlueBox_* copy of
 // the tier template, written with Stash Supply Reduction x Blue Box reduction.
 // Their 16 author-placed fixed leaves are reduced the same way. No generator
@@ -42,9 +42,9 @@ public sealed partial class CfgPatchWriterService
     {
         var rows = ReadBlueBoxCsv("TrueCustomDifficulty.Data.bluebox-actor-manifest.csv", 2);
         var map = rows.ToDictionary(r => r[0], r => r[1], StringComparer.Ordinal);
-        if (map.Count != 49 || map.Values.Count(t => t == "cheap") != 3
-            || map.Values.Count(t => t == "medium") != 10 || map.Values.Count(t => t == "expensive") != 36)
-            throw new InvalidDataException("BlueBox actor manifest drifted: expected 49 (3 cheap / 10 medium / 36 expensive).");
+        if (map.Count != 50 || map.Values.Count(t => t == "cheap") != 3
+            || map.Values.Count(t => t == "medium") != 11 || map.Values.Count(t => t == "expensive") != 36)
+            throw new InvalidDataException("BlueBox actor manifest drifted: expected 50 (3 cheap / 11 medium / 36 expensive).");
         return map;
     });
 
@@ -209,6 +209,8 @@ public sealed partial class CfgPatchWriterService
         {
             if (!IsScopeApplicable(row.Scope, hasDlc1)
                 || !IsApprovedStashTierRedirect(row.File, row.GeneratorSid, row.ActorSid)
+                // Blueprint stashes keep their authored fixed extras.
+                || BlueprintStashActors.Value.Contains(row.ActorSid)
                 || owned.Contains((row.GeneratorSid, row.EntryNodePath)))
                 continue;
 

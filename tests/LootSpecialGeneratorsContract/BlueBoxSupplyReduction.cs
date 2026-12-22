@@ -9,7 +9,7 @@ namespace LootSpecialGeneratorsContract;
 
 internal static partial class Program
 {
-    // BLUE BOX SUPPLY REDUCTION (2026-12-21): only the 49 tier-redirected
+    // BLUE BOX SUPPLY REDUCTION (2026-12-21): only the 50 tier-redirected
     // BlueBox actors move to TCD_BlueBox_* copies; ordinary stashes stay native
     // while no tier control changes; fixed items are reduced or removed.
     static void VerifyBlueBoxSupplyReduction()
@@ -60,7 +60,7 @@ internal static partial class Program
                 @"(?ms)^" + boiler + @"\s*:\s*struct\.begin\s*\{bpatch\}.*?^struct\.end").Value;
             Check(Regex.IsMatch(fullBlock, @"(?m)^\s*\[0\]\s*:\s*removenode\s*$"),
                 "100% must remove the Boiler House fixed suppressor.");
-            Console.WriteLine("PASS Blue Box Supply Reduction: 49 blue boxes use TCD_BlueBox_* copies, ordinary stashes untouched, fixed items halved / removed.");
+            Console.WriteLine("PASS Blue Box Supply Reduction: 50 blue boxes use TCD_BlueBox_* copies, ordinary stashes untouched, fixed items halved / removed.");
         }
         finally
         {

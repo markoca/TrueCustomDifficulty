@@ -226,15 +226,47 @@ public sealed partial class CfgPatchWriterService
         return ids;
     });
 
-    private static readonly Lazy<HashSet<string>> LootProtectedStashActors = new(() =>
+    // 2026-12-22 (second step): the 77 special-generator actors are all
+    // BLUEPRINT stashes. Each carries its blueprint in a SEPARATE actor
+    // generator (ItemGeneratorSettings/[n]/ItemGenerators/[1] =
+    // Stash_Blueprint_*) next to an ordinary Basic/Standard/Rare tier slot.
+    // Tier redirects touch only that tier slot / wrapper leaf, so loot
+    // reductions apply to them too; the blueprint and the 8 authored fixed
+    // extras (BlueBox fixed-item writer skips these actors) stay intact.
+    private static readonly Lazy<HashSet<string>> BlueprintStashActors = new(() =>
     {
         var ids = BaseProtectedStashActors.Value
             .Where(x => !ClueOnlyStashActors.Value.Contains(x))
             .ToHashSet(StringComparer.Ordinal);
         if (ids.Count != 77 || !ids.Contains("098E76F14ADD5CFF9C62508DB31013E3"))
-            throw new InvalidDataException("Loot-protected stash roster drifted (expected 77).");
+            throw new InvalidDataException("Blueprint stash roster drifted (expected 77).");
         return ids;
     });
+
+    // No actor-level veto remains for loot REDUCTION writers in the base
+    // game; DLC1 keeps its exact 112-actor allowlist (IsApprovedStashTierRedirect).
+    private static readonly Lazy<HashSet<string>> LootProtectedStashActors =
+        new(() => new HashSet<string>(StringComparer.Ordinal));
+
+    // 71 of the 77 blueprint stashes carry the native stash SmartLoot pair.
+    private const string BlueprintSmartLootActorResource =
+        "TrueCustomDifficulty.Data.blueprint-stash-smartloot-actor-manifest.csv";
+
+    private static IReadOnlyList<SmartStashActor> LoadBlueprintSmartStashActors()
+    {
+        var actors = ReadStashCsv(BlueprintSmartLootActorResource, 2)
+            .Select(x => new SmartStashActor(x[0],
+                x[1].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+                "Blueprint")).ToArray();
+        if (actors.Length != 71
+            || actors.Select(x => x.ActorSid).Distinct(StringComparer.Ordinal).Count() != 71
+            || actors.Any(x => !BlueprintStashActors.Value.Contains(x.ActorSid)
+                || x.SourceSids.Length != 2
+                || !x.SourceSids.Contains("StashMedicine_Smart", StringComparer.Ordinal)
+                || !x.SourceSids.Contains("Stash_Ammo_Smart_CommonRare", StringComparer.Ordinal)))
+            throw new InvalidDataException("Blueprint stash SmartLoot roster drifted (expected 71).");
+        return actors;
+    }
 
     // The 28 clue-only SmartLoot candidates (the 29th clue-only actor has no
     // SmartLoot StashPrototypeSID). Used only by the stash SmartLoot writer.
@@ -311,7 +343,8 @@ public sealed partial class CfgPatchWriterService
         var smartOff = !effective.SmartLootEnabled;
         var remaining = GenericSupplyRemaining(all, StashSupplyReductionId);
         var source = LoadSmartStashItems();
-        var actors = LoadSmartStashActors().Concat(LoadClueOnlySmartStashActors()).ToArray();
+        var actors = LoadSmartStashActors().Concat(LoadClueOnlySmartStashActors())
+            .Concat(LoadBlueprintSmartStashActors()).ToArray();
         var groups = source.GroupBy(x => x.Prototype, StringComparer.Ordinal).ToArray();
         var rewritten = new Dictionary<string, string>(StringComparer.Ordinal);
         var edits = 0;

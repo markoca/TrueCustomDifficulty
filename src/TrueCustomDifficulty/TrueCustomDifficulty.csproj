@@ -36,6 +36,7 @@
     <EmbeddedResource Include="Data\cheap-no-fresh-stash-item-entries.csv" LogicalName="TrueCustomDifficulty.Data.cheap-no-fresh-stash-item-entries.csv" />
     <EmbeddedResource Include="Data\base-stash-protected-actor-manifest.csv" LogicalName="TrueCustomDifficulty.Data.base-stash-protected-actor-manifest.csv" />
     <EmbeddedResource Include="Data\smartloot-regular-world-actor-manifest.csv" LogicalName="TrueCustomDifficulty.Data.smartloot-regular-world-actor-manifest.csv" />
+    <EmbeddedResource Include="Data\blueprint-stash-smartloot-actor-manifest.csv" LogicalName="TrueCustomDifficulty.Data.blueprint-stash-smartloot-actor-manifest.csv" />
     <EmbeddedResource Include="Data\stash-authored-weapon-removal-manifest.csv" LogicalName="TrueCustomDifficulty.Data.stash-authored-weapon-removal-manifest.csv" />
     <EmbeddedResource Include="Data\stash-weapon-source-inventory.csv" LogicalName="TrueCustomDifficulty.Data.stash-weapon-source-inventory.csv" />
     <EmbeddedResource Include="Data\stash-gear-actor-ranks.csv" LogicalName="TrueCustomDifficulty.Data.stash-gear-actor-ranks.csv" />

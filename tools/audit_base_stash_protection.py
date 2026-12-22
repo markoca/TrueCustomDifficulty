@@ -104,7 +104,7 @@ def main():
         excluded = [row for row in rows if row["physical_container_sid"] in found]
         direct = [row for row in excluded if row["file"] == ACTOR_FILE]
         indirect = [row for row in excluded if row["file"] != ACTOR_FILE]
-        expected_indirect = {"cheap": 10, "medium": 26, "expensive": 39}[tier]
+        expected_indirect = {"cheap": 11, "medium": 27, "expensive": 39}[tier]
         assert len(direct) == expected_direct and len(indirect) == expected_indirect, (
             f"{tier} protected direct/indirect redirects: "
             f"{len(direct)}/{len(indirect)} != {expected_direct}/{expected_indirect}")
@@ -116,7 +116,7 @@ def main():
             f"Unexpected indirect wrapper redirect on protected {tier} actor")
         total_blocked += len(excluded)
         direct_blocked += len(direct)
-    assert total_blocked == 105 and direct_blocked == 30
+    assert total_blocked == 107 and direct_blocked == 30
 
     writer = (SRC / "CfgPatchWriterService.cs").read_text(encoding="utf-8")
     guard = (SRC / "CfgPatchWriterService.StashSmartLoot.cs").read_text(encoding="utf-8")
@@ -132,6 +132,15 @@ def main():
     assert '.Where(x => x[1] == "NAMED_CLUE")' in guard and "ids.Count != 29" in guard
     assert "ids.Count != 77" in guard and "actors.Length != 28" in guard
     assert "LoadSmartStashActors().Concat(LoadClueOnlySmartStashActors())" in guard
+    # Second step: the 77 special actors are blueprint stashes; their tier
+    # slot is reduced, the Stash_Blueprint_* actor generator and fixed extras stay.
+    assert "new(() => new HashSet<string>(StringComparer.Ordinal));" in guard
+    assert ".Concat(LoadBlueprintSmartStashActors())" in guard and "actors.Length != 71" in guard
+    blue_src = (SRC / "CfgPatchWriterService.BlueBox.cs").read_text(encoding="utf-8")
+    assert "|| BlueprintStashActors.Value.Contains(row.ActorSid)" in blue_src
+    for tier in TIER_COUNTS:
+        for row in table(DATA / f"{tier}-stash-production-redirect-manifest.csv"):
+            assert "Blueprint" not in row["prototype"] and "Blueprint" not in row["source_value"], row
     assert "ordinary.Any(x => BaseProtectedStashActors.Value.Contains(x.ActorSid))" in guard
     assert 'x[1].Contains("Blueprint", StringComparison.OrdinalIgnoreCase)' in guard
     directMedical = (SRC / "CfgPatchWriterService.StashDirectMedical.cs").read_text(

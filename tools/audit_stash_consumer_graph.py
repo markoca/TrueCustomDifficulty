@@ -102,7 +102,7 @@ def build_graph():
             canonical_tier[prefix + rank] = original
 
         manifest = source_rows(filename)
-        expected = {"Basic": 1271, "Standard": 450, "Rare": 305}[tier]
+        expected = {"Basic": 1272, "Standard": 451, "Rare": 305}[tier]
         assert len(manifest) == expected
         for row in manifest:
             # A single authored wrapper redirect can service multiple physical
@@ -134,8 +134,10 @@ def build_graph():
                 "LOCATION_WRAPPER_SUBGENERATOR")
             for sid in physical_ids:
                 if protected_actors:
-                    status = "BLOCKED_PROTECTED_ACTOR"
-                    reason = protected.get(sid, "SHARED_WRAPPER_PROTECTED_ACTOR")
+                    # 2026-12-22: clue-only and blueprint stashes take loot
+                    # reductions; only their tier slot is redirected.
+                    status = "ELIGIBLE_CONDITIONAL"
+                    reason = "released_" + protected.get(sid, "SHARED_WRAPPER_PROTECTED_ACTOR").lower()
                 elif scope == "dlc1" and row["prototype"] not in approved_dlc:
                     status, reason = ("BLOCKED_DLC_NOT_ALLOWLISTED",
                                       "not_in_112_dlc1_allowlist")
@@ -175,7 +177,7 @@ def build_graph():
                     "unindexed SmartLoot actor reference", scope, sid, prototype
                 )
                 if scope == "base" and actor["ClueVariableSID"] != "EmptyInherited":
-                    status, reason = "BLOCKED_NAMED_CLUE", actor["ClueVariableSID"]
+                    status, reason = "ELIGIBLE_CONDITIONAL", "released_named_clue"
                 else:
                     status, reason = "ELIGIBLE_CONDITIONAL", "approved_no_clue_actor"
                 add(source_scope=scope,
@@ -263,18 +265,18 @@ def build_graph():
     protected_tier = sum(n for (layer, status), n in stats.items()
                          if layer == "TierRedirect"
                          and status == "BLOCKED_PROTECTED_ACTOR")
-    assert protected_tier == 107, stats
+    assert protected_tier == 0, stats
+    assert sum(1 for e in graph if e["guard_reason"].startswith("released_")) == 109 + 56
     assert stats[("TierRedirect", "BLOCKED_DLC_NOT_ALLOWLISTED")] == 29, stats
-    assert stats[("TierRedirect", "ELIGIBLE_CONDITIONAL")] == 1896, stats
-    assert stats[("SmartLoot", "ELIGIBLE_CONDITIONAL")] == 1816, stats
-    assert stats[("SmartLoot", "BLOCKED_NAMED_CLUE")] == 56, stats
-    assert stats[("SmartLoot", "BLOCKED_NAMED_CLUE")] > 0
+    assert stats[("TierRedirect", "ELIGIBLE_CONDITIONAL")] == 1896 + 109, stats
+    assert stats[("SmartLoot", "ELIGIBLE_CONDITIONAL")] == 1816 + 56, stats
+    assert stats[("SmartLoot", "BLOCKED_NAMED_CLUE")] == 0, stats
     assert stats[("SpecialDlcCheapNoFresh", "ELIGIBLE_SEPARATE_OUT_OF_INDEX")] == 6
     assert sum(n for (kind, _), n in stats.items()
-               if kind == "TierRedirect") == 2032
+               if kind == "TierRedirect") == 2034
     assert sum(n for (kind, _), n in stats.items()
                if kind == "ObservedItemGenerator") == 1103
-    assert len(graph) == 5013, len(graph)
+    assert len(graph) == 5015, len(graph)
 
     # Safety drift gate: generated source inventory cannot silently stay green
     # if the real writer stops invoking whole-actor protection or SmartLoot
@@ -354,11 +356,11 @@ def main():
             f"Stash consumer graph drift: {OUT}. Inspect source inputs and "
             "writer guard changes before intentional --write regeneration."
         )
-    print("PASS: 2,032 tier physical edges, 107 protected (106 manifest rows), 29 DLC denied")
+    print("PASS: 2,034 tier physical edges, 0 protected (clue + blueprint stashes released 2026-12-22), 29 DLC denied")
     print("PASS: 831 base / 112 DLC SmartLoot actor source inventories")
     print("PASS: 6 separately sourced DLC1 CheapNoFresh actor routes")
     print("PASS: 1,103 original ItemGenerator observation-only references")
-    print("PASS: 5,013 source edges joined to 463 exact native branch IDs")
+    print("PASS: 5,015 source edges joined to 463 exact native branch IDs")
     print("PENDING: per-profile dynamic CFG writer/output parity and in-game RNG")
     if args.actor:
         show_actor(graph, groups, args.actor, args.expand_branches)

@@ -90,7 +90,7 @@ check(any(x["ItemSID"] == "Medkit" for x in source) and
       "CheapNoFresh classes changed")
 
 target = rows(DATA / "medium-stash-production-redirect-manifest.csv")
-check(len(target) == 450, "Original medium manifest assignment count drift")
+check(len(target) == 451, "Original medium manifest assignment count drift")
 dlc_actors = {x["ActorSID"] for x in all_dlc}
 hits = [r for r in target
         if r["physical_container_sid"] in dlc_actors and

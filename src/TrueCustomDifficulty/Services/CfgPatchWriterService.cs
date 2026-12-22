@@ -1576,10 +1576,10 @@ public sealed partial class CfgPatchWriterService
                 columns[7].Trim()));
         }
 
-        if (redirects.Count != 1271)
+        if (redirects.Count != 1272)
         {
             throw new InvalidDataException(
-                $"Cheap-stash redirect manifest contains {redirects.Count} assignments; expected audited production scope of 1271.");
+                $"Cheap-stash redirect manifest contains {redirects.Count} assignments; expected audited production scope of 1272.");
         }
 
         return redirects;
@@ -1778,10 +1778,10 @@ public sealed partial class CfgPatchWriterService
                 columns[7].Trim()));
         }
 
-        if (redirects.Count != 450)
+        if (redirects.Count != 451)
         {
             throw new InvalidDataException(
-                $"Medium-stash redirect manifest contains {redirects.Count} assignments; expected audited production scope of 450.");
+                $"Medium-stash redirect manifest contains {redirects.Count} assignments; expected audited production scope of 451.");
         }
 
         return redirects;

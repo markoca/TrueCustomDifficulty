@@ -90,3 +90,29 @@ indirect). Levitating Silo (`20E378CF…`, IntChest) is the one clue-only Blue B
 and now also gets Blue Box Reduction. The manifest file itself is unchanged
 (provenance); `ClueOnlyStashActors` / `LootProtectedStashActors` in
 `CfgPatchWriterService.StashSmartLoot.cs` derive the split from its reason column.
+
+## 2026-12-22 (second step) — blueprint stashes take loot reductions too
+
+All 77 `SPECIAL_GENERATOR*` actors are **blueprint stashes**: each has an
+ordinary tier slot (Rare 40 / Standard 31 / Basic 6) plus the blueprint as a
+SEPARATE actor generator (`ItemGeneratorSettings/[n]/ItemGenerators/[1] =
+Stash_Blueprint_*`). None holds a unique weapon or quest item. Eight carry
+authored fixed extras (EcoMedkit, Dnipro paired mag, GunGrim_ST, SVU mag,
+APG7V + EN_Silen_1, RU_ColimScope_2, GP3A mag, AGA + Gauss mag).
+
+Rule now: no base actor is vetoed by loot REDUCTION writers
+(`LootProtectedStashActors` is empty). Tier redirects only rewrite the tier
+slot or the wrapper's tier leaf — no manifest row touches a `Stash_Blueprint_*`
+generator (audited) — so the blueprint always stays. The Blue Box fixed-item
+writer skips `BlueprintStashActors`, so fixed extras stay too. 71 of the 77
+have the native stash SmartLoot pair and join the SmartLoot rewrite through
+`blueprint-stash-smartloot-actor-manifest.csv`.
+
+Two blueprint stashes had no tier redirect row at all and were added
+(evidence lines from the 2.1 dump): Cordon Far Checkpoint
+`E31FEB0046B50CFA7E31E3819325FE5F` (Basic, manifest 1271 → 1272) and Yantar
+Rozsokha `E287E3924CD60A0310D9EEB1407C784B` (Standard, 450 → 451). Rozsokha is
+an IntChest, so the Blue Box roster is now 50 (3 / 11 / 36).
+
+Unchanged: Extra Stash Gear, authored-weapon / armor removals, direct medical
+and Cabin medkit still exclude all 106 protected actors.

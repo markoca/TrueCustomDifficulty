@@ -449,15 +449,15 @@ internal static partial class Program
                 // 2026-12-22: the 29 clue-only actors (a GDN_* note only
                 // reveals them) take ordinary loot reductions; the 77
                 // special-generator actors stay untouched by loot writers.
-                var ids = lines.Where(line => line.Split(',')[1] != "NAMED_CLUE")
-                    .Select(line => line.Split(',')[0])
+                // Second step 2026-12-22: the 77 special actors are blueprint
+                // stashes whose blueprint is a separate actor generator, so
+                // no base actor is vetoed by loot reduction writers any more.
+                var all = lines.Select(line => line.Split(',')[0])
                     .ToHashSet(StringComparer.Ordinal);
-                Check(lines.Length == 106 && ids.Count == 77
-                    && ids.Contains("098E76F14ADD5CFF9C62508DB31013E3")
-                    && !ids.Contains("02E9BD8341141FEC43FBBB9B6E8F8891")
-                    && !ids.Contains("2050CB3B4844A80A9404ACBC69DBD4F4"),
+                Check(lines.Length == 106 && all.Count == 106
+                    && all.Contains("098E76F14ADD5CFF9C62508DB31013E3"),
                     "Protected base-world actor manifest drift");
-                return ids;
+                return new HashSet<string>(StringComparer.Ordinal);
             }
             dir = dir.Parent;
         }
@@ -514,10 +514,10 @@ internal static partial class Program
     {
         var tiers = new[]
         {
-            // 77 loot-protected actors (clue-only stashes are reduced since 2026-12-22).
-            (Name: "cheapStashProduction", Direct: 1, Indirect: 4),
-            (Name: "mediumStashAmmoProduction", Direct: 13, Indirect: 17),
-            (Name: "expensiveStashProduction", Direct: 11, Indirect: 29)
+            // No base actor is loot-protected since 2026-12-22.
+            (Name: "cheapStashProduction", Direct: 0, Indirect: 0),
+            (Name: "mediumStashAmmoProduction", Direct: 0, Indirect: 0),
+            (Name: "expensiveStashProduction", Direct: 0, Indirect: 0)
         };
         foreach (var (name, direct, indirect) in tiers)
         {
@@ -539,7 +539,7 @@ internal static partial class Program
                     || !BaseProtectedActorIds.Value.Contains(row.Prototype))),
                 name + ": protected physical actor passed tier redirect gate");
         }
-        Console.WriteLine("PASS base-world tier guard: 77 loot-protected actors, 75 suppressed redirects (25 direct / 50 indirect)");
+        Console.WriteLine("PASS base-world tier guard: clue and blueprint stashes reduced; blueprint slots never redirected");
     }
 
     static void VerifyCabinDirectMedical()
@@ -959,7 +959,7 @@ internal static partial class Program
             g.GetProperty("pools").GetArrayLength()==2 &&
             Special.GetProperty("npcCorpseAmmoProduction").GetProperty("entries").GetArrayLength()==43,
             "Audited Loot production template source inventories drift");
-        foreach(var (config,count) in new[]{(c,0),(m,450),(e,305),(med,92),(a,1235),(g,182)})
+        foreach(var (config,count) in new[]{(c,0),(m,451),(e,305),(med,92),(a,1235),(g,182)})
         {
             var rows=Redirects(config,includeDlc:true).ToArray();
             if(count!=0)Check(rows.Length==count,"Embedded production redirect manifest drift "+count+" / "+rows.Length);

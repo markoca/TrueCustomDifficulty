@@ -34,7 +34,7 @@ assert baseline["supportedParameterCount"] == len(catalog["parameters"])
 # Manifests vs audited tier redirect manifests.
 physical = {r["actor_sid"]: r["container_sid"] for r in csv.DictReader(open(DATA / "physical-stashes.csv"))}
 actors = {r["actor_sid"]: r["tier"] for r in csv.DictReader(open(DATA / "bluebox-actor-manifest.csv"))}
-assert len(actors) == 49 and Counter(actors.values()) == {"expensive": 36, "medium": 10, "cheap": 3}
+assert len(actors) == 50 and Counter(actors.values()) == {"expensive": 36, "medium": 11, "cheap": 3}
 assert all(physical.get(a) == "BlueBox" for a in actors)
 redirect_actors, wrappers, mixed = {}, {}, Counter()
 customs = {}
@@ -129,6 +129,6 @@ for doc in ("docs/UI-DESIGN-LOCK.md", "docs/VISUAL-CONTROL-SYSTEM.md"):
     assert read(ROOT / doc).startswith("## CURRENT 2026-12-21 — STASH LOOT MIX: BLUE BOX REDUCTION"), doc
 assert "BLUE BOX SUPPLY REDUCTION" in read(ROOT / "docs/STASH-CONTENT-GEAR-IMPLEMENTATION.md")
 
-print("PASS: BLUE BOX SUPPLY REDUCTION — 49 actors (3/10/36), 16 fixed leaves, no shared generator,"
+print("PASS: BLUE BOX SUPPLY REDUCTION — 50 actors (3/11/36), 16 fixed leaves, no shared generator,"
       " 3 tier writers, mod carry, UI row 2, 12 role presets, docs")
 print("LIMIT: static contract; .NET build, Wine and in-game validation pending")

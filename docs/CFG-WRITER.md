@@ -155,7 +155,7 @@ Supported now:
 - aggregate item-weight families (Ammo + Consumables)
 - energy-drink sleepiness-relief effect family
 - production-only Cheap stash ammo quantity and grenade chance through embedded redirect manifests
-- production-only Medium stash ammo quantity through an embedded 450-assignment redirect manifest
+- production-only Medium stash ammo quantity through an embedded 451-assignment redirect manifest (450 until 2026-12-22)
 - production-only Expensive stash ammo quantity through an embedded 305-assignment redirect manifest, with compatibility for the existing coupon-chance control
 - production-only destructible ammo and grenade quantity through embedded redirect manifests
 
