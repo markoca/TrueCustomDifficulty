@@ -330,7 +330,8 @@ public sealed class MainViewModel : ObservableObject
             "loot.worldArmorRemoved",
             "loot.looseArtifactsRemoved",
             "loot.looseOpticsRemoved",
-            "loot.blueprintShuffle"
+            "loot.blueprintShuffle",
+            "loot.topGearDelay"
         };
 
         var medicalHealingParameterIds = new HashSet<string>(StringComparer.Ordinal)
@@ -860,7 +861,8 @@ public sealed class MainViewModel : ObservableObject
             "loot.worldArmorRemoved",
             "loot.looseArtifactsRemoved",
             "loot.looseOpticsRemoved",
-            "loot.blueprintShuffle");
+            "loot.blueprintShuffle",
+            "loot.topGearDelay");
 
         // Shuffle Loose Weapons and Extra Stash Gear are independent. With
         // Extra Gear ON its 13 authored stash weapon slots leave the shuffle,
@@ -1450,6 +1452,22 @@ public sealed class MainViewModel : ObservableObject
                 dependencyChildren[parent.Id] = children;
             }
             children.Add(child);
+        }
+
+        // ZONE SCARCITY CURVE greys out the flat controls it replaces.
+        if (parametersById.TryGetValue(ZoneScarcityPolicy.ParameterId, out var scarcityCurve))
+        {
+            var replaced = parameterVMs
+                .Where(p => ZoneScarcityPolicy.OwnedParameterIds.Contains(p.Id)).ToArray();
+            foreach (var p in replaced)
+                p.SetZoneScarcityProvider(() => ZoneScarcityPolicy.LevelIndex(scarcityCurve.CurrentNumber) > 0);
+            scarcityCurve.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName != nameof(ParameterViewModel.CurrentNumber))
+                    return;
+                foreach (var p in replaced)
+                    p.RefreshDependencyState();
+            };
         }
 
         foreach (var p in parameterVMs)
@@ -2709,6 +2727,8 @@ public sealed class MainViewModel : ObservableObject
                 "loot.worldArmorRemoved" => 106,
                 "loot.looseArtifactsRemoved" => 107,
                 "loot.looseOpticsRemoved" => 108,
+                "loot.topGearDelay" => 109,
+                ZoneScarcityPolicy.ParameterId => -10,
 
                 // NPC loot and equipment
                 "loot.npcSmartLootEnabled" => 199,

@@ -19770,6 +19770,136 @@
       "exposeInUi": true
     },
     {
+      "id": "loot.zoneScarcityCurve",
+      "tab": "loot",
+      "group": "Zone Scarcity",
+      "label": "Zone Scarcity Curve",
+      "description": "Scales supplies on ordinary bodies, supplies in ordinary stashes and quest coupons by player rank, which the main story raises. Replaces the flat supply and quest coupon controls while it is on.",
+      "control": "slider",
+      "valueKind": "absolute",
+      "display": {
+        "primary": "raw",
+        "rawFormat": "0",
+        "valueLabel": "Scarcity level"
+      },
+      "vanilla": {
+        "All": 0
+      },
+      "default": {
+        "mode": "fixedVanilla"
+      },
+      "slider": {
+        "min": 0,
+        "max": 2,
+        "step": 1,
+        "stepMode": "absolute"
+      },
+      "targets": [
+        {
+          "scope": "baseGame",
+          "file": "GameData/ItemGeneratorPrototypes.cfg",
+          "prototype": "TCD_GeneralNPC_Consumables_*, TCD_GamePass_Stash_ItemGenerator_*, TCD_Stash_*",
+          "path": "rank-gated SubItemGenerator dispatch to four *_Rank<X> clones",
+          "operation": "scaleSuppliesByRank"
+        },
+        {
+          "scope": "baseGame",
+          "file": "GameData/StashPrototypes.cfg",
+          "prototype": "TCD_Supply_NPC_*, TCD_Stash*",
+          "path": "ItemGenerators/[rank]/SmartLootParams spawn endpoints",
+          "operation": "scaleSuppliesByRank"
+        },
+        {
+          "scope": "baseGame",
+          "file": "GameData/ItemGeneratorPrototypes.cfg",
+          "prototype": "292 quest reward generators (base + DLC1)",
+          "path": "MoneyGenerator.MinCount / MaxCount",
+          "operation": "scaleCouponsByStoryRank"
+        }
+      ],
+      "support": {
+        "status": "runtime_test_required",
+        "notes": [
+          "0 = Vanilla writes nothing, 1 = Hard, 2 = Brutal. Factors live in Services/ZoneScarcityPolicy.cs.",
+          "While on, 50 flat controls and their sidecars are greyed out, keep their saved values and are written as vanilla.",
+          "Quest coupons and the 12 blue boxes with hand-placed items have no rank field: they use the rank the story gives there (zone-scarcity-story-manifest.csv).",
+          "Bodies and stashes the game already filled in an existing save stay."
+        ]
+      },
+      "rationale": "How stingy the Zone gets as the story moves on: supplies on bodies, supplies in stashes and quest coupons. Vanilla: VANILLA, where bodies carry far more meds after SIRCAA.",
+      "logic": "Higher = scarcer: HARD thins supplies more with every rank you reach, BRUTAL starts lean and ends much leaner.",
+      "interaction": "Replaces the flat supply and quest coupon boards and greys them out. Traders and NPC guns stay vanilla. DELAY TOP GEAR is separate.",
+      "exposeInUi": true
+    },
+    {
+      "id": "loot.topGearDelay",
+      "tab": "loot",
+      "group": "World Loot",
+      "label": "Delay Top Gear",
+      "description": "Swap 23 audited placements in stashes, quest rewards and quest locations whose gear is above the tier of their region or story act for the same kind of gear from the allowed tier.",
+      "control": "toggle",
+      "valueKind": "boolean",
+      "display": {
+        "valueLabel": "Delay Top Gear"
+      },
+      "vanilla": {
+        "All": false
+      },
+      "default": {
+        "mode": "fixedVanilla"
+      },
+      "targets": [
+        {
+          "scope": "baseGame",
+          "file": "GameData/ItemGeneratorPrototypes.cfg",
+          "prototype": "6 stash and 5 quest reward generators",
+          "path": "ItemGenerator/*/PossibleItems/[0]/ItemPrototypeSID",
+          "operation": "set"
+        },
+        {
+          "scope": "baseGame",
+          "file": "GameData/QuestNodePrototypes.cfg",
+          "prototype": "5 SQ102 ItemAdd nodes",
+          "path": "ItemSID",
+          "operation": "set"
+        },
+        {
+          "scope": "baseGame",
+          "file": "GameData/SpawnActorPrototypes.cfg",
+          "prototype": "6 guns in quest levels",
+          "path": "SpawnedPrototypeSID / ItemSID / MeshPath",
+          "operation": "set"
+        },
+        {
+          "scope": "dlc1",
+          "file": "DLCGameData/DLC1/QuestNodePrototypes.cfg",
+          "prototype": "DLC01_SQ08_ItemAdd_Heavy_Svoboda_Armor",
+          "path": "ItemSID",
+          "operation": "set"
+        },
+        {
+          "scope": "dlc1",
+          "file": "DLCGameData/DLC1/SpawnActorPrototypes.cfg",
+          "prototype": "DLC01_SQ06 RPG-7 pickup",
+          "path": "SpawnedPrototypeSID / ItemSID / MeshPath",
+          "operation": "set"
+        }
+      ],
+      "support": {
+        "status": "runtime_test_required",
+        "notes": [
+          "OFF writes nothing. ON writes the rows of top-gear-delay-manifest.csv, each checked against the 2.1 dump when the manifest is built.",
+          "Unique weapons and armor, the SQ20 arena RPG-7 (a quest trigger) and the E01 prologue M16 (inventory is replaced in E02) stay vanilla.",
+          "The X5 lab stash pistol is left to Shuffle Loose Weapons / Extra Stash Gear and the two optic swaps to Shuffle Attachments when those are ON.",
+          "Items already spawned or received in an existing save stay."
+        ]
+      },
+      "rationale": "Whether the strongest gear waits for later regions and story acts. Vanilla: OFF. 23 early finds and quest rewards give a weaker match instead.",
+      "logic": "OFF keeps vanilla. ON swaps each find for the same kind of gear from the allowed tier.",
+      "interaction": "Unique gear, traders and NPC loot stay vanilla. Shuffles that own the same stash slot win.",
+      "exposeInUi": true
+    },
+    {
       "id": "loot.blueprintShuffle",
       "tab": "loot",
       "group": "World Loot",

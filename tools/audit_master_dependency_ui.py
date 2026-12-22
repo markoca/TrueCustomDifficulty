@@ -48,7 +48,7 @@ def main() -> None:
 
     enabled = re.search(r"public bool IsControlEnabled\s*=>\s*([^;]+);", VM)
     check(enabled is not None, "Missing IsControlEnabled binding")
-    check(" ".join(enabled.group(1).split()) == "IsAvailableForReferenceDifficulty && (_dependencyEnabledProvider?.Invoke() ?? true)",
+    check(" ".join(enabled.group(1).split()) == "IsAvailableForReferenceDifficulty && (_dependencyEnabledProvider?.Invoke() ?? true) && !IsZoneScarcityLocked",
           "Aggregate anchor bypasses its requiresToggle dependency")
     visible = VM[VM.index("public bool IsControlVisible"):VM.index("public string ToggleStateLabel")]
     check("IsVisualAggregateAnchor || (_dependencyEnabledProvider?.Invoke() ?? true)" in visible,

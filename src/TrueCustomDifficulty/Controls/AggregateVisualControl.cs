@@ -61,7 +61,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
     private void RaiseParameterSelected(ParameterViewModel parameter)
     {
         if (Family is "FlycatcherSlowdown" or "AnomalySpecialEffects" or "ServiceCostsBoard"
-            or "CouponFlow" or "ItemWeightBoard" or "LairPopulation" or "ZoneWeather" or "TraderRestock" or "FallDamage" or "ArtifactHunting" or "StashSmartLoot" or "HumanTactics" or "HumanAwareness" or "EquipmentWearBalance"
+            or ZoneScarcityPolicy.Family or "CouponFlow" or "ItemWeightBoard" or "LairPopulation" or "ZoneWeather" or "TraderRestock" or "FallDamage" or "ArtifactHunting" or "StashSmartLoot" or "HumanTactics" or "HumanAwareness" or "EquipmentWearBalance"
             or "StashContentMix" or "StashMedicalComposition"
             or "StashGear" or "NpcLootLoadout" or "HumanCombatProfile" or "PlayerWeaponProfile"
             or "StarvationTimeline" or "SevereFatiguePenaltyBoard"
@@ -380,6 +380,9 @@ public sealed partial class AggregateVisualControl : FrameworkElement
             case "ItemWeightBoard":
                 DrawEquipmentWeightBoard(dc, text, muted, border, accent, panel);
                 break;
+            case ZoneScarcityPolicy.Family:
+                DrawZoneScarcityBoard(dc, text, muted, border, accent, panel);
+                break;
             case "LairPopulation":
                 DrawLairPopulationBoard(dc, text, muted, border, accent, panel);
                 break;
@@ -492,6 +495,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         // horizontal / vertical / range / choice handles and switch indicators.
         // Graph joint handles call the same helper at their derived coordinates.
         DrawHoveredHandle(dc, accent);
+        DrawZoneScarcityLocks(dc, text, panel);
 
         // NPC LOOT owns an explicit card layer (NpcLootCards); every other
         // family uses the generic recorded cards.
@@ -1638,12 +1642,14 @@ public sealed partial class AggregateVisualControl : FrameworkElement
     protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnPreviewMouseLeftButtonDown(e);
+        if (ZoneScarcityMouseDown(e.GetPosition(this))) e.Handled = true;
         if (IsDisabledNpcSmartArea(e.GetPosition(this))) e.Handled = true;
     }
 
     protected override void OnPreviewMouseRightButtonDown(MouseButtonEventArgs e)
     {
         base.OnPreviewMouseRightButtonDown(e);
+        if (IsZoneScarcityLockedAt(e.GetPosition(this)) || ZoneScarcityRightClick()) e.Handled = true;
         if (IsDisabledNpcSmartArea(e.GetPosition(this))) e.Handled = true;
     }
 
@@ -1656,6 +1662,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);
+        if (IsZoneScarcityKeyLocked()) { e.Handled = e.Key != Key.Tab; return; }
         if (Family == "NpcLootLoadout" && !NpcSmartLootOn()
             && (_selectedParameter?.Id is "loot.npcCorpseBonus" or "loot.npcWeaponAmmoSupply")
             && (e.Key is Key.Up or Key.Down or Key.Left or Key.Right or Key.Space))
@@ -2232,10 +2239,11 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         var artifacts = P("loot.looseArtifactsRemoved");
         var optics = P("loot.looseOpticsRemoved");
         var blueprints = P("loot.blueprintShuffle");
+        var topGear = P("loot.topGearDelay");
         DrawHeader(dc, "WORLD ITEM SPAWNS", "", text, muted, accent);
         if (uniqueWeapons is null || weapons is null || density is null || attachments is null
             || detectors is null || armor is null || artifacts is null
-            || optics is null || blueprints is null)
+            || optics is null || blueprints is null || topGear is null)
         {
             DrawCenteredText(dc, "World placement data unavailable.",
                 new Point(ActualWidth / 2.0, 125.0),
@@ -2258,14 +2266,15 @@ public sealed partial class AggregateVisualControl : FrameworkElement
 
         var shuffleRows = new (ParameterViewModel Parameter, string Label)[]
         {
-            (attachments, "Attachments"), (blueprints, "Blueprints")
+            (attachments, "Attachments"), (blueprints, "Blueprints"),
+            (topGear, "Delay Top Gear")
         };
         var removeRows = new (ParameterViewModel Parameter, string Label)[]
         {
             (detectors, "Loose Detectors"), (armor, "Loose Armor"),
             (artifacts, "Loose Artifacts"), (optics, "Loose Binoculars / NVGs")
         };
-        DrawWorldToggleListCard(dc, layout.Shuffle, "SHUFFLE", shuffleRows,
+        DrawWorldToggleListCard(dc, layout.Shuffle, "SHUFFLE / SWAP", shuffleRows,
             text, muted, border, accent, panel);
         DrawWorldToggleListCard(dc, layout.Remove, "REMOVE", removeRows,
             text, muted, border, accent, panel);
@@ -7322,6 +7331,8 @@ public sealed partial class AggregateVisualControl : FrameworkElement
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
         base.OnMouseWheel(e);
+        // Only the control is locked: let the page itself keep scrolling.
+        if (IsZoneScarcityLockedAt(e.GetPosition(this))) return;
         var pointer = e.GetPosition(this);
         if (Family == "NpcLootLoadout")
             NpcCardFocusAt(pointer);
@@ -7654,7 +7665,8 @@ public sealed partial class AggregateVisualControl : FrameworkElement
                     durationAnchor.DrinkDurationOverrideEnabled = false;
             }
             foreach (var resetParameter in GetFamilyParameters())
-                resetParameter.ResetToReference();
+                if (!resetParameter.IsZoneScarcityLocked)
+                    resetParameter.ResetToReference();
             // Sidecar controls drawn on the same board reset with it, so the
             // board (and its modified marker) really returns to the Base
             // Preset. MOD ITEMS stays independent, like WORLD LOOT REMOVAL.
@@ -8468,6 +8480,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
             "ServiceCostsBoard" => ServicePriceBoardHeight(width),
             "ItemWeightBoard" => EconomyBoardHeight(width, 4),
             "LairPopulation" => LairPopulationBoardHeight(width),
+            ZoneScarcityPolicy.Family => ZoneScarcityBoardHeight,
             "ZoneWeather" => ZoneWeatherHeight(width),
             "TraderRestock" => 48.0 + LairCardPitch + 6.0,
             "FallDamage" => ArtifactKnobTop + ArtifactKnobHeight + 10.0,
@@ -8564,6 +8577,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
             "HumanTactics" => HumanCombatPolicy.TacticsBoardIds,
             "HumanAwareness" => HumanCombatPolicy.AwarenessIds,
             "LairPopulation" => LairPopulationPolicy.ParameterIds,
+            ZoneScarcityPolicy.Family => new[] { ZoneScarcityPolicy.ParameterId },
             "ZoneWeather" => ZoneTimersPolicy.WeatherIds,
             "TraderRestock" => new[] { ZoneTimersPolicy.TraderRestockId },
             "FallDamage" => new[] { FallDamageId },
@@ -8607,7 +8621,8 @@ public sealed partial class AggregateVisualControl : FrameworkElement
                 "loot.worldArmorRemoved",
                 "loot.looseArtifactsRemoved",
                 "loot.looseOpticsRemoved",
-                "loot.blueprintShuffle"
+                "loot.blueprintShuffle",
+                "loot.topGearDelay"
             },
             "StashContentMix" => new[]
             {
