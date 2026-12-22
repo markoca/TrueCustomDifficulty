@@ -564,7 +564,6 @@ public sealed partial class CfgPatchWriterService
         supported.Add(LooseArtifactsRemovedId);
         supported.Add(LooseOpticsRemovedId);
         supported.Add(ZoneScarcityPolicy.ParameterId);
-        supported.UnionWith(ZoneScarcityPolicy.CellIds);
         supported.Add("loot.worldF1GrenadeBoxes");
         supported.Add("loot.blueprintShuffle");
         supported.Add("loot.looseWorldLootRemoved");
@@ -1137,8 +1136,7 @@ public sealed partial class CfgPatchWriterService
         IReadOnlyList<NpcConsumableItemViewModel> itemOverrides,
         bool hasDlc1,
         IDictionary<string, PatchDocument> documents,
-        ISet<string> writtenParameters,
-        double? medicalRemaining = null)
+        ISet<string> writtenParameters)
     {
         var config = baseline.Special.NpcMedicalLootProduction;
         if (string.IsNullOrWhiteSpace(config.ParameterId))
@@ -1220,8 +1218,7 @@ public sealed partial class CfgPatchWriterService
             root.SetAssignment("SID", pool.CustomSid);
             edits++;
             edits += WriteNpcMedicalPoolTemplate(root, pool,
-                parameter.CurrentNumber, corpseRemaining,
-                medicalRemaining ?? corpseRemaining, overrides, known);
+                parameter.CurrentNumber, corpseRemaining, overrides, known);
         }
 
         foreach (var redirect in LoadNpcMedicalRedirects(config.RedirectManifestResource))
@@ -1256,7 +1253,6 @@ public sealed partial class CfgPatchWriterService
         CfgWriterNpcMedicalPool pool,
         double globalMedicalMultiplier,
         double corpseRemaining,
-        double medicalRemaining,
         IReadOnlyDictionary<string, NpcConsumableItemViewModel> overrides,
         IReadOnlyDictionary<string, string> knownGroups)
     {
@@ -1313,7 +1309,7 @@ public sealed partial class CfgPatchWriterService
                                 sourceChanceRaw);
                         // The master is the LAST native Chance transform. Even
                         // checked absolute 100% item Chance is reduced here.
-                        value = ReduceNativeChance(value, isMedical ? medicalRemaining : corpseRemaining);
+                        value = ReduceNativeChance(value, corpseRemaining);
                     }
                     // Unmodified raw source tokens and all non-Chance fields
                     // (count, gate, weight) remain identical to their CFG.
@@ -4051,12 +4047,6 @@ public sealed partial class CfgPatchWriterService
         }
 
         public void RemoveAssignment(string key) => _assignments.Remove(key);
-
-        // True when both nodes edit the same key with a different value.
-        public bool ConflictsWith(PatchNode other)
-            => IsRemoval != other.IsRemoval
-               || _assignments.Any(x => other._assignments.TryGetValue(x.Key, out var value) && value != x.Value)
-               || _children.Any(x => other._children.TryGetValue(x.Key, out var child) && x.Value.ConflictsWith(child));
 
         public bool TryGetChild(string name,
             [System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out PatchNode node)

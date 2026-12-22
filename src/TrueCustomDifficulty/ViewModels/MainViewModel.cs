@@ -1459,16 +1459,11 @@ public sealed class MainViewModel : ObservableObject
                 .Where(p => ZoneScarcityPolicy.OwnedParameterIds.Contains(p.Id)).ToArray();
             foreach (var p in replaced)
                 p.SetZoneScarcityProvider(() => ZoneScarcityPolicy.LevelIndex(scarcityCurve.CurrentNumber) > 0);
-            // The 16 cells only count, and can only be edited, on CUSTOM.
-            var cells = ZoneScarcityPolicy.CellIds.Select(id => parametersById[id]).ToArray();
-            foreach (var cell in cells)
-                cell.SetDependencyEnabledProvider(() =>
-                    ZoneScarcityPolicy.LevelIndex(scarcityCurve.CurrentNumber) == ZoneScarcityPolicy.CustomLevel);
             scarcityCurve.PropertyChanged += (_, args) =>
             {
                 if (args.PropertyName != nameof(ParameterViewModel.CurrentNumber))
                     return;
-                foreach (var p in replaced.Concat(cells))
+                foreach (var p in replaced)
                     p.RefreshDependencyState();
             };
         }

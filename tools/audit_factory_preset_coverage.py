@@ -24,7 +24,7 @@ NEW_IDS |= {"combat.mutantSpecialAbilityRate", "combat.npcGrenadeRate", "combat.
             "combat.npcAlertMemory", "loot.genericCorpseReduction", "loot.genericStashReduction"}
 assert len(NEW_IDS) == 15, len(NEW_IDS)  # 40 before RESPAWN RATE retired; ATTACKS / ABILITIES sliders all folded into knobs (2026-11-18)
 # 2026-11-17: weather AI coefficients and per-item medical HEAL TIME seconds.
-NEW_IDS |= {"loot.zoneScarcityCurve", *(pid for pid in by_id if pid.startswith("loot.zoneScarcity.")), "loot.looseOpticsRemoved", "combat.npcFogVisibility", "combat.npcRainNoise", "combat.npcStormNoise",
+NEW_IDS |= {"loot.zoneScarcityCurve", "loot.looseOpticsRemoved", "combat.npcFogVisibility", "combat.npcRainNoise", "combat.npcStormNoise",
             "health.bandageHealTime", "health.medkitHealTime", "health.armyMedkitHealTime",
             "health.ecoMedkitHealTime", "loot.looseArtifactsRemoved",
             "loot.medicalBoxArmyMedkitWeight", "loot.stashSmartStockedChance",

@@ -219,8 +219,6 @@ public sealed partial class CfgPatchWriterService
             var document = GetDocument(documents, row.File);
             // ZONE SCARCITY CURVE passes one factor per box (story rank).
             var remaining = remainingByActor?.Invoke(row.ActorSid) ?? flatRemaining;
-            if (remaining >= 1.0)
-                continue;
 
             if (remaining <= 0.0)
             {

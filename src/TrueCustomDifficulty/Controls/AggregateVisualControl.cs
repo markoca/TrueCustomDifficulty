@@ -1649,7 +1649,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
     protected override void OnPreviewMouseRightButtonDown(MouseButtonEventArgs e)
     {
         base.OnPreviewMouseRightButtonDown(e);
-        if (IsZoneScarcityLockedAt(e.GetPosition(this)) || ZoneScarcityRightClick(e.GetPosition(this))) e.Handled = true;
+        if (IsZoneScarcityLockedAt(e.GetPosition(this)) || ZoneScarcityRightClick()) e.Handled = true;
         if (IsDisabledNpcSmartArea(e.GetPosition(this))) e.Handled = true;
     }
 
@@ -7364,13 +7364,13 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         }
         var stashGraph = Family is "StashContentMix"
             or "StashMedicalComposition" or "StashGear";
-        if (!stashGraph && Family is not (ZoneScarcityPolicy.Family or "PlayerWeaponProfile" or "ZoneWeather" or "FallDamage" or "ArtifactHunting" or "StashSmartLoot" or "AmmoDistribution" or "ConsumableMixer" or "EquipmentWearBalance" or "ServiceCostsBoard" or "RadiationBalance" or "HumanCombatProfile" or "StarvationTimeline" or "FlycatcherSlowdown" or "AnomalySpecialEffects" or "NpcLootLoadout"))
+        if (!stashGraph && Family is not ("PlayerWeaponProfile" or "ZoneWeather" or "FallDamage" or "ArtifactHunting" or "StashSmartLoot" or "AmmoDistribution" or "ConsumableMixer" or "EquipmentWearBalance" or "ServiceCostsBoard" or "RadiationBalance" or "HumanCombatProfile" or "StarvationTimeline" or "FlycatcherSlowdown" or "AnomalySpecialEffects" or "NpcLootLoadout"))
             return;
 
         var target = FindTarget(e.GetPosition(this));
         if (target is null
             || target.Kind != HitKind.Knob
-               && !((stashGraph || Family is "NpcLootLoadout" or ZoneScarcityPolicy.Family)
+               && !((stashGraph || Family == "NpcLootLoadout")
                    && target.Kind == HitKind.Horizontal)
             || !target.Parameter.IsControlEnabled
             || IsNpcBonusSliderLocked(target.Parameter))
@@ -8575,7 +8575,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
             "HumanTactics" => HumanCombatPolicy.TacticsBoardIds,
             "HumanAwareness" => HumanCombatPolicy.AwarenessIds,
             "LairPopulation" => LairPopulationPolicy.ParameterIds,
-            ZoneScarcityPolicy.Family => ZoneScarcityPolicy.CellIds.Prepend(ZoneScarcityPolicy.ParameterId).ToArray(),
+            ZoneScarcityPolicy.Family => new[] { ZoneScarcityPolicy.ParameterId },
             "ZoneWeather" => ZoneTimersPolicy.WeatherIds,
             "TraderRestock" => new[] { ZoneTimersPolicy.TraderRestockId },
             "FallDamage" => new[] { FallDamageId },

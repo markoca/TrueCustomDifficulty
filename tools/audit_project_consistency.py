@@ -4122,7 +4122,7 @@ _global_expected_tabs = {
     "equipment": 6,
     "master": 20,
     "environment": 10,  # ARTIFACT HUNTING (3 after RESPAWN RATE retired), + ZONE WEATHER
-    "loot": 48,  # + ZONE SCARCITY CURVE and its 16 custom cells 2026-12-22 # + NPC SMART LOOT master         # + corpse supply reduction, loose artifacts
+    "loot": 32,  # + ZONE SCARCITY CURVE 2026-12-22 # + NPC SMART LOOT master         # + corpse supply reduction, loose artifacts
     "stashes": 43,      # + stash supply reduction  # + BLUE BOX REDUCTION 2026-12-21
     "alife": 3,
 }

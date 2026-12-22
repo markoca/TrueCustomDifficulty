@@ -17,7 +17,6 @@ def read(path):
 policy = read("Services/ZoneScarcityPolicy.cs")
 catalog = {p["id"]: p for p in json.loads(read("Data/parameters.json"))["parameters"]}
 owned = set(re.findall(r'"((?:loot|economy)\.\w+)"', policy)) - {ID}
-owned = {i for i in owned if not i.startswith("loot.zoneScarcity")}
 assert len(owned) == 50 and owned <= set(catalog), owned - set(catalog)
 
 # Every control on the fully greyed boards must be owned; the mixed boards
@@ -50,9 +49,7 @@ for r in rows:
         assert int(r["rank"]) == (0 if n <= 2 else 1 if n <= 6 else 2 if n <= 8 else 3), r
 
 row = catalog[ID]
-assert row["vanilla"] == {"All": 0} and (row["slider"]["min"], row["slider"]["max"], row["slider"]["step"]) == (0, 3, 1)
-cells = [i for i in catalog if i.startswith("loot.zoneScarcity.")]
-assert len(cells) == 16 and all(catalog[i]["vanilla"] == {"All": 1} for i in cells)
+assert row["vanilla"] == {"All": 0} and (row["slider"]["min"], row["slider"]["max"], row["slider"]["step"]) == (0, 2, 1)
 writer = read("Services/CfgPatchWriterService.cs")
 assert writer.index("TakeOverZoneScarcity(vm") < writer.index("editCount += WriteZoneScarcity(")
 assert "&& !IsZoneScarcityLocked;" in vm and "SetZoneScarcityProvider(() =>" in read("ViewModels/MainViewModel.cs")
@@ -61,4 +58,4 @@ for hook in ("DrawZoneScarcityLocks(dc", "ZoneScarcityMouseDown(", "IsZoneScarci
     assert hook in ui, hook
 for p in (APP / "Presets").glob("*.json"):
     assert f'"{ID}": {{"kind": "slider", "number": 0}}' in json.dumps(json.loads(p.read_text(encoding="utf-8"))), p
-print("[OK] Zone Scarcity Curve: 50 greyed controls, 3 levels + 16 custom cells, 292 coupon rewards, 12 blue boxes, Vanilla in 12 presets")
+print("[OK] Zone Scarcity Curve: 50 greyed controls, 3 levels, 292 coupon rewards, 12 blue boxes, Vanilla in 12 presets")
