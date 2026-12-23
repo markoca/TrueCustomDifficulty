@@ -30,7 +30,7 @@ internal static class Program
             }
             var defs = Catalog.Parameters.Where(p => p.Id.StartsWith("economy.", StringComparison.Ordinal))
                 .OrderBy(p => p.Id, StringComparer.Ordinal).ToArray();
-            Check(defs.Length == 95, "Expected 95 Economy catalog definitions (24 direct/special + 40 trader buys + 31 trader sells)");
+            Check(defs.Length == 96, "Expected 96 Economy catalog definitions (25 direct/special + 40 trader buys + 31 trader sells)");
             var active = new MainViewModel(Catalog).AllParameters.Select(p => p.Id)
                 .ToHashSet(StringComparer.Ordinal);
             Check(defs.Where(p => !active.Contains(p.Id)).Select(p => p.Id)
@@ -41,7 +41,7 @@ internal static class Program
             Check(points.Select(p => p.ParameterId).ToHashSet(StringComparer.Ordinal)
                 .SetEquals(defs.Where(p => p.Id != "economy.traderMinBuyCondition"
                     // TRADER RESTOCK is written by the zone-timers writer, not direct points.
-                    && p.Id != ZoneTimersPolicy.TraderRestockId
+                    && p.Id != ZoneTimersPolicy.TraderRestockId && p.Id != ZoneTimersPolicy.StalkerRestockId
                     && !p.Id.StartsWith(TraderBuysPolicy.Prefix, StringComparison.Ordinal)
                     && !p.Id.StartsWith(TraderSellsPolicy.Prefix, StringComparison.Ordinal)).Select(p => p.Id)),
                 "Economy catalog / manifest mismatch");
@@ -51,7 +51,7 @@ internal static class Program
 
             foreach (var def in defs.Where(p => active.Contains(p.Id)
                 && p.Id != "economy.traderMinBuyCondition"
-                && p.Id != ZoneTimersPolicy.TraderRestockId
+                && p.Id != ZoneTimersPolicy.TraderRestockId && p.Id != ZoneTimersPolicy.StalkerRestockId
                 && !p.Id.StartsWith(TraderBuysPolicy.Prefix, StringComparison.Ordinal)
                 && !p.Id.StartsWith(TraderSellsPolicy.Prefix, StringComparison.Ordinal)))
                 TestDirect(def.Id, "Veteran");
@@ -59,6 +59,7 @@ internal static class Program
                          "economy.mainQuestReward", "economy.sideQuestReward" })
                 foreach (var difficulty in new[] { "Novice", "Stalker", "Master" })
                     TestDirect(id, difficulty);
+            TestTraderRestockSplit();
             TestTraderThreshold();
             TestTraderBuyLimitationsPatchShape();
             TestTraderBuysNeutral();
@@ -80,6 +81,35 @@ internal static class Program
             Console.Error.WriteLine("FAIL: " + ex);
             return 1;
         }
+    }
+
+    // TRADER RESTOCK (2026-12-22): named traders (hours) and stalker traders
+    // (days) are independent; hours no longer drag the stalker days along.
+    private static void TestTraderRestockSplit()
+    {
+        var path = Path.Combine(_keep ?? Path.GetTempPath(), "TCD_Economy_Patch", "trader-restock-split");
+        var file = Path.Combine(path, "Stalker2", "Content", "GameLite", "GameData",
+            "BoolProviderPrototypes", "BoolProviderPrototypes_patch_TrueCustomDifficulty.cfg");
+        var vm = new MainViewModel(Catalog) { SelectedReferenceDifficulty = "Veteran" };
+        var hours = vm.AllParameters.Single(p => p.Id == ZoneTimersPolicy.TraderRestockId);
+        var days = vm.AllParameters.Single(p => p.Id == ZoneTimersPolicy.StalkerRestockId);
+        Check(days.ReferenceNumber == 7 && days.Minimum == 1 && days.Maximum == 30,
+            "STALKERS restock must be 1–30 days, vanilla 7");
+        hours.SnapCurrentNumberToMarker(32);
+        new CfgPatchWriterService().Write(vm, Catalog, null, path);
+        var text = File.ReadAllText(file);
+        Check(text.Contains("Hours = 32") && !text.Contains("TradeRegenDaysPassed7"),
+            "NAMED TRADERS hours must not change stalker trader days");
+        days.SnapCurrentNumberToMarker(3);
+        var path2 = path + "-days";
+        new CfgPatchWriterService().Write(vm, Catalog, null, path2);
+        text = File.ReadAllText(file.Replace(path, path2, StringComparison.Ordinal));
+        Check(text.Contains("TradeRegenDaysPassed7 : struct.begin {bpatch}") && text.Contains("Days = 3"),
+            "STALKERS days must write TradeRegenDaysPassed7.Days");
+        if (_keep is null)
+            foreach (var dir in new[] { path, path2 })
+                if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        Console.WriteLine("PASS trader restock split: 32 h named traders, stalker days independent");
     }
 
     private static void TestDirect(string id, string difficulty)

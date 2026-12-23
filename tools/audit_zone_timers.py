@@ -54,8 +54,15 @@ def main():
     r = catalog["economy.traderRestockHours"]
     check(r["vanilla"] == {"All": 8} and r["slider"]["min"] == 1 and r["slider"]["max"] == 48
           and r["slider"]["step"] == 1 and r.get("exposeInUi") is True, "TRADER RESTOCK range")
+    sr = catalog["economy.stalkerRestockDays"]
+    check(sr["vanilla"] == {"All": 7} and sr["slider"]["min"] == 1 and sr["slider"]["max"] == 30
+          and sr["slider"]["step"] == 1 and sr.get("exposeInUi") is False
+          and [t["prototype"] for t in sr["targets"]] == ["TradeRegenDaysPassed7"]
+          and [t["prototype"] for t in r["targets"]] == ["TradeRegenHoursPassed8"],
+          "STALKERS restock range / targets (independent since 2026-12-22)")
     special = baseline["special"].get("zoneTimers", {})
-    check(special.get("parameterIds") == ["environment.emissionWarning", "economy.traderRestockHours"],
+    check(special.get("parameterIds") == ["environment.emissionWarning", "economy.traderRestockHours",
+                                          "economy.stalkerRestockDays"],
           "baseline special.zoneTimers")
 
     policy = (APP / "Services/ZoneTimersPolicy.cs").read_text(encoding="utf-8")
@@ -65,7 +72,9 @@ def main():
                   "EmissionWeatherSeconds = 300.0", "LatestStoryEmissionEnd = 61.0",
                   'NamedTraderCondition = "TradeRegenHoursPassed8"',
                   'GenericTraderCondition = "TradeRegenDaysPassed7"',
-                  "VanillaRestockHours = 8", "VanillaGenericRestockDays = 7"):
+                  "VanillaRestockHours = 8", "VanillaGenericRestockDays = 7",
+                  "MinGenericRestockDays = 1", "MaxGenericRestockDays = 30",
+                  'StalkerRestockId = "economy.stalkerRestockDays"'):
         check(token in policy, "policy drifted: " + token)
     check("MinWarningSeconds = 10.0;" in policy and "MaxWarningSeconds = 60.0;" in policy,
           "writer policy range must match the catalog")
@@ -83,8 +92,8 @@ def main():
     check("WriteZoneTimers(modifiedById, documents, writtenParameters)" in main_writer, "WriteZoneTimers not called")
     ui = (APP / "Controls/AggregateVisualControl.cs").read_text(encoding="utf-8")
     for token in ('case "ZoneWeather":', 'case "TraderRestock":', '"ZONE WEATHER"', '"TRADER RESTOCK"',
-                  '"EMISSIONS"', '"STORMS"', '"TIME TO FIND COVER"', '"RESTOCK EVERY"',
-                  "ZoneTimersPolicy.EmissionEnd(warning)", "ZoneTimersPolicy.GenericRestockDays("):
+                  '"EMISSIONS"', '"STORMS"', '"TIME TO FIND COVER"', '"NAMED TRADERS"', '"STALKERS"',
+                  "ZoneTimersPolicy.EmissionEnd(warning)", "P(ZoneTimersPolicy.StalkerRestockId)"):
         check(token in ui, "board drifted: " + token)
     # Source-backed, collision-free weather UI: validate the scoped renderer,
     # not similarly-named card drawing in unrelated visual families.
@@ -135,6 +144,8 @@ def main():
         hours = values["economy.traderRestockHours"]["number"]
         check(10 <= warn <= 60 and warn % 5 == 0, f"{path.name} warning off grid")
         check(1 <= hours <= 48 and float(hours).is_integer(), f"{path.name} restock off grid")
+        days = values["economy.stalkerRestockDays"]["number"]
+        check(1 <= days <= 30 and float(days).is_integer(), f"{path.name} stalker restock off grid")
         for pid in ("environment.emissionFrequency", "environment.stormFrequency"):
             m = values[pid]["number"]
             check(0 <= m <= 3 and abs(round(m / 0.05) * 0.05 - m) < 1e-9, f"{path.name} {pid} off grid")

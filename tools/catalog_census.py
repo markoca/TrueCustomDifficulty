@@ -4,7 +4,7 @@ Adding a control is a deliberate change: update these numbers here once
 (together with the CURRENT doc entry) instead of in a dozen audits.
 """
 
-CATALOG = 501          # parameters.json entries == baseline supportedParameterCount
+CATALOG = 502          # parameters.json entries == baseline supportedParameterCount
 VISIBLE = 220          # exposeInUi != false
 HIDDEN = CATALOG - VISIBLE
 EDIT_POINTS = 2871     # cfg-writer-baseline.json editPoints

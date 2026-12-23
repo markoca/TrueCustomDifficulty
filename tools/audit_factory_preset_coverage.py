@@ -41,6 +41,9 @@ NEW_IDS |= {"alife.lairPopulation.human", "alife.lairPopulation.mutant", "alife.
 ZONE = json.loads((ROOT / "tools/factory_preset_zone_weather_2026_11_18.json").read_text(encoding="utf-8"))
 NEW_IDS |= {"environment.emissionFrequency", "environment.stormFrequency",
             "environment.emissionWarning", "economy.traderRestockHours"}
+# 2026-12-22: STALKERS restock split from TRADER RESTOCK (own audit_zone_timers check).
+NEW_IDS |= {"economy.stalkerRestockDays"}
+STALKER_RESTOCK = json.loads((ROOT / "tools/factory_preset_stalker_restock_2026_12_22.json").read_text(encoding="utf-8"))
 
 # 2026-11-18: SUMMON RATE role values (absent = vanilla 1×).
 SUMMONS = json.loads((ROOT / "tools/factory_preset_summons_2026_11_18.json").read_text(encoding="utf-8"))
@@ -110,6 +113,7 @@ for path in presets:
     role = dict(THEMATIC["values"][data["name"]] if data["name"] in THEMATIC["values"] else THEMATIC["values"][path.stem])
     role.update(LAIR["values"][path.stem])
     role.update(ZONE["values"][path.stem])
+    role.update(STALKER_RESTOCK["values"][path.stem])
     role.update(MOVES["values"][path.stem])
     # 2026-11-18: ABILITIES sliders folded into their knobs (knob × slider, Master 2× where halved).
     role.update({pid: new for stem, pid, _old, new in ABILITY_KNOBS["migrated"] if stem == path.stem})

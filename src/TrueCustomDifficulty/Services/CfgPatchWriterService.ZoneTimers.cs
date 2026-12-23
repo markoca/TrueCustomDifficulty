@@ -62,14 +62,21 @@ public sealed partial class CfgPatchWriterService
             document.AddAssignment(ZoneTimersPolicy.NamedTraderCondition, Array.Empty<string>(),
                 "Hours", hours.ToString(CultureInfo.InvariantCulture));
             edits++;
-            var days = ZoneTimersPolicy.GenericRestockDays(hours);
-            if (days != ZoneTimersPolicy.VanillaGenericRestockDays)
-            {
-                document.AddAssignment(ZoneTimersPolicy.GenericTraderCondition, Array.Empty<string>(),
-                    "Days", days.ToString(CultureInfo.InvariantCulture));
-                edits++;
-            }
             writtenParameters.Add(ZoneTimersPolicy.TraderRestockId);
+        }
+
+        // Stalker traders: own control (no longer derived from the hours).
+        if (modifiedById.TryGetValue(ZoneTimersPolicy.StalkerRestockId, out var stalkers)
+            && stalkers.IsValueModifiedFromReference())
+        {
+            var days = (int)Math.Round(stalkers.CurrentNumber);
+            if (days < ZoneTimersPolicy.MinGenericRestockDays || days > ZoneTimersPolicy.MaxGenericRestockDays)
+                throw new InvalidDataException("Invalid stalker trader restock time.");
+            GetDocument(documents, ZoneTimersPolicy.RestockFile).AddAssignment(
+                ZoneTimersPolicy.GenericTraderCondition, Array.Empty<string>(),
+                "Days", days.ToString(CultureInfo.InvariantCulture));
+            edits++;
+            writtenParameters.Add(ZoneTimersPolicy.StalkerRestockId);
         }
 
         return edits;

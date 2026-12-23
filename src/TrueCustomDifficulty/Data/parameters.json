@@ -14971,7 +14971,7 @@
       "tab": "economy",
       "group": "Trader Restock",
       "label": "Trader Restock Time",
-      "description": "Hours of the shared TradeRegenHoursPassed8 refresh condition (84 named traders, base + DLC1); TradeRegenDaysPassed7 (generic stalker traders) follows the same ratio.",
+      "description": "Hours of the shared TradeRegenHoursPassed8 refresh condition (84 named traders, base + DLC1). Stalkers you trade with have their own STALKERS control.",
       "control": "slider",
       "valueKind": "raw",
       "display": {
@@ -14999,27 +14999,67 @@
           "prototype": "TradeRegenHoursPassed8",
           "path": "Hours",
           "operation": "setTraderRestock"
-        },
-        {
-          "scope": "baseGame",
-          "file": "GameData/BoolProviderPrototypes.cfg",
-          "prototype": "TradeRegenDaysPassed7",
-          "path": "Days",
-          "operation": "setTraderRestock"
         }
       ],
       "support": {
         "status": "runtime_test_required",
         "notes": [
-          "Both conditions are used only by TradePrototypes.cfg (base + DLC1): 84 traders on 8 h, 4 generic stalker trade profiles (BasicTrader, TraderNPC, AllTraderNPC, RC_TraderNPC) on 7 days.",
-          "Generic traders: days = 7 × hours / 8, at least 1. Test and template profiles (TradeRegenDaysPassed1) are not changed.",
+          "TradeRegenHoursPassed8 is used only by TradePrototypes.cfg (base + DLC1): 84 named traders on 8 h.",
+          "Generic stalker traders (TradeRegenDaysPassed7) are a separate control since 2026-12-22; test and template profiles are not changed.",
           "Game hours: sleeping and waiting count."
         ]
       },
-      "rationale": "How many in-game hours until traders restock their shelves. Vanilla: 8 h; stalkers you trade with restock every 7 days. Sleeping counts.",
-      "logic": "Higher = longer waits for fresh stock; lower = shelves refill sooner. Stalkers you trade with follow the same ratio.",
+      "rationale": "How many in-game hours until named traders restock their shelves. Vanilla: 8 h. Sleeping counts.",
+      "logic": "Higher = longer waits for fresh stock; lower = shelves refill sooner. Stalkers you trade with have their own card.",
       "interaction": "Only how often shelves refill. TRADER STOCK and AMMO / MEDICAL SUPPLY decide what comes back.",
       "exposeInUi": true
+    },
+    {
+      "id": "economy.stalkerRestockDays",
+      "tab": "economy",
+      "group": "Trader Restock",
+      "label": "Stalker Trader Restock",
+      "description": "Days of the TradeRegenDaysPassed7 refresh condition: the generic stalkers you can trade with (BasicTrader, TraderNPC, AllTraderNPC, RC_TraderNPC; base + DLC1).",
+      "control": "slider",
+      "valueKind": "raw",
+      "display": {
+        "primary": "raw",
+        "rawFormat": "0",
+        "unit": "d",
+        "valueLabel": "Restock time"
+      },
+      "vanilla": {
+        "All": 7
+      },
+      "default": {
+        "mode": "fixedVanilla"
+      },
+      "slider": {
+        "min": 1,
+        "max": 30,
+        "step": 1,
+        "stepMode": "absolute"
+      },
+      "targets": [
+        {
+          "scope": "baseGame",
+          "file": "GameData/BoolProviderPrototypes.cfg",
+          "prototype": "TradeRegenDaysPassed7",
+          "path": "Days",
+          "operation": "setStalkerRestock"
+        }
+      ],
+      "support": {
+        "status": "runtime_test_required",
+        "notes": [
+          "TradeRegenDaysPassed7 is used only by the 4 generic stalker trade profiles (BasicTrader, TraderNPC, AllTraderNPC, RC_TraderNPC).",
+          "Game days: sleeping and waiting count."
+        ]
+      },
+      "rationale": "How many in-game days until stalkers you trade with restock. Vanilla: 7 days. Independent of named traders.",
+      "logic": "Higher = their goods come back later; lower = sooner. 1–30 days.",
+      "interaction": "Only how often stalker traders refill. TRADER STOCK decides what they carry.",
+      "exposeInUi": false
     },
     {
       "id": "economy.consumableCost",

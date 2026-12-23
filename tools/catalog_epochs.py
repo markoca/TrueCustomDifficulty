@@ -13,7 +13,9 @@ POST_361_PREFIXES = ("combat.mutantAttackRate.", "combat.mutantAbilityRate.", "c
                      "alife.lairPopulation.", "alife.lairRespawnTime",
                      # 2026-11-18: ZONE WEATHER + TRADER RESTOCK (own audit).
                      "environment.emissionFrequency", "environment.stormFrequency",
-                     "environment.emissionWarning", "economy.traderRestockHours")
+                     "environment.emissionWarning", "economy.traderRestockHours",
+                     # 2026-12-22: STALKERS restock (own audit).
+                     "economy.stalkerRestockDays")
 POST_361_IDS = frozenset({
     "combat.mutantSpecialAbilityRate",
     # 2026-11-18: FALL DAMAGE (Player.Protection.Fall).

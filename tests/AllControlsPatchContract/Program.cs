@@ -504,7 +504,7 @@ internal static partial class Program
                 "combat.mutantMoveRate.pseudogiant.shockwave", "health.fallDamage",
                 "alife.lairPopulation.human", "alife.lairPopulation.mutant", "alife.lairRespawnTime",
                 "environment.emissionFrequency", "environment.stormFrequency",
-                "environment.emissionWarning", "economy.traderRestockHours",
+                "environment.emissionWarning", "economy.traderRestockHours", "economy.stalkerRestockDays",
                 "loot.looseArtifactsRemoved" };
             var checkedValues = 0;
             foreach (var (difficulty, high) in new[] { ("Veteran", true), ("Master", false), ("Novice", true) })

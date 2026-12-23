@@ -1113,6 +1113,10 @@
       "kind": "slider",
       "number": 12
     },
+    "economy.stalkerRestockDays": {
+      "kind": "slider",
+      "number": 10
+    },
     "economy.consumableCost": {
       "kind": "slider",
       "number": 1.2

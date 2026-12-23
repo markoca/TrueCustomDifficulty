@@ -1,7 +1,7 @@
 {
   "writerBaselineVersion": 1,
   "gameVersion": "2.1",
-  "supportedParameterCount": 501,
+  "supportedParameterCount": 502,
   "deferredParameterIds": [],
   "editPoints": [
     {
@@ -51049,10 +51049,11 @@
       "expectedRows": 1116
     },
     "zoneTimers": {
-      "note": "EMISSION WARNING retimes the world emission (EmissionPrototypes.cfg [0] Default: BeforeTheStorm duration, later stage starts and AIEvents EmissionEnd move together). TRADER RESTOCK sets TradeRegenHoursPassed8.Hours (84 traders) and TradeRegenDaysPassed7.Days (generic stalker traders, same ratio) in BoolProviderPrototypes.cfg. Written by WriteZoneTimers (ZoneTimersPolicy).",
+      "note": "EMISSION WARNING retimes the world emission (EmissionPrototypes.cfg [0] Default: BeforeTheStorm duration, later stage starts and AIEvents EmissionEnd move together). TRADER RESTOCK sets TradeRegenHoursPassed8.Hours (84 named traders); STALKERS sets TradeRegenDaysPassed7.Days (generic stalker traders, own control since 2026-12-22) in BoolProviderPrototypes.cfg. Written by WriteZoneTimers (ZoneTimersPolicy).",
       "parameterIds": [
         "environment.emissionWarning",
-        "economy.traderRestockHours"
+        "economy.traderRestockHours",
+        "economy.stalkerRestockDays"
       ],
       "emissionFile": "GameData/EmissionPrototypes.cfg",
       "restockFile": "GameData/BoolProviderPrototypes.cfg"

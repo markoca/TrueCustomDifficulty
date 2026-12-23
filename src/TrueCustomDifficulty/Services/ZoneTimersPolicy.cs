@@ -19,6 +19,11 @@ public static class ZoneTimersPolicy
     public const string StormFrequencyId = "environment.stormFrequency";
     public const string EmissionWarningId = "environment.emissionWarning";
     public const string TraderRestockId = "economy.traderRestockHours";
+    public const string StalkerRestockId = "economy.stalkerRestockDays";
+
+    // TRADER RESTOCK board: named traders (hours) + stalker traders (days).
+    public static IReadOnlyList<string> RestockIds { get; } =
+        new[] { TraderRestockId, StalkerRestockId };
 
     public static IReadOnlyList<string> WeatherIds { get; } =
         new[] { EmissionFrequencyId, StormFrequencyId, EmissionWarningId };
@@ -79,14 +84,13 @@ public static class ZoneTimersPolicy
     // BoolProviderPrototypes.cfg: the only refresh conditions trade uses.
     // 84 named traders (base + DLC1) refresh on TradeRegenHoursPassed8; the
     // generic stalker traders (BasicTrader, TraderNPC, AllTraderNPC,
-    // RC_TraderNPC) on TradeRegenDaysPassed7 and follow the same ratio.
+    // RC_TraderNPC) on TradeRegenDaysPassed7. Since 2026-12-22 the two have
+    // separate controls: scaling 7 days by the hours ratio gave 28 days at 32 h.
     public const string RestockFile = "GameData/BoolProviderPrototypes.cfg";
     public const string NamedTraderCondition = "TradeRegenHoursPassed8";
     public const string GenericTraderCondition = "TradeRegenDaysPassed7";
     public const int VanillaRestockHours = 8;
     public const int VanillaGenericRestockDays = 7;
-
-    /// <summary>Generic stalker traders: 7 days × hours / 8, at least 1 day.</summary>
-    public static int GenericRestockDays(int hours)
-        => Math.Max(1, (int)Math.Floor(VanillaGenericRestockDays * hours / (double)VanillaRestockHours + 0.5));
+    public const int MinGenericRestockDays = 1;
+    public const int MaxGenericRestockDays = 30;
 }

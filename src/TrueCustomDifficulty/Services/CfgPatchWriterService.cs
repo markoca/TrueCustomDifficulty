@@ -603,6 +603,7 @@ public sealed partial class CfgPatchWriterService
         supported.UnionWith(LairPopulationPolicy.ParameterIds);
         supported.Add(ZoneTimersPolicy.EmissionWarningId);
         supported.Add(ZoneTimersPolicy.TraderRestockId);
+        supported.Add(ZoneTimersPolicy.StalkerRestockId);
         if (!baseline.Special.OverweightThresholds.ParameterIds.SequenceEqual(OverweightThresholdIds))
             throw new InvalidDataException("Overweight threshold source IDs do not match the 2.1 writer contract.");
         supported.UnionWith(baseline.Special.OverweightThresholds.ParameterIds);

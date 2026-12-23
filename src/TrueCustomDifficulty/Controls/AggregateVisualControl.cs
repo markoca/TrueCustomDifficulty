@@ -692,6 +692,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
             "economy.startingMoney" => value.ToString("N0", CultureInfo.InvariantCulture),
             ZoneTimersPolicy.EmissionWarningId => $"{value:0} s",
             ZoneTimersPolicy.TraderRestockId => $"{value:0} h",
+            ZoneTimersPolicy.StalkerRestockId => $"{value:0} {(Math.Round(value) == 1 ? "day" : "days")}",
             "economy.repairCostBase" or "economy.traderMinBuyCondition" or "economy.itemValueFloor"
                 or "environment.flycatcherMovementSpeed" or "environment.flycatcherTurnSpeed" => $"{value * 100.0:0.#}%",
             _ => $"{value:0.##}×"
@@ -935,7 +936,6 @@ public sealed partial class AggregateVisualControl : FrameworkElement
     // LAIR POPULATION: three frameless source-backed rotary controls.
     // Percentages scale lair capacities; the larger central respawn knob
     // shows the typical full-refill time instead of an abstract multiplier.
-    private const double LairCardPitch = 108.0; // Trader Restock uses this.
     private const double LairPreviewGap = 12.0;
     private const double LairPreviewHeight = 58.0;   // RESPAWN TIME preview has two lines
 
@@ -1132,8 +1132,12 @@ public sealed partial class AggregateVisualControl : FrameworkElement
             new Point(card.Left + 12.0, bar.Bottom + 26.0));
     }
 
-    // TRADER RESTOCK: one card (named traders, in-game hours) and the
-    // generic stalker traders that follow the same ratio.
+    // TRADER RESTOCK: two stacked cards in the ECONOMY card geometry.
+    // NAMED TRADERS = TradeRegenHoursPassed8 (hours), STALKERS =
+    // TradeRegenDaysPassed7 (days). Independent since 2026-12-22.
+    private const double RestockCardHeight = 80.0;
+    private const double RestockCardGap = 14.0;
+
     private void DrawTraderRestockBoard(
         DrawingContext dc, Brush text, Brush muted, Brush border,
         Brush accent, Brush panel)
@@ -1141,18 +1145,12 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         DrawCenteredText(dc, "TRADER RESTOCK",
             new Point(ActualWidth / 2.0, 21.0), VisualControlTypography.BoardTitle, accent, FontWeights.Bold);
         var cardWidth = EconomyCardWidth(ActualWidth, 1);
-        var rect = new Rect((ActualWidth - cardWidth) / 2.0, 48.0, cardWidth, 80.0);
-        var parameter = P(ZoneTimersPolicy.TraderRestockId);
-        DrawEconomyCard(dc, parameter, "RESTOCK EVERY", rect, text, muted, border, accent, panel);
-        if (parameter is null)
-            return;
-        var days = ZoneTimersPolicy.GenericRestockDays((int)Math.Round(parameter.CurrentNumber));
-        var line = $"STALKERS YOU TRADE WITH: EVERY {days} {(days == 1 ? "DAY" : "DAYS")}";
-        var readout = CreateText(line, 9.6,
-            !parameter.IsControlEnabled ? muted
-                : days != ZoneTimersPolicy.VanillaGenericRestockDays ? ReadoutInk.Numbers(accent, muted) : muted,
-            FontWeights.SemiBold, Math.Max(1.0, rect.Width - 8.0));
-        dc.DrawText(readout, new Point(rect.Left + 4.0, rect.Bottom + 6.0));
+        var left = (ActualWidth - cardWidth) / 2.0;
+        DrawEconomyCard(dc, P(ZoneTimersPolicy.TraderRestockId), "NAMED TRADERS",
+            new Rect(left, 48.0, cardWidth, RestockCardHeight), text, muted, border, accent, panel);
+        DrawEconomyCard(dc, P(ZoneTimersPolicy.StalkerRestockId), "STALKERS",
+            new Rect(left, 48.0 + RestockCardHeight + RestockCardGap, cardWidth, RestockCardHeight),
+            text, muted, border, accent, panel);
     }
 
     // FALL DAMAGE: one frameless source knob, the share of fall damage you
@@ -8469,7 +8467,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
             "ItemWeightBoard" => EconomyBoardHeight(width, 4),
             "LairPopulation" => LairPopulationBoardHeight(width),
             "ZoneWeather" => ZoneWeatherHeight(width),
-            "TraderRestock" => 48.0 + LairCardPitch + 6.0,
+            "TraderRestock" => 48.0 + 2.0 * RestockCardHeight + RestockCardGap + 12.0,
             "FallDamage" => ArtifactKnobTop + ArtifactKnobHeight + 10.0,
             "ArtifactHunting" => ArtifactHuntingHeight(width),
             "HumanTactics" => HumanTacticsHeight(width),
@@ -8565,7 +8563,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
             "HumanAwareness" => HumanCombatPolicy.AwarenessIds,
             "LairPopulation" => LairPopulationPolicy.ParameterIds,
             "ZoneWeather" => ZoneTimersPolicy.WeatherIds,
-            "TraderRestock" => new[] { ZoneTimersPolicy.TraderRestockId },
+            "TraderRestock" => ZoneTimersPolicy.RestockIds.ToArray(),
             "FallDamage" => new[] { FallDamageId },
             "ItemWeightBoard" => new[]
             {

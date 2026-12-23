@@ -126,3 +126,14 @@ ZONE WEATHER uses three knobs (ARTIFACT HUNTING geometry) with short in-dial lin
 ## 2026-11-18 — TRADER RESTOCK moved under SERVICE PRICES
 
 * The board is no longer its own card in EXPENSES: it is the third child of `TraderEconomyPanel`, under SERVICE PRICES in the right column next to TRADER STOCK (narrow windows: stacked below SERVICE PRICES). Same board, CFG and presets.
+
+## 2026-12-22 — STALKERS restock is its own control
+
+`economy.stalkerRestockDays` (1–30 days, vanilla 7) writes `TradeRegenDaysPassed7.Days`
+(BasicTrader, TraderNPC, AllTraderNPC, RC_TraderNPC). `economy.traderRestockHours`
+now writes only `TradeRegenHoursPassed8.Hours`. Before, the days were derived as
+7 × hours / 8 (32 h → 28 days, 48 h → 42 days). Factory roles: Smuggler 3, Mercenary 5,
+Anomaly Runner / Field Medic / Mutant Hunter 7, Tactical 8, Hardcore / Immersive /
+Wanderer 10, Scavenger 12, Hardcore+ / Outcast 14 days
+(`tools/factory_preset_stalker_restock_2026_12_22.json`). Profiles saved before this
+change load the control at vanilla 7 days.

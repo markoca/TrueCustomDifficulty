@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-22",
+  "note": "STALKERS restock (TradeRegenDaysPassed7.Days) split from TRADER RESTOCK. Vanilla 7 days; earlier builds derived 7 x hours / 8 (28 days at 32 h). Role values: survival roles keep stalker trade slow but capped at 14 days, trade-centric roles (Smuggler, Mercenary) faster.",
+  "values": {
+    "Anomaly Runner": {
+      "economy.stalkerRestockDays": 7
+    },
+    "Field Medic": {
+      "economy.stalkerRestockDays": 7
+    },
+    "Hardcore+": {
+      "economy.stalkerRestockDays": 14
+    },
+    "Hardcore": {
+      "economy.stalkerRestockDays": 10
+    },
+    "Immersive": {
+      "economy.stalkerRestockDays": 10
+    },
+    "Mercenary": {
+      "economy.stalkerRestockDays": 5
+    },
+    "Mutant Hunter": {
+      "economy.stalkerRestockDays": 7
+    },
+    "Outcast": {
+      "economy.stalkerRestockDays": 14
+    },
+    "Scavenger": {
+      "economy.stalkerRestockDays": 12
+    },
+    "Smuggler": {
+      "economy.stalkerRestockDays": 3
+    },
+    "Tactical": {
+      "economy.stalkerRestockDays": 8
+    },
+    "Wanderer": {
+      "economy.stalkerRestockDays": 10
+    }
+  }
+}

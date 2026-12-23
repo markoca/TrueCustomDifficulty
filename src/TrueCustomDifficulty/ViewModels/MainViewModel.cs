@@ -487,6 +487,7 @@ public sealed class MainViewModel : ObservableObject
                 || humanGroupSizeParameterIds.Contains(p.Id)
                 || LairPopulationPolicy.ParameterIds.Contains(p.Id)
                 || ZoneTimersPolicy.WeatherIds.Contains(p.Id)
+                || p.Id == ZoneTimersPolicy.StalkerRestockId
                 || mutantGroupSizeParameterIds.Contains(p.Id)
                 || traderBuysParameterIds.Contains(p.Id)
                 || traderSellsParameterIds.Contains(p.Id))
@@ -794,6 +795,9 @@ public sealed class MainViewModel : ObservableObject
         WireVisualAggregate(
             ZoneTimersPolicy.EmissionFrequencyId,
             ZoneTimersPolicy.WeatherIds.ToArray());
+        WireVisualAggregate(
+            ZoneTimersPolicy.TraderRestockId,
+            ZoneTimersPolicy.RestockIds.ToArray());
         WireVisualAggregate(
             HumanCombatPolicy.GrenadeRateId,
             HumanCombatPolicy.TacticsBoardIds.ToArray());
