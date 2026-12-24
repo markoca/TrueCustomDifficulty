@@ -1508,17 +1508,21 @@ public sealed class ParameterViewModel : ObservableObject
     private static string VaultHeight(double value)
     {
         var height = Math.Round(value, MidpointRounding.AwayFromZero);
+        // Body heights for a ~180 cm player (eyes ~165-170 cm), 1 uu = 1 cm.
         var marker = height switch
         {
-            <= 129 => "below waist",
-            130 => "WAIST",
-            <= 224 => "waist-eye",
-            225 => "EYES",
-            <= 299 => "above eyes",
-            _ => "ABOVE EYES"
+            < 105 => "below waist",
+            105 => "WAIST",
+            < 130 => "waist-chest",
+            130 => "CHEST",
+            < 170 => "chest-head",
+            170 => "HEAD",
+            < 230 => "overhead",
+            230 => "REACH",
+            _ => "beyond human reach"
         };
 
-        return $"{height:0} ({marker})";
+        return $"{height:0} cm ({marker})";
     }
 
     private static string FormatCompact(double value)

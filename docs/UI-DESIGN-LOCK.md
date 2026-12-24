@@ -4811,3 +4811,16 @@ In Consumable Effects, the top three native knobs now read WATER INSTANT STAMINA
 
 * `survival.sleepinessRate` (FATIGUE RATE ruler) now goes up to **0.050 pts/s**; it was 0.020. Vanilla 0.010, step 0.001 and the CFG target are unchanged. The ruler scales from `parameter.Maximum`.
 
+## CURRENT 2026-12-24 — VAULT HEIGHT: real body-height markers, cm
+
+* The `stamina.vaultMaxHeight` unit is **cm** (1 uu = 1 cm). The range 70–300 and the 1 cm step are unchanged. The game writes only `Player.VaultingParams.MaxObstacleHeight`, inherited from the `[0]` base (Min 70, Max 130).
+* The markers replace WAIST 130 / EYES 225 / ABOVE EYES 300, which did not match a human body. The new markers assume a ~180 cm player with eyes at ~165–170 cm:
+  * **WAIST 105**
+  * **CHEST 130** (vanilla)
+  * **HEAD 170**
+  * **REACH 230** (overhead reach, the tallest wall a fit person can pull themselves over)
+* 230–300 cm is kept as a deliberate "beyond human" range.
+* Captions use the 69 DIP row. A caption that would touch its left neighbour drops to the 82 DIP row, replacing the old narrow-only rule for the last label.
+* The readout is "N cm (WAIST / CHEST / HEAD / REACH / in-between / beyond human reach)".
+* The game's clearance and landing checks (HeightBetweenObjects 123, AboveObstaclesCheckHeight 55, Landing*) stay vanilla.
+

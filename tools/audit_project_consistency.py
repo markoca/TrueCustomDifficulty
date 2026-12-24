@@ -1491,8 +1491,8 @@ elif len(_aim_points) != 1 or _aim_points[0].get("operation") != "negateSet" or 
     fail("aiming stamina signed CFG boundary drifted: expected one negateSet point over source -0.25")
 elif "RequiresPositiveAimingPenaltyMagnitudePresetMigration" not in _vm_source_stamina or 'pair.Key == "stamina.aimRegenCoef"' not in _vm_source_stamina or "Math.Abs(pair.Value.Number.Value)" not in _vm_source_stamina:
     fail("pre-v0.2.46 negative aiming-coefficient preset migration missing")
-elif (_vault.get("slider") or {}).get("max") != 300.0 or ("ABOVE EYES", 300.0) not in _vault_markers:
-    fail("maximum vault height upper-range contract drifted: slider and ABOVE EYES marker must both reach 300")
+elif (_vault.get("slider") or {}).get("max") != 300.0 or ("CHEST", 130.0) not in _vault_markers or ("REACH", 230.0) not in _vault_markers:
+    fail("vault height contract drifted: slider must reach 300 cm with CHEST 130 (vanilla) and REACH 230 body markers")
 elif _water_constraint.get("order") != "nondecreasing" or _water_constraint.get("parameterIds") != ["stamina.waterMediumDrain", "stamina.waterStrongDrain"]:
     fail("water stamina Medium<=Deep value constraint drifted")
 elif _melee_constraint.get("order") != "nondecreasing" or _melee_constraint.get("parameterIds") != ["stamina.meleeNormalCost", "stamina.meleeStrongCost"]:

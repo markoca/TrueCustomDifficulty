@@ -2509,8 +2509,9 @@ public sealed partial class AggregateVisualControl : FrameworkElement
     // All four authored vanilla values are identical across difficulties,
     // so no misleading per-difficulty reference labels are displayed.
     // Dedicated native-height ruler, not a fictitious metres or jump-height
-    // simulation: Unreal units are the exact CFG unit (uu), and the source's
-    // authored WAIST / EYES / ABOVE EYES landmarks stay at 130 / 225 / 300.
+    // simulation: Unreal units are the exact CFG unit (1 uu = 1 cm). Markers are
+    // body heights for a ~180 cm player: WAIST 105 / CHEST 130 (vanilla) /
+    // HEAD 170 / REACH 230; the 300 cm maximum is beyond human reach.
     // Vault height and carry capacity share compact horizontal card anatomy.
     // The markers are source-specific; none of these values is a simulated
     // collision or load threshold. Preserve the real native CFG hit mapping.
@@ -2616,7 +2617,12 @@ public sealed partial class AggregateVisualControl : FrameworkElement
 
         if (vaultHeight)
         {
-            foreach (var marker in parameter.VanillaMarkers)
+            // Captions sit on the 69-DIP row; one that would touch its left
+            // neighbour drops to the 82-DIP row (WAIST 105 / CHEST 130 on
+            // narrow cards) instead of overlapping.
+            var previousRight = double.NegativeInfinity;
+            var previousLow = false;
+            foreach (var marker in parameter.VanillaMarkers.OrderBy(m => m.Value))
             {
                 var x = ValueToX(marker.Value, parameter.Minimum,
                     parameter.Maximum, rail, false);
@@ -2634,11 +2640,11 @@ public sealed partial class AggregateVisualControl : FrameworkElement
                     card.Left + 9.0,
                     Math.Max(card.Left + 9.0,
                         card.Right - 9.0 - captionText.WidthIncludingTrailingWhitespace));
-                // At narrow widths the final ABOVE EYES label drops one
-                // short line, rather than overlapping the EYES caption.
-                var captionTop = card.Top +
-                    (card.Width < 270.0 && marker.Value >= parameter.Maximum - Epsilon
-                        ? 82.0 : 69.0);
+                var low = !previousLow && captionLeft < previousRight + 6.0;
+                var captionTop = card.Top + (low ? 82.0 : 69.0);
+                previousLow = low;
+                if (!low)
+                    previousRight = captionLeft + captionText.WidthIncludingTrailingWhitespace;
                 dc.DrawText(captionText, new Point(captionLeft, captionTop));
                 AddHorizontalTarget(parameter,
                     new Rect(captionLeft - 4.0, captionTop - 3.0,

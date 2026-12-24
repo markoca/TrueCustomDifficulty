@@ -394,12 +394,14 @@ internal static class Program
         var vault = Catalog.Parameters.Single(p => p.Id == "stamina.vaultMaxHeight");
         var carry = Catalog.Parameters.Single(p => p.Id == "stamina.maxCarryWeight");
         Check(vault.Slider is { Min: 70.0, Max: 300.0, Step: 1.0 },
-            "Horizontal vault control must keep the native 70..300 uu / 1-uu steps");
+            "Horizontal vault control must keep the native 70..300 cm / 1-cm steps");
+        Check(vault.Markers.Count == 4 && vault.Display?.Unit == "cm",
+            "Vault ruler must show exactly the four body-height markers in cm");
         Check(carry.Slider is { Min: 20.0, Max: 160.0, Step: 5.0 },
             "Horizontal carry control must keep the native 20..160 kg / 5-kg steps");
         foreach (var (label, value) in new[]
         {
-            ("WAIST", 130.0), ("EYES", 225.0), ("ABOVE EYES", 300.0)
+            ("WAIST", 105.0), ("CHEST", 130.0), ("HEAD", 170.0), ("REACH", 230.0)
         })
             Check(vault.Markers.Any(m => m.Label == label && m.Value == value),
                 $"The horizontal vault ruler is missing its exact marker: {label}");

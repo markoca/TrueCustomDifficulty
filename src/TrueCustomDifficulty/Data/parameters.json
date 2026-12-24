@@ -8717,16 +8717,16 @@
       "tab": "stamina",
       "group": "Traversal",
       "label": "Vault Height",
-      "description": "Changes the tallest obstacle you can vault over. The WAIST / EYES / ABOVE EYES markers are simple player-friendly height references.",
-      "rationale": "The tallest obstacle you can climb over. Vanilla: 130 cm — the WAIST / EYES markers show what that means in-game. Raise it to vault fences and crates that used to block you.",
+      "description": "Changes the tallest obstacle you can vault over, in centimetres. The markers are body heights for a roughly 180 cm player: WAIST 105, CHEST 130 (vanilla), HEAD 170, overhead REACH 230. Above REACH is beyond what a person can climb.",
+      "rationale": "The tallest obstacle you can climb over. Vanilla: 130 cm, about chest height. Around 170 cm is a hard climb onto a head-high wall, about 230 cm is the most a person could pull themselves over; higher is a gameplay cheat.",
       "logic": "Higher = you can climb taller obstacles; lower = fewer things to climb. Jump distance doesn't change.",
-      "interaction": "Only the height. Vault stamina cost is separate.",
+      "interaction": "Only the height. Vault stamina cost is separate. The game's clearance and landing checks stay vanilla, so very high obstacles still need room above and a place to land.",
       "control": "slider",
       "valueKind": "raw",
       "display": {
         "primary": "raw",
         "rawFormat": "0",
-        "unit": "uu",
+        "unit": "cm",
         "valueLabel": "Max vault height"
       },
       "vanilla": {
@@ -8735,15 +8735,19 @@
       "markers": [
         {
           "label": "WAIST",
+          "value": 105
+        },
+        {
+          "label": "CHEST",
           "value": 130
         },
         {
-          "label": "EYES",
-          "value": 225
+          "label": "HEAD",
+          "value": 170
         },
         {
-          "label": "ABOVE EYES",
-          "value": 300
+          "label": "REACH",
+          "value": 230
         }
       ],
       "default": {
@@ -8767,7 +8771,7 @@
         "status": "runtime_test_required",
         "notes": [
           "The CFG field and vanilla value are confirmed from runtime 2.0.5.",
-          "WAIST/EYES/ABOVE EYES are practical UI orientation points; exact reachable world geometry depends on the rest of VaultingParams and collision/animation constraints."
+          "Markers are body heights for an assumed ~180 cm player (eyes ~165-170 cm); the player capsule itself is set in the character blueprint, not in CFG. 1 uu = 1 cm. Reachable world geometry still depends on the rest of VaultingParams (HeightBetweenObjects 123, AboveObstaclesCheckHeight 55, landing checks) and on collision and animation."
         ]
       }
     },
