@@ -64,7 +64,7 @@ assert "Data\\loose-optics-direct-manifest.csv" in csproj
 assert '(optics, "Loose Binoculars / NVGs", 0.0)' in ui
 assert "if (content >= 560.0)" in ui
 assert "if (content < 400.0)" in ui  # fully stacked at extra-narrow widths
-assert "unit * 1.25, WorldRemoveCardHeight" in ui  # enough space for the full label
+assert "unit, WorldRemoveCardHeight" in ui  # enough space for the full label
 assert '(optics, "Binoculars / NVG")' not in ui
 assert "WorldRemoveCardHeight" in ui and "4.0 * WorldListRow" in ui
 assert '"loot.looseOpticsRemoved"' in vm and '["loot.looseOpticsRemoved"] = "WorldLootLayout"' in pvm

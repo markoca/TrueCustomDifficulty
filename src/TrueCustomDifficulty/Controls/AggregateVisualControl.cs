@@ -2324,10 +2324,12 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         // REMOVE more width, taken from the shorter SHUFFLE item labels.
         if (content >= 560.0)
         {
-            var unit = (content - 2.0 * gap) / 3.3;
-            var weapons = new Rect(left, top, unit * 1.25, WorldListCardHeight);
-            var shuffle = new Rect(weapons.Right + gap, top, unit * 0.8, WorldShuffleCardHeight);
-            var remove = new Rect(shuffle.Right + gap, top, unit * 1.25, WorldRemoveCardHeight);
+            // Three equal columns: SHUFFLE needs the room for its indented
+            // two-line ALL STASHES rows, REMOVE still fits its full captions.
+            var unit = (content - 2.0 * gap) / 3.0;
+            var weapons = new Rect(left, top, unit, WorldListCardHeight);
+            var shuffle = new Rect(weapons.Right + gap, top, unit, WorldShuffleCardHeight);
+            var remove = new Rect(shuffle.Right + gap, top, unit, WorldRemoveCardHeight);
             return new WorldLootGeometry(weapons, shuffle, remove,
                 Math.Max(weapons.Bottom, remove.Bottom) + 14.0);
         }
@@ -2389,14 +2391,14 @@ public sealed partial class AggregateVisualControl : FrameworkElement
             BooleanCheckboxChrome.Draw(dc, box, parameter.CurrentBoolean,
                 enabled, hovered, panel, border, accent);
         var on = parameter.CurrentBoolean && enabled;
-        var caption = CreateText(label, dependent ? 9.6 : 10.2, on ? text : enabled
+        var caption = CreateText(label, dependent ? 10.0 : 10.2, on ? text : enabled
                 ? CloneWithOpacity(text, 0.82) : muted,
             FontWeights.SemiBold, Math.Max(1.0, card.Right - box.Right - 18.0));
         if (dependent)
         {
             // Second muted line says what the mode does: any stash, same rank.
             var sub = CreateText(enabled ? "random stash, same rank" : "needs the box above",
-                7.4, enabled ? muted : CloneWithOpacity(muted, .65), FontWeights.SemiBold,
+                8.0, enabled ? muted : CloneWithOpacity(muted, .65), FontWeights.SemiBold,
                 Math.Max(1.0, card.Right - box.Right - 14.0));
             var blockTop = rowTop + (WorldListRow - caption.Height - sub.Height + 1.0) / 2.0;
             dc.DrawText(caption, new Point(box.Right + 7.0, blockTop));
