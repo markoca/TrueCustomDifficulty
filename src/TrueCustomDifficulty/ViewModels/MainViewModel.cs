@@ -632,10 +632,7 @@ public sealed class MainViewModel : ObservableObject
             "combat.playerWeaponDamage",
             "combat.playerWeaponDamage",
             "combat.playerHeadshotMultiplier",
-            "combat.weaponJamming",
-            "combat.holdBreathDuration",
-            "combat.holdBreathRecovery",
-            "combat.holdBreathAfterSway");
+            "combat.weaponJamming");
 
         WireVisualAggregate(
             "combat.npcHealth",
@@ -2451,9 +2448,6 @@ public sealed class MainViewModel : ObservableObject
                 "combat.playerWeaponDamage" => 60,
                 "combat.playerHeadshotMultiplier" => 70,
                 "combat.weaponJamming" => 80,
-                "combat.holdBreathDuration" => 90,
-                "combat.holdBreathRecovery" => 91,
-                "combat.holdBreathAfterSway" => 92,
 
                 // Only visible Combat anchors need an explicit sort position.
                 "combat.mutantHealth.bloodsucker" => 130,

@@ -157,7 +157,7 @@ public sealed class ParameterViewModel : ObservableObject
                     "StashGear" => "BONUS GEAR COVERAGE chooses how many stashes can get extra gear; PRIORITY favors item kinds; BONUS CHANCE is the chance per item. Quest and unique loot are protected.",
                     "AmmoDistribution" => "AMMO/GRENADES change box quantities; AMMO TYPE MIX controls calibers. FOOD/DRINK BOXES: select NEWBIE for relative Weight (not drop chance), or EXP/VET/MASTER for exact Chance in 10% steps. Knobs show literal 0–100% and the rank preview uses individual Chance tracks, not fake combined probability.",
                     "BreakableBoxYields" => "Drag the ammo or grenade yield track to change only that box's contents.",
-                    "PlayerWeaponProfile" => "Turn WEAPON DAMAGE, HEADSHOT DAMAGE and JAM RATE, and below them the three HOLD BREATH dials, independently. Scroll or use arrow keys for fine adjustments.",
+                    "PlayerWeaponProfile" => "Turn WEAPON DAMAGE, HEADSHOT DAMAGE and JAM RATE independently. Scroll or use arrow keys for fine adjustments.",
                     "HumanGroupSizeRadar" => "Drag each player-rank track to change that rank's maximum human squad size.",
                     _ => "Select a setting and click or drag its control. Each active handle edits its own value."
                 };
@@ -554,9 +554,6 @@ public sealed class ParameterViewModel : ObservableObject
         ["combat.playerWeaponDamage"] = "PlayerWeaponProfile",
         ["combat.playerHeadshotMultiplier"] = "PlayerWeaponProfile",
         ["combat.weaponJamming"] = "PlayerWeaponProfile",
-        ["combat.holdBreathDuration"] = "PlayerWeaponProfile",
-        ["combat.holdBreathRecovery"] = "PlayerWeaponProfile",
-        ["combat.holdBreathAfterSway"] = "PlayerWeaponProfile",
 
         ["health.maxHP"] = "CoreHealthDashboard",
         ["health.invulnerable"] = "CoreHealthDashboard",
@@ -1323,9 +1320,6 @@ public sealed class ParameterViewModel : ObservableObject
             "combat.playerWeaponDamage" => Times(CurrentNumber, "weapon dmg"),
             "combat.playerHeadshotMultiplier" => Times(CurrentNumber, "headshot dmg"),
             "combat.weaponJamming" => Times(CurrentNumber, "jam rate"),
-            "combat.holdBreathDuration" => $"{CurrentNumber:0.#} s steady aim",
-            "combat.holdBreathRecovery" => $"{CurrentNumber:0.#} s to refill",
-            "combat.holdBreathAfterSway" => Times(CurrentNumber, "after-breath sway"),
             "combat.explosionDamage" => Times(CurrentNumber, "blast dmg"),
             "combat.accumulatedDamageWeightMax" or "combat.accumulatedDamageWeightMin"
                 => $"{CurrentNumber * 100:0}% strength",

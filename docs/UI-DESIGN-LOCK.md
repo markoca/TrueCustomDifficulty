@@ -4824,18 +4824,3 @@ In Consumable Effects, the top three native knobs now read WATER INSTANT STAMINA
 * The readout is "N cm (WAIST / CHEST / HEAD / REACH / in-between / beyond human reach)".
 * The game's clearance and landing checks (HeightBetweenObjects 123, AboveObstaclesCheckHeight 55, Landing*) stay vanilla.
 
-## CURRENT 2026-12-24 — YOUR WEAPONS > HOLD BREATH
-
-* The YOUR WEAPONS board (`PlayerWeaponProfile`) gains a second row of the same three native knob cells, under a muted 10.2 DIP **HOLD BREATH** caption:
-  * **HOLD TIME** (`combat.holdBreathDuration`): 1–12 s, step 0.5, vanilla 4 s.
-  * **RECOVERY** (`combat.holdBreathRecovery`): 2–30 s, step 0.5, vanilla 8 s.
-  * **OUT-OF-BREATH SWAY** (`combat.holdBreathAfterSway`): 0.1–3×, vanilla 1×.
-* Board height 242 → 449 DIP. The row sits 26 DIP below the first. The cell width, 620 DIP cap and knob geometry are unchanged.
-* What the writer (`WriteHoldBreath`) changes in `DefaultHoldBreathParams` (ObjHoldBreathParamsPrototypes.cfg):
-  * `HoldBreathDrainPerSecond = 100 / HOLD TIME`
-  * `HoldBreathRegenPerSecond = 100 / RECOVERY`. The vanilla source value is the malformed literal "12.5.f".
-* OUT-OF-BREATH SWAY scales `Duration` of the 18 post-breath IdleSway X/Y/Time effects (vanilla 2–6 s). Those effects are used only by this ladder. Their strength stays vanilla.
-* Never changed: MaxStamina 100, the release thresholds 100/75/50/25/10/0 and the 1 s cooldown. Stock upgrades with -75% drain still apply on top.
-* Breath hold works only with scopes that allow it (x3 / x4 / x8 and the Gauss scope).
-* Vanilla in all 12 factory profiles. Catalog 508.
-

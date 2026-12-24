@@ -86,8 +86,6 @@ internal static class Program
             InheritedSourcePresetCase("Stalker Mutant Damage.json", "Stalker", 0.5);
             InheritedSourcePresetCase("Veteran Control.json", "Veteran", 0.5);
 
-            HoldBreathCase();
-
             Console.WriteLine($"PASS: {_passed} executed production CFG writer scenarios.");
             Console.WriteLine("NOT VERIFIED: game runtime, vanilla decoded source arrays, UE BPatch loader semantics.");
             return 0;
@@ -464,40 +462,6 @@ internal static class Program
             Approx(actual.Value("PSYDelayBeforeNewSpawnCycleModifier"), 1);
             Approx(actual.Value("PsyPhantomNPCCountMultiplier"), 1);
             Approx(actual.Value("PsyNPCDurabilityDamageMultiplier"), 1);
-        }
-    }
-
-    // HOLD BREATH: seconds become per-second drain / regen on
-    // DefaultHoldBreathParams; sway scales the 18 post-breath effect durations.
-    private static void HoldBreathCase()
-    {
-        var output = Path.Combine(_keepRoot ?? Path.GetTempPath(), "TCD_Combat", "hold-breath");
-        try
-        {
-            var vm = new MainViewModel(Catalog) { SelectedReferenceDifficulty = "Veteran" };
-            Set(vm, "combat.holdBreathDuration", 8.0);
-            Set(vm, "combat.holdBreathRecovery", 4.0);
-            Set(vm, "combat.holdBreathAfterSway", 2.0);
-            var result = new CfgPatchWriterService().Write(vm, Catalog, null, output);
-            Check(result.ParameterCount == 3 && result.EditCount == 20,
-                "HOLD BREATH must write 2 breath fields + 18 effect durations: " + result.EditCount);
-            var root = Path.Combine(output, "Stalker2", "Content", "GameLite", "GameData");
-            var breath = File.ReadAllText(Path.Combine(root, "ObjHoldBreathParamsPrototypes",
-                "ObjHoldBreathParamsPrototypes_patch_TrueCustomDifficulty.cfg"));
-            Check(breath.Contains("HoldBreathDrainPerSecond = 12.5", StringComparison.Ordinal)
-                  && breath.Contains("HoldBreathRegenPerSecond = 25", StringComparison.Ordinal)
-                  && !breath.Contains("HoldBreathMaxStamina", StringComparison.Ordinal),
-                "HOLD BREATH drain/regen mapping drifted");
-            var effects = File.ReadAllText(Path.Combine(root, "EffectPrototypes",
-                "EffectPrototypes_patch_TrueCustomDifficulty.cfg"));
-            Check(System.Text.RegularExpressions.Regex.Matches(effects, @"Duration = (4|8|10|12|6)\b").Count == 18,
-                "OUT-OF-BREATH SWAY must double all 18 post-breath durations");
-            _passed++;
-        }
-        finally
-        {
-            if (_keepRoot is null && Directory.Exists(output))
-                Directory.Delete(output, true);
         }
     }
 
