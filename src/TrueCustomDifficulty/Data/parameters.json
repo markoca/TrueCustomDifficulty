@@ -7162,6 +7162,51 @@
       "interaction": "The low-health warning still starts at the vanilla point. Very high values may act oddly in game."
     },
     {
+      "id": "health.invulnerable",
+      "tab": "health",
+      "group": "Core Health",
+      "label": "Invulnerable",
+      "description": "Gives the player 9999 HP. MAX HP is locked while this is ON and its saved value comes back when you turn it OFF.",
+      "control": "toggle",
+      "valueKind": "boolean",
+      "display": {
+        "valueLabel": "Invulnerable"
+      },
+      "vanilla": {
+        "All": false
+      },
+      "default": {
+        "mode": "fixedVanilla"
+      },
+      "targets": [
+        {
+          "scope": "baseGame",
+          "file": "GameData/ObjPrototypes.cfg",
+          "prototype": "Player",
+          "path": "VitalParams.MaxHP",
+          "operation": "set9999"
+        },
+        {
+          "scope": "baseGame",
+          "file": "GameData/EffectPrototypes.cfg",
+          "prototype": "HealthMechanics",
+          "path": "MechanicsEffect.ConditionEffects.FullHP.ConditionValue",
+          "operation": "set9999"
+        }
+      ],
+      "support": {
+        "status": "runtime_test_required",
+        "notes": [
+          "Overrides MAX HP with 9999 on the same two fields MAX HP writes.",
+          "Damage is not disabled: 9999 HP simply makes ordinary damage negligible.",
+          "No factory profile uses it."
+        ]
+      },
+      "rationale": "A test or story mode: the player gets 9999 HP, so ordinary damage barely dents the bar. Not true god mode, damage still applies. Vanilla: OFF.",
+      "logic": "ON writes 9999 max HP and greys out MAX HP. OFF uses MAX HP again.",
+      "interaction": "Replaces MAX HP while ON. Healing, regen and bleeding still work on the 9999 HP bar."
+    },
+    {
       "id": "health.baseRegen",
       "tab": "health",
       "group": "Core Health",

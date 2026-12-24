@@ -556,6 +556,7 @@ public sealed class ParameterViewModel : ObservableObject
         ["combat.weaponJamming"] = "PlayerWeaponProfile",
 
         ["health.maxHP"] = "CoreHealthDashboard",
+        ["health.invulnerable"] = "CoreHealthDashboard",
         ["health.baseRegen"] = "CoreHealthDashboard",
         ["health.regenDelay"] = "CoreHealthDashboard",
         ["health.regenerationScalar"] = "CoreHealthDashboard",
@@ -1565,6 +1566,8 @@ public sealed class ParameterViewModel : ObservableObject
                 return "ON removes 4 fixed Weird artifact spots (+1 Water Drip with DLC). Anomaly fields stay.";
             if (Id == "loot.looseOpticsRemoved")
                 return "ON removes 12 loose binoculars and 3 NVG (+1 of each with DLC1). NPC gear and traders stay.";
+            if (Id == "health.invulnerable")
+                return "ON: 9999 HP, MAX HP is locked. OFF: MAX HP applies again.";
             if (Id == "loot.blueprintShuffle")
                 return "Moves blueprints between their spots.";
             if (Id == "loot.worldAttachmentShuffleAllStashes")

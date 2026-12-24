@@ -45,6 +45,8 @@ NEW_IDS |= {"environment.emissionFrequency", "environment.stormFrequency",
 NEW_IDS |= {"economy.stalkerRestockDays"}
 # 2026-12-24: ALL STASHES relocation modes; every factory profile ON (both parent shuffles are ON).
 NEW_IDS |= {"loot.worldAttachmentShuffleAllStashes", "loot.blueprintShuffleAllStashes"}
+# 2026-12-24: INVULNERABLE; no factory profile uses it (vanilla OFF).
+NEW_IDS |= {"health.invulnerable"}
 STALKER_RESTOCK = json.loads((ROOT / "tools/factory_preset_stalker_restock_2026_12_22.json").read_text(encoding="utf-8"))
 
 # 2026-11-18: SUMMON RATE role values (absent = vanilla 1×).

@@ -1,7 +1,7 @@
 {
   "writerBaselineVersion": 1,
   "gameVersion": "2.1",
-  "supportedParameterCount": 504,
+  "supportedParameterCount": 505,
   "deferredParameterIds": [],
   "editPoints": [
     {
@@ -50416,6 +50416,11 @@
     "blueprintShuffle": {
       "parameterId": "loot.blueprintShuffle",
       "manifestResource": "TrueCustomDifficulty.Data.blueprint-shuffle-manifest.csv"
+    },
+    "invulnerable": {
+      "note": "INVULNERABLE (2026-12-24): overrides Player VitalParams.MaxHP and HealthMechanics FullHP ConditionValue with 9999, after the generic MAX HP edits. Written by WriteInvulnerable.",
+      "parameterId": "health.invulnerable",
+      "hitPoints": 9999
     },
     "stashRelocation": {
       "note": "ALL STASHES modes of Attachment / Blueprint Shuffle (2026-12-24). Origins are neutralised; each item is linked into one random ordinary single-rank stash of the same native level, after Extra Stash Gear. Written by WriteAttachmentRelocation / WriteBlueprintRelocation; manifests built by tools/build_stash_relocation_manifests.py.",

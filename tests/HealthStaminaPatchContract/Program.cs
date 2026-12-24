@@ -49,7 +49,7 @@ internal static class Program
                          || p.Id.StartsWith("stamina.", StringComparison.Ordinal))
                 .OrderBy(p => p.Id, StringComparer.Ordinal)
                 .ToArray();
-            Check(cohort.Length == 54, "Health/Stamina catalog cohort is no longer 54 controls");
+            Check(cohort.Length == 55, "Health/Stamina catalog cohort is no longer 55 controls");
 
             // These five source-backed speed-state definitions are intentionally
             // excluded from MainViewModel. They are documented internal CFG
@@ -72,9 +72,12 @@ internal static class Program
                 "Unexpected Health/Stamina app VM exclusions: "
                 + string.Join(", ", notLoaded.OrderBy(s => s)));
             var liveCohort = cohort.Where(p => liveIds.Contains(p.Id)).ToArray();
-            Check(liveCohort.Length == 49,
-                "Health/Stamina live VM count is not 49");
+            Check(liveCohort.Length == 50,
+                "Health/Stamina live VM count is not 50");
+            // INVULNERABLE has no direct edit points: own writer, own case.
+            InvulnerableCase();
             foreach (var def in liveCohort.Where(p => p.Id != "stamina.maxCarryWeight"
+                         && p.Id != "health.invulnerable"
                          && !p.Id.StartsWith("stamina.overweight", StringComparison.Ordinal)))
             {
                 var diff = def.Id.StartsWith("health.master", StringComparison.Ordinal)
@@ -112,6 +115,43 @@ internal static class Program
         }
     }
 
+
+    // INVULNERABLE overrides MAX HP (both fields) with 9999 and locks it;
+    // OFF writes the stored MAX HP again.
+    private static void InvulnerableCase()
+    {
+        foreach (var on in new[] { true, false })
+        {
+            var output = Path.Combine(_keepRoot ?? Path.GetTempPath(), "TCD_Health_Stamina",
+                "invulnerable-" + (on ? "on" : "off"));
+            try
+            {
+                var vm = new MainViewModel(Catalog) { SelectedReferenceDifficulty = "Veteran" };
+                var god = vm.AllParameters.Single(p => p.Id == "health.invulnerable");
+                var hp = vm.AllParameters.Single(p => p.Id == "health.maxHP");
+                Check(god.IsToggle && !god.CurrentBoolean && god.VisualAggregateFamily == "CoreHealthDashboard",
+                    "INVULNERABLE must be an OFF-by-default CORE HEALTH checkbox");
+                hp.SnapCurrentNumberToMarker(150);
+                god.CurrentBoolean = on;
+                var result = new CfgPatchWriterService().Write(vm, Catalog, null, output);
+                var text = string.Join("\n", Directory.EnumerateFiles(output, "*.cfg", SearchOption.AllDirectories)
+                    .Select(File.ReadAllText));
+                var max = on ? "9999" : "150";
+                Check(System.Text.RegularExpressions.Regex.IsMatch(text, @"MaxHP\s*=\s*" + max + @"\b")
+                      && System.Text.RegularExpressions.Regex.IsMatch(text, @"ConditionValue\s*=\s*" + max + @"\b"),
+                    "INVULNERABLE " + (on ? "ON" : "OFF") + " must write MaxHP/FullHP = " + max);
+                Check(!System.Text.RegularExpressions.Regex.IsMatch(text, @"MaxHP\s*=\s*" + (on ? "150" : "9999") + @"\b"),
+                    "INVULNERABLE leaked the other MAX HP value");
+                _passed++;
+            }
+            finally
+            {
+                if (_keepRoot is null && Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+        Console.WriteLine("PASS INVULNERABLE ON/OFF over MAX HP");
+    }
 
     private static void OverweightThresholdsCase()
     {

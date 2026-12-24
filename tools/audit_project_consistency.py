@@ -1434,8 +1434,8 @@ _health_points = [e for e in baseline.get("editPoints", []) if e.get("parameterI
 _treatment_points = [e for e in baseline.get("editPoints", []) if e.get("parameterId") in _treatment_ids]
 _treatment_catalog = [p for p in _health_ui if p.get("id") in _treatment_ids]
 _vm_source = (ROOT / "src" / "TrueCustomDifficulty" / "ViewModels" / "MainViewModel.cs").read_text(encoding="utf-8")
-if len(_health_ui) != 14 or len(_health_confirmed) != 10 or len(_health_runtime) != 4:
-    fail(f"health deep audit status split drifted: total={len(_health_ui)} confirmed={len(_health_confirmed)} runtime={len(_health_runtime)}; expected 14/10/4")
+if len(_health_ui) != 15 or len(_health_confirmed) != 10 or len(_health_runtime) != 5:  # + INVULNERABLE (2026-12-24)
+    fail(f"health deep audit status split drifted: total={len(_health_ui)} confirmed={len(_health_confirmed)} runtime={len(_health_runtime)}; expected 15/10/5")
 elif len(_health_points) != 47:  # + 4 per-item HEAL TIME Duration points, +1 FALL DAMAGE
     fail(f"health writer surface drifted: {len(_health_points)} edit points; expected 47")
 elif len(_treatment_points) != 12 or any(e.get("operation") != "negateSet" for e in _treatment_points):

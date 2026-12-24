@@ -154,6 +154,8 @@ public sealed partial class CfgPatchWriterService
             }
         }
 
+        editCount += WriteInvulnerable(modifiedById, allById, documents, writtenParameters);
+
         // On a carry-capacity or stage change, relocate all four load effects and
         // synchronize the inventory display with the real activation points.
         editCount += WriteOverweightThresholds(modifiedById, allById, documents, writtenParameters);
@@ -572,6 +574,7 @@ public sealed partial class CfgPatchWriterService
         supported.Add("loot.worldF1GrenadeBoxes");
         supported.Add("loot.blueprintShuffle");
         supported.Add(BlueprintAllStashesId);
+        supported.Add(InvulnerableId);
         supported.Add("loot.looseWorldLootRemoved");
         supported.Add(NpcSupplyReductionId);
         // Runtime source-backed OFF switch: explicit empty CorpseSmartLoot subtree

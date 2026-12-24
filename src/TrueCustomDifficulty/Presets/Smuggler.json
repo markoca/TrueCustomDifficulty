@@ -598,6 +598,10 @@
       "kind": "slider",
       "number": 90
     },
+    "health.invulnerable": {
+      "kind": "toggle",
+      "boolean": false
+    },
     "health.baseRegen": {
       "kind": "slider",
       "number": 0

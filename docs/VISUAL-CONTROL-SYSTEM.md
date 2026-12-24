@@ -5108,3 +5108,10 @@ In Consumable Effects, the top three native knobs now read WATER INSTANT STAMINA
 * `health.maxHP` (CORE HEALTH) and `stamina.maxSP` (Core Stamina) now go up to **300** instead of 200. Min 25, step 5, vanilla 100 and the CFG targets (`Player.VitalParams.MaxHP` + `HealthMechanics FullHP`, `Player.VitalParams.MaxSP`) are unchanged.
 * The rulers scale from `parameter.Maximum` and `TickFrequency`, so their geometry is unchanged. Factory profiles and saved presets keep their values, since every old value is inside the new range.
 
+## CURRENT 2026-12-24 — CORE HEALTH > INVULNERABLE
+
+* New checkbox `health.invulnerable`, a CoreHealthDashboard member that is not a separate row. It is drawn inside the MAX HP card, under the title, as the universal checkbox plus a 9.6 DIP bold **INVULNERABLE** caption, which is gold while ON. Hit target: box plus caption.
+* While ON, the MAX HP ruler is greyed out and has no drag target (`DrawCoreResourceRuler(..., lockedValue: "9999 HP")`). The value readout shows *9999 HP*, and the stored MAX HP value is kept.
+* Writer `WriteInvulnerable` runs after the generic edit-point loop. It overwrites the same two fields MAX HP writes, `Player.VitalParams.MaxHP` and `HealthMechanics FullHP.ConditionValue`, with 9999. Damage itself is not disabled.
+* Vanilla OFF; no factory profile uses it (all 12 profiles OFF). Catalog 505.
+

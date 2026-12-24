@@ -3395,10 +3395,33 @@ public sealed partial class AggregateVisualControl : FrameworkElement
 
         // The two primary health parameters share one card layout.
         // Only their native units and number precision differ.
+        var invulnerable = P("health.invulnerable");
+        var godMode = invulnerable is { IsToggle: true, CurrentBoolean: true }
+            && invulnerable.IsControlEnabled;
+        var hpCard = new Rect(16.0, 51.0, half, 105.0);
         if (P("health.maxHP") is { } hp)
-            DrawCoreResourceRuler(dc, hp, "MAX HP", "HP",
-                new Rect(16.0, 51.0, half, 105.0),
-                text, muted, border, accent, panel);
+            DrawCoreResourceRuler(dc, hp, "MAX HP", "HP", hpCard,
+                text, muted, border, accent, panel,
+                lockedValue: godMode ? "9999 HP" : null);
+        if (invulnerable is not null)
+        {
+            // INVULNERABLE sits under the MAX HP title. While ON, the MAX HP
+            // ruler is greyed out and not draggable; its value stays saved.
+            var box = new Rect(hpCard.Left + 15.0, hpCard.Top + 33.0,
+                BooleanCheckboxChrome.Size, BooleanCheckboxChrome.Size);
+            var enabled = invulnerable.IsControlEnabled;
+            var hovered = enabled && _hoverTarget?.Kind == HitKind.Toggle
+                && ReferenceEquals(_hoverTarget.Parameter, invulnerable);
+            BooleanCheckboxChrome.Draw(dc, box, invulnerable.CurrentBoolean,
+                enabled, hovered, panel, border, accent);
+            var caption = CreateText("INVULNERABLE", 9.6,
+                godMode ? accent : CloneWithOpacity(text, 0.82), FontWeights.Bold,
+                Math.Max(1.0, hpCard.Width * 0.5));
+            dc.DrawText(caption, new Point(box.Right + 7.0,
+                box.Top + (box.Height - caption.Height) / 2.0));
+            AddToggleTarget(invulnerable, new Rect(box.Left - 3.0, box.Top - 4.0,
+                box.Width + 13.0 + caption.WidthIncludingTrailingWhitespace, box.Height + 8.0));
+        }
         if (P("health.baseRegen") is { } passiveRecovery)
             DrawCoreResourceRuler(dc, passiveRecovery, "PASSIVE HP REGEN", "HP/s",
                 new Rect(16.0 + half + gap, 51.0, half, 105.0),
@@ -3434,13 +3457,17 @@ public sealed partial class AggregateVisualControl : FrameworkElement
     // and hit/ref mapping; only the source values and units differ.
     private void DrawCoreResourceRuler(
         DrawingContext dc, ParameterViewModel parameter, string label, string unit,
-        Rect card, Brush text, Brush muted, Brush border, Brush accent, Brush panel)
+        Rect card, Brush text, Brush muted, Brush border, Brush accent, Brush panel,
+        string? lockedValue = null)
     {
         IndustrialChrome.DrawRecessedCard(dc, card, panel, border);
 
-        var active = parameter.IsControlEnabled;
+        // lockedValue: another control owns this value right now (INVULNERABLE
+        // over MAX HP). The ruler is drawn greyed out and takes no input.
+        var locked = lockedValue is not null;
+        var active = parameter.IsControlEnabled && !locked;
         var modified = active && parameter.IsValueModifiedFromReference();
-        var value = unit switch
+        var value = locked ? lockedValue! : unit switch
         {
             "HP" or "stamina" => $"{parameter.CurrentNumber:0} {unit}",
             "×" => $"{parameter.CurrentNumber:0.##}×",
@@ -3505,10 +3532,11 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         if (active)
             dc.DrawEllipse(accent, null, new Point(currentX, y), 2.5, 2.5);
 
-        AddHorizontalTarget(parameter,
-            new Rect(track.Left - 7.0, track.Top - 9.0,
-                track.Width + 14.0, track.Height + 18.0),
-            track, parameter.Minimum, parameter.Maximum);
+        if (!locked)
+            AddHorizontalTarget(parameter,
+                new Rect(track.Left - 7.0, track.Top - 9.0,
+                    track.Width + 14.0, track.Height + 18.0),
+                track, parameter.Minimum, parameter.Maximum);
 
         // The shared ruler must render endpoints in the same player-facing
         // units as its current readout, never the underlying 0.2 fraction.
@@ -8727,6 +8755,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
             "CoreHealthDashboard" => new[]
             {
                 "health.maxHP",
+                "health.invulnerable",
                 "health.baseRegen",
                 "health.regenDelay",
                 "health.regenerationScalar",

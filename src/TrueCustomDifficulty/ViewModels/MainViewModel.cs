@@ -622,6 +622,7 @@ public sealed class MainViewModel : ObservableObject
         WireVisualAggregate(
             "health.maxHP",
             "health.maxHP",
+            "health.invulnerable",
             "health.baseRegen",
             "health.regenDelay",
             "health.regenerationScalar",
@@ -2558,6 +2559,7 @@ public sealed class MainViewModel : ObservableObject
             {
                 // Core Health
                 "health.maxHP" => 0,
+                "health.invulnerable" => 0,
                 "health.baseRegen" => 10,
                 "health.regenDelay" => 20,
                 "health.regenerationScalar" => 30,
