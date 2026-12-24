@@ -4789,4 +4789,9 @@ In Consumable Effects, the top three native knobs now read WATER INSTANT STAMINA
 * Update the same day: the dependent rows read **Into All Stashes**. They use a 9.6 DIP caption plus a muted 7.4 DIP second line, *random stash, same rank*, which changes to *needs the box above* while the parent is OFF. The indent is 12 DIP.
 * While the parent is OFF, a dependent row is drawn unchecked and has no hit target. Turning the parent OFF also clears the child value (`MainViewModel.AllStashesModeIds`), so it cannot come back ON by itself.
 * Readability pass (2026-12-24): at content widths >= 560 DIP, WEAPONS / SHUFFLE / REMOVE are three equal columns instead of 1.25 : 0.8 : 1.25. At the 620 DIP cap each is 200 DIP wide, so the indented two-line ALL STASHES rows are never ellipsized. Their caption is 10 DIP and the subline 8 DIP. REMOVE still fits *Loose Binoculars / NVGs* in full. The < 560 / < 400 DIP stacking rules are unchanged.
+* GUNS TO FIND spacing (2026-12-24):
+  - The label (9.6 DIP) and the value (10.6 DIP) share the top line.
+  - The track starts 21 DIP below the row top.
+  - The muted qualifier *OF POSSIBLE SPAWNS* (8.2 DIP) sits right-aligned under the track, 38 DIP below the row top. It is no longer squeezed between the value and the track.
+  - `WorldDensityExtra` is 30 DIP, so WEAPONS is 155 DIP tall, the same height as SHUFFLE and REMOVE.
 

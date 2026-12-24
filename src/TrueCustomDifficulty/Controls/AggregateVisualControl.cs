@@ -2294,7 +2294,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
 
     private const double WorldListHeader = 27.0;
     private const double WorldListRow = 30.0;
-    private const double WorldDensityExtra = 14.0;
+    private const double WorldDensityExtra = 30.0;
     private const double WorldListCardHeight =
         WorldListHeader + 3.0 * WorldListRow + WorldDensityExtra + 8.0;
     private const double WorldRemoveCardHeight = WorldListHeader + 4.0 * WorldListRow + 8.0;
@@ -2433,7 +2433,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         var hovered = enabled && ReferenceEquals(_hoverTarget?.Parameter, parameter);
         var left = card.Left + 11.0 + BooleanCheckboxChrome.Size + 8.0;
         var right = card.Right - 12.0;
-        DrawText(dc, "GUNS TO FIND", new Point(left, rowTop + 2.0),
+        DrawText(dc, "GUNS TO FIND", new Point(left, rowTop + 4.0),
             9.6, muted, FontWeights.SemiBold);
         // The full friendly value is "N% of possible spawns". Keep the
         // numeric percentage in the existing top-right position and the
@@ -2449,12 +2449,14 @@ public sealed partial class AggregateVisualControl : FrameworkElement
                 valueText.SetFontSize(11.6, token.Index, token.Length);
             }
         dc.DrawText(valueText, new Point(
-            right - valueText.WidthIncludingTrailingWhitespace, rowTop + 1.0));
+            right - valueText.WidthIncludingTrailingWhitespace, rowTop + 2.0));
+        // Qualifier sits under the track, right-aligned beneath the value,
+        // so label, number and slider never crowd one line.
         DrawRightAlignedText(dc, "OF POSSIBLE SPAWNS",
-            new Point(right, rowTop + 12.0), 7.4,
+            new Point(right, rowTop + 38.0), 8.2,
             enabled ? muted : CloneWithOpacity(muted, .65), FontWeights.SemiBold);
 
-        var track = new Rect(left + 2.0, rowTop + 22.0,
+        var track = new Rect(left + 2.0, rowTop + 21.0,
             Math.Max(1.0, right - left - 4.0), 12.0);
         var y = track.Top + track.Height / 2.0;
         dc.DrawLine(new Pen(CloneWithOpacity(border, enabled ? 1.0 : .5), 3.5)
