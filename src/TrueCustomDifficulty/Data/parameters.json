@@ -7131,7 +7131,7 @@
       },
       "slider": {
         "min": 25,
-        "max": 200,
+        "max": 300,
         "step": 5,
         "stepMode": "absolute"
       },
@@ -8290,7 +8290,7 @@
       },
       "slider": {
         "min": 25,
-        "max": 200,
+        "max": 300,
         "step": 5,
         "stepMode": "absolute"
       },

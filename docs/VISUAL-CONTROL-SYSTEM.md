@@ -5103,3 +5103,8 @@ In Consumable Effects, the top three native knobs now read WATER INSTANT STAMINA
   - The muted qualifier *OF POSSIBLE SPAWNS* (8.2 DIP) sits right-aligned under the track, 38 DIP below the row top. It is no longer squeezed between the value and the track.
   - `WorldDensityExtra` is 30 DIP, so WEAPONS is 155 DIP tall, the same height as SHUFFLE and REMOVE.
 
+## CURRENT 2026-12-24 — MAX HP / MAX STAMINA range 25–300
+
+* `health.maxHP` (CORE HEALTH) and `stamina.maxSP` (Core Stamina) now go up to **300** instead of 200. Min 25, step 5, vanilla 100 and the CFG targets (`Player.VitalParams.MaxHP` + `HealthMechanics FullHP`, `Player.VitalParams.MaxSP`) are unchanged.
+* The rulers scale from `parameter.Maximum` and `TickFrequency`, so their geometry is unchanged. Factory profiles and saved presets keep their values, since every old value is inside the new range.
+
