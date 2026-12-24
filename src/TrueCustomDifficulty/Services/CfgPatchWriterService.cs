@@ -506,7 +506,7 @@ public sealed partial class CfgPatchWriterService
         // target a root that no longer exists.
         DropBpatchesOnRemovedActors(outputRoot, documents);
 
-        var fileCount = f1BoxRemoval.FileCount + crateRemoval.FileCount + looseRemoval.FileCount + uniqueWeaponShuffle.FileCount + worldWeaponDistribution.FileCount + worldArmorRemoval.FileCount + looseArtifactFiles + looseOpticsFiles;
+        var fileCount = f1BoxRemoval.FileCount + crateRemoval.FileCount + looseRemoval.FileCount + uniqueWeaponShuffle.FileCount + worldWeaponDistribution.FileCount + worldArmorRemoval.FileCount + looseArtifactFiles + looseOpticsFiles + relocationPlanner.RemovalFiles;
         foreach (var pair in documents.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase))
         {
             if (pair.Value.IsEmpty)

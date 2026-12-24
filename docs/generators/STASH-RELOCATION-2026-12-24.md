@@ -60,3 +60,7 @@ At most one relocated item goes into each stash, across both modes (`StashReloca
 - When the parent is OFF, the child is cleared, drawn unchecked and not clickable.
 - All 12 factory profiles have both modes ON; both parent shuffles are already ON in every profile.
 
+## Fix 2026-12-24: staged-file accounting
+
+The 7 moved direct pickups (5 without DLC1) are standalone `removenode` actor files, not BPatch documents. In the first version they were missing from the writer's file count, so the build stopped with "CFG output accounting mismatch: N writer-counted files but N+7 physical staged CFG files". `StashRelocationPlanner.RemovalFiles` now counts them, and the final `fileCount` adds that number.
+

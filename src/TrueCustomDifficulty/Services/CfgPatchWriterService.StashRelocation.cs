@@ -103,6 +103,11 @@ public sealed partial class CfgPatchWriterService
         private readonly Dictionary<(string Scope, string Rank), List<StashRelocationDestination>> _free;
         private readonly Random _rng = new(RandomNumberGenerator.GetInt32(int.MaxValue));
 
+        // Standalone "<ActorSID> : removenode" files (moved direct pickups).
+        // They live outside the BPatch documents, so the final staged-file
+        // accounting must add them explicitly.
+        public int RemovalFiles { get; set; }
+
         public StashRelocationPlanner()
         {
             _free = LoadStashRelocationDestinations()
@@ -227,6 +232,7 @@ public sealed partial class CfgPatchWriterService
                 "// Attachment Shuffle / All Stashes: pickup moved into a stash: " + row.ItemSid + Environment.NewLine +
                 row.ActorSid + " : removenode" + Environment.NewLine,
                 new UTF8Encoding(false));
+            planner.RemovalFiles++;
             edits++;
             moves.Add((origin, assignments["direct|" + row.Scope + "|" + row.ActorSid]));
         }
