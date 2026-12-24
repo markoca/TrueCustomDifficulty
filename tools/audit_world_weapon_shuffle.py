@@ -51,12 +51,14 @@ assert setting['requiresToggle']=='loot.worldWeaponShuffle'
 assert setting['slider']=={'min': 0, 'max': 1, 'step': 0.05, 'stepMode': 'absolute'}
 assert 'Even at 0%' in setting['description']
 assert 'Quest, unique and NPC weapons are untouched' in setting['rationale']
-assert 'DrawText(dc, "GUNS TO FIND", new Point(left, rowTop + 2.0)' in ui
-assert 'DrawText(dc, "Density", new Point(left, rowTop + 2.0)' not in ui
+assert 'DrawText(dc, "GUNS TO FIND", new Point(left, rowTop + 4.0)' in ui
+assert 'DrawText(dc, "Density", new Point(left, rowTop' not in ui
 vm=(ROOT/'src/TrueCustomDifficulty/ViewModels/ParameterViewModel.cs').read_text(encoding='utf8')
 assert '"loot.worldWeaponDensity" => $"{CurrentNumber * 100:0.#}% of possible spawns"' in vm
 assert 'DrawRightAlignedText(dc, "OF POSSIBLE SPAWNS"' in ui
-assert 'new Point(right, rowTop + 12.0), 7.4,' in ui
+# 2026-12-24: qualifier moved under the track (more vertical room).
+assert 'new Point(right, rowTop + 38.0), 8.2,' in ui
+assert 'private const double WorldDensityExtra = 30.0;' in ui
 assert 'var value = $"{parameter.CurrentNumber * 100.0:0.#}%";' in ui
-assert 'var track = new Rect(left + 2.0, rowTop + 22.0,' in ui
+assert 'var track = new Rect(left + 2.0, rowTop + 21.0,' in ui
 print('[OK] world gun supply UI: possible-spawns wording and compact native rail retained')
