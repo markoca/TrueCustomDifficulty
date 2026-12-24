@@ -53,3 +53,10 @@ At most one relocated item goes into each stash, across both modes (`StashReloca
   - 77 blueprints, each at its own level;
   - the attachment level multiset.
 - Status: `runtime_test_required`. An in-game check is still needed that appended stash links spawn their items.
+
+## UI and profiles (2026-12-24 update)
+
+- The rows are labelled **Into All Stashes**, with the subline *random stash, same rank*. The catalog rationale, logic and interaction texts explain the difference between swapping between the original spots and moving into stashes of the same rank.
+- When the parent is OFF, the child is cleared, drawn unchecked and not clickable.
+- All 12 factory profiles have both modes ON; both parent shuffles are already ON in every profile.
+

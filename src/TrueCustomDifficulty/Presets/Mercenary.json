@@ -1507,7 +1507,7 @@
     },
     "loot.worldAttachmentShuffleAllStashes": {
       "kind": "toggle",
-      "boolean": false
+      "boolean": true
     },
     "loot.worldDetectors": {
       "kind": "toggle",
@@ -1527,7 +1527,7 @@
     },
     "loot.blueprintShuffleAllStashes": {
       "kind": "toggle",
-      "boolean": false
+      "boolean": true
     },
     "alife.humanGroupSize.newbie": {
       "kind": "slider",

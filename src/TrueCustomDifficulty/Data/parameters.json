@@ -19608,12 +19608,12 @@
       "id": "loot.worldAttachmentShuffleAllStashes",
       "tab": "loot",
       "group": "World Loot",
-      "label": "Attachments: All Stashes",
-      "description": "Move every shuffled world attachment out of its vanilla spot and into a random ordinary stash of the same level (Newbie / Experienced / Veteran / Master).",
+      "label": "Attachments Into All Stashes",
+      "description": "Instead of only swapping places with each other, every world attachment is hidden in a random ordinary stash anywhere in the Zone, always one of the same rank as the spot it came from.",
       "control": "toggle",
       "valueKind": "boolean",
       "display": {
-        "valueLabel": "Attachments: All Stashes"
+        "valueLabel": "Attachments Into All Stashes"
       },
       "vanilla": {
         "All": false
@@ -19649,9 +19649,9 @@
           "At most one relocated item per stash; blueprint and attachment relocation share the roster. Fresh layout on every Build."
         ]
       },
-      "rationale": "Attachments end up in stashes across the whole Zone instead of only their original spots. Vanilla: OFF.",
-      "logic": "OFF shuffles within the original spots. ON moves every one of them into a random stash of the same level.",
-      "interaction": "Requires SHUFFLE ATTACHMENTS. Same item count; category/tier rules of the shuffle still apply."
+      "rationale": "SHUFFLE ATTACHMENTS alone only swaps attachments between their usual spots. INTO ALL STASHES hides each one, loose ones included, in a random stash anywhere in the Zone of the same rank: Newbie stays Newbie, Master stays Master. Same count, one per stash, new layout every Build. Vanilla: OFF.",
+      "logic": "OFF: attachments swap between their own spots. ON: each one moves into a random stash of the same rank. Needs SHUFFLE ATTACHMENTS ON; turning that off clears this box.",
+      "interaction": "Only with SHUFFLE ATTACHMENTS. Category and ±1 tier rules still apply; shares the one-item-per-stash limit with Blueprints Into All Stashes."
     },
     {
       "id": "loot.worldDetectors",
@@ -19900,12 +19900,12 @@
       "id": "loot.blueprintShuffleAllStashes",
       "tab": "loot",
       "group": "World Loot",
-      "label": "Blueprints: All Stashes",
-      "description": "Move every eligible world blueprint out of its vanilla stash and into a random ordinary stash of the same level (Newbie / Experienced / Veteran / Master).",
+      "label": "Blueprints Into All Stashes",
+      "description": "Instead of only swapping places with each other, every world blueprint is hidden in a random ordinary stash anywhere in the Zone, always one of the same rank as the stash it came from.",
       "control": "toggle",
       "valueKind": "boolean",
       "display": {
-        "valueLabel": "Blueprints: All Stashes"
+        "valueLabel": "Blueprints Into All Stashes"
       },
       "vanilla": {
         "All": false
@@ -19932,9 +19932,9 @@
           "Level = native ERank of the origin blueprint stash. At most one relocated item per stash; fresh layout on every Build."
         ]
       },
-      "rationale": "Blueprints end up in stashes across the whole Zone instead of only the 77 blueprint stashes. Vanilla: OFF.",
-      "logic": "OFF swaps blueprints between their original spots. ON moves each into a random stash of the same level.",
-      "interaction": "Requires SHUFFLE BLUEPRINTS. Same blueprints, one copy each; quest blueprints stay put."
+      "rationale": "SHUFFLE BLUEPRINTS alone only swaps blueprints between their usual stashes. INTO ALL STASHES hides each one in a random stash anywhere in the Zone of the same rank, so early blueprints stay early and late ones stay late. Same 77 blueprints, one per stash, new layout every Build. Vanilla: OFF.",
+      "logic": "OFF: blueprints swap between their own stashes. ON: each one moves into a random stash of the same rank. Needs SHUFFLE BLUEPRINTS ON; turning that off clears this box.",
+      "interaction": "Only with SHUFFLE BLUEPRINTS. Shares the one-item-per-stash limit with Attachments Into All Stashes."
     },
     {
       "id": "alife.humanGroupSize.newbie",

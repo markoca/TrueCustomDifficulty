@@ -2261,8 +2261,8 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         // requiresToggle), drawn one checkbox-width indented.
         var shuffleRows = new (ParameterViewModel Parameter, string Label, double Indent)[]
         {
-            (attachments, "Attachments", 0.0), (attachmentsAll, "All Stashes", WorldDependentIndent),
-            (blueprints, "Blueprints", 0.0), (blueprintsAll, "All Stashes", WorldDependentIndent)
+            (attachments, "Attachments", 0.0), (attachmentsAll, "Into All Stashes", WorldDependentIndent),
+            (blueprints, "Blueprints", 0.0), (blueprintsAll, "Into All Stashes", WorldDependentIndent)
         };
         var removeRows = new (ParameterViewModel Parameter, string Label, double Indent)[]
         {
@@ -2300,7 +2300,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
     private const double WorldRemoveCardHeight = WorldListHeader + 4.0 * WorldListRow + 8.0;
     // SHUFFLE carries 4 rows (two toggles + their ALL STASHES modes).
     private const double WorldShuffleCardHeight = WorldRemoveCardHeight;
-    private const double WorldDependentIndent = 16.0;
+    private const double WorldDependentIndent = 12.0;
 
     private static WorldLootGeometry LayoutWorldLoot(double hostWidth)
     {
@@ -2380,12 +2380,35 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         var box = new Rect(card.Left + 11.0 + indent,
             rowTop + (WorldListRow - BooleanCheckboxChrome.Size) / 2.0,
             BooleanCheckboxChrome.Size, BooleanCheckboxChrome.Size);
-        BooleanCheckboxChrome.Draw(dc, box, parameter.CurrentBoolean,
-            enabled, hovered, panel, border, accent);
+        var dependent = indent > 0.0;
+        // A dependent mode row (ALL STASHES) is drawn unchecked and is not
+        // clickable while its parent toggle is OFF.
+        if (dependent && !enabled)
+            BooleanCheckboxChrome.Draw(dc, box, false, false, false, panel, border, accent);
+        else
+            BooleanCheckboxChrome.Draw(dc, box, parameter.CurrentBoolean,
+                enabled, hovered, panel, border, accent);
         var on = parameter.CurrentBoolean && enabled;
-        var caption = CreateText(label, 10.2, on ? text : enabled
+        var caption = CreateText(label, dependent ? 9.6 : 10.2, on ? text : enabled
                 ? CloneWithOpacity(text, 0.82) : muted,
             FontWeights.SemiBold, Math.Max(1.0, card.Right - box.Right - 18.0));
+        if (dependent)
+        {
+            // Second muted line says what the mode does: any stash, same rank.
+            var sub = CreateText(enabled ? "random stash, same rank" : "needs the box above",
+                7.4, enabled ? muted : CloneWithOpacity(muted, .65), FontWeights.SemiBold,
+                Math.Max(1.0, card.Right - box.Right - 14.0));
+            var blockTop = rowTop + (WorldListRow - caption.Height - sub.Height + 1.0) / 2.0;
+            dc.DrawText(caption, new Point(box.Right + 7.0, blockTop));
+            dc.DrawText(sub, new Point(box.Right + 7.0, blockTop + caption.Height - 1.0));
+            if (enabled)
+                AddToggleTarget(parameter, new Rect(box.Left - 3.0, rowTop,
+                    Math.Min(card.Right - box.Left - 6.0, box.Width + 14.0
+                        + Math.Max(caption.WidthIncludingTrailingWhitespace,
+                            sub.WidthIncludingTrailingWhitespace)),
+                    WorldListRow));
+            return;
+        }
         dc.DrawText(caption, new Point(box.Right + 8.0,
             rowTop + (WorldListRow - caption.Height) / 2.0));
         // Whole row (box + caption) toggles, never the full card width.

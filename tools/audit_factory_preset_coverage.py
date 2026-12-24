@@ -43,7 +43,7 @@ NEW_IDS |= {"environment.emissionFrequency", "environment.stormFrequency",
             "environment.emissionWarning", "economy.traderRestockHours"}
 # 2026-12-22: STALKERS restock split from TRADER RESTOCK (own audit_zone_timers check).
 NEW_IDS |= {"economy.stalkerRestockDays"}
-# 2026-12-24: ALL STASHES relocation modes; every factory profile keeps OFF (original spots).
+# 2026-12-24: ALL STASHES relocation modes; every factory profile ON (both parent shuffles are ON).
 NEW_IDS |= {"loot.worldAttachmentShuffleAllStashes", "loot.blueprintShuffleAllStashes"}
 STALKER_RESTOCK = json.loads((ROOT / "tools/factory_preset_stalker_restock_2026_12_22.json").read_text(encoding="utf-8"))
 
@@ -139,6 +139,8 @@ for path in presets:
     role.update(FOUR_DOMAINS["roles"][path.stem]["values"])
     role.update(dict(zip(OVERWEIGHT["ids"], OVERWEIGHT["roles"][path.stem]["ratios"])))
     role["loot.looseOpticsRemoved"] = path.stem in {"Hardcore", "Hardcore+", "Outcast"}
+    role["loot.worldAttachmentShuffleAllStashes"] = True
+    role["loot.blueprintShuffleAllStashes"] = True
     # 2026-11-18 attack-only pass: role values of removed controls (roars, growls, ...) are gone.
     role = {k: v for k, v in role.items() if k in by_id}
     for pid in NEW_IDS | set(role):

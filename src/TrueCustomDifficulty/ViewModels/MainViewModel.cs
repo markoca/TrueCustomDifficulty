@@ -10,6 +10,14 @@ namespace TrueCustomDifficulty.ViewModels;
 
 public sealed class MainViewModel : ObservableObject
 {
+    private static readonly HashSet<string> AllStashesModeIds = new(StringComparer.Ordinal)
+
+    {
+
+        "loot.worldAttachmentShuffleAllStashes", "loot.blueprintShuffleAllStashes"
+
+    };
+
     private readonly ParameterCatalog _catalog;
     private readonly PresetService _presetService = new();
     private readonly PresetDirectoryService _presetDirectoryService = new();
@@ -1480,7 +1488,14 @@ public sealed class MainViewModel : ObservableObject
                 if (dependencyChildren.TryGetValue(p.Id, out var children))
                 {
                     foreach (var child in children)
+                    {
+                        // ALL STASHES is a mode of its shuffle: parent OFF also
+                        // clears it, so it never comes back ON by surprise.
+                        if (!p.CurrentBoolean && child.IsToggle && child.CurrentBoolean
+                            && AllStashesModeIds.Contains(child.Id))
+                            child.CurrentBoolean = false;
                         child.RefreshDependencyState();
+                    }
 
                     // If the currently selected child was just hidden by its parent toggle,
                     // do not leave the rationale panel pointing at a control that no longer

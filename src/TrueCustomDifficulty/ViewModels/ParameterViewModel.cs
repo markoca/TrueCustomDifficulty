@@ -1568,9 +1568,9 @@ public sealed class ParameterViewModel : ObservableObject
             if (Id == "loot.blueprintShuffle")
                 return "Moves blueprints between their spots.";
             if (Id == "loot.worldAttachmentShuffleAllStashes")
-                return "ON moves every shuffled attachment into a random stash of the same level. OFF keeps them in their own spots.";
+                return "ON hides every attachment in a random stash of the same rank anywhere in the Zone. OFF only swaps their spots.";
             if (Id == "loot.blueprintShuffleAllStashes")
-                return "ON moves each blueprint into a random stash of the same level. OFF swaps them between blueprint stashes.";
+                return "ON hides each blueprint in a random stash of the same rank anywhere in the Zone. OFF only swaps their stashes.";
             if (Id == "combat.accumulatedDamageIncludesHealedHealth")
                 return "ON: healing restores HP, but PEAK / MIN HIT PROTECTION still count the healed damage.";
             if (IsToggle || IsChoiceSlider)

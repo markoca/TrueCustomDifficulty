@@ -4785,5 +4785,7 @@ In Consumable Effects, the top three native knobs now read WATER INSTANT STAMINA
 
 * SHUFFLE now has four 30-DIP rows: **Attachments**, then an indented **All Stashes** (`loot.worldAttachmentShuffleAllStashes`), then **Blueprints**, then an indented **All Stashes** (`loot.blueprintShuffleAllStashes`). Indented rows sit one checkbox-width (16 DIP) to the right and use the universal checkbox chrome. Each is a catalog `requiresToggle` child of the row above it, so it is disabled and muted while its parent is OFF.
 * The SHUFFLE card height matches REMOVE (`WorldShuffleCardHeight` = 155 DIP). WEAPONS keeps 139 DIP. The 1.25 : 0.8 : 1.25 split and the < 560 / < 400 DIP stacking rules are unchanged. The World Placement family has 11 live IDs.
-* Meaning: OFF = shuffle between the original spots. ON = every item moves into a random ordinary stash of the same native level. See `docs/generators/STASH-RELOCATION-2026-12-24.md`. Vanilla OFF; all 12 factory profiles keep OFF. Catalog 504 controls.
+* Meaning: OFF = shuffle between the original spots. ON = every item moves into a random ordinary stash of the same native level. See `docs/generators/STASH-RELOCATION-2026-12-24.md`. Vanilla OFF. All 12 factory profiles are ON. Catalog 504 controls.
+* Update the same day: the dependent rows read **Into All Stashes**. They use a 9.6 DIP caption plus a muted 7.4 DIP second line, *random stash, same rank*, which changes to *needs the box above* while the parent is OFF. The indent is 12 DIP.
+* While the parent is OFF, a dependent row is drawn unchecked and has no hit target. Turning the parent OFF also clears the child value (`MainViewModel.AllStashesModeIds`), so it cannot come back ON by itself.
 
