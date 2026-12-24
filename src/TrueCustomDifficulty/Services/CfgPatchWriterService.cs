@@ -346,6 +346,7 @@ public sealed partial class CfgPatchWriterService
             documents,
             writtenParameters);
         editCount += worldWeaponDistribution.EditCount;
+        editCount += WriteQuestRewardWeaponSwap(allById, documents);
 
         // Safe non-quest suits and helmets: direct world actors plus independent stash entries.
         var worldArmorRemoval = WriteWorldArmorRemovals(
