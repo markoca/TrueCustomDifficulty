@@ -184,7 +184,7 @@ internal static class Program
         {
             ("survival.hungerRate", "HungerLadder", 0.015, 0.0, 0.030, 0.001),
             ("survival.wellFedStaminaRegen", "HungerLadder", 0.20, 0.0, 0.40, 0.01),
-            ("survival.sleepinessRate", "FatigueCurve", 0.010, 0.0, 0.020, 0.001),
+            ("survival.sleepinessRate", "FatigueCurve", 0.010, 0.0, 0.050, 0.001),
             ("survival.energyDrinkFatigueRelief", "FatigueCurve", 1.0, 0.0, 2.0, 0.01)
         })
         {

@@ -4807,3 +4807,7 @@ In Consumable Effects, the top three native knobs now read WATER INSTANT STAMINA
 * Writer `WriteInvulnerable` runs after the generic edit-point loop. It overwrites the same two fields MAX HP writes, `Player.VitalParams.MaxHP` and `HealthMechanics FullHP.ConditionValue`, with 9999. Damage itself is not disabled.
 * Vanilla OFF; no factory profile uses it (all 12 profiles OFF). Catalog 505.
 
+## CURRENT 2026-12-24 — FATIGUE RATE range 0–0.050
+
+* `survival.sleepinessRate` (FATIGUE RATE ruler) now goes up to **0.050 pts/s**; it was 0.020. Vanilla 0.010, step 0.001 and the CFG target are unchanged. The ruler scales from `parameter.Maximum`.
+
