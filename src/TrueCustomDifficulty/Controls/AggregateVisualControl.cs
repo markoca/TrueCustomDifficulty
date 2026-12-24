@@ -2230,10 +2230,13 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         var artifacts = P("loot.looseArtifactsRemoved");
         var optics = P("loot.looseOpticsRemoved");
         var blueprints = P("loot.blueprintShuffle");
+        var attachmentsAll = P("loot.worldAttachmentShuffleAllStashes");
+        var blueprintsAll = P("loot.blueprintShuffleAllStashes");
         DrawHeader(dc, "WORLD ITEM SPAWNS", "", text, muted, accent);
         if (uniqueWeapons is null || weapons is null || density is null || attachments is null
             || detectors is null || armor is null || artifacts is null
-            || optics is null || blueprints is null)
+            || optics is null || blueprints is null
+            || attachmentsAll is null || blueprintsAll is null)
         {
             DrawCenteredText(dc, "World placement data unavailable.",
                 new Point(ActualWidth / 2.0, 125.0),
@@ -2254,14 +2257,17 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         DrawWorldCheckRow(dc, uniqueWeapons, "Shuffle Unique", weaponCard,
             weaponRows[2] + WorldDensityExtra, text, muted, border, accent, panel);
 
-        var shuffleRows = new (ParameterViewModel Parameter, string Label)[]
+        // ALL STASHES rows are dependent modes of the row above (catalog
+        // requiresToggle), drawn one checkbox-width indented.
+        var shuffleRows = new (ParameterViewModel Parameter, string Label, double Indent)[]
         {
-            (attachments, "Attachments"), (blueprints, "Blueprints")
+            (attachments, "Attachments", 0.0), (attachmentsAll, "All Stashes", WorldDependentIndent),
+            (blueprints, "Blueprints", 0.0), (blueprintsAll, "All Stashes", WorldDependentIndent)
         };
-        var removeRows = new (ParameterViewModel Parameter, string Label)[]
+        var removeRows = new (ParameterViewModel Parameter, string Label, double Indent)[]
         {
-            (detectors, "Loose Detectors"), (armor, "Loose Armor"),
-            (artifacts, "Loose Artifacts"), (optics, "Loose Binoculars / NVGs")
+            (detectors, "Loose Detectors", 0.0), (armor, "Loose Armor", 0.0),
+            (artifacts, "Loose Artifacts", 0.0), (optics, "Loose Binoculars / NVGs", 0.0)
         };
         DrawWorldToggleListCard(dc, layout.Shuffle, "SHUFFLE", shuffleRows,
             text, muted, border, accent, panel);
@@ -2273,14 +2279,14 @@ public sealed partial class AggregateVisualControl : FrameworkElement
     // spread evenly instead of leaving an empty card bottom.
     private void DrawWorldToggleListCard(
         DrawingContext dc, Rect card, string title,
-        (ParameterViewModel Parameter, string Label)[] rows,
+        (ParameterViewModel Parameter, string Label, double Indent)[] rows,
         Brush text, Brush muted, Brush border, Brush accent, Brush panel)
     {
         DrawWorldListCard(dc, card, title, text, muted, border, panel);
         var tops = WorldListRowTops(card, rows.Length);
         for (var i = 0; i < rows.Length; i++)
             DrawWorldCheckRow(dc, rows[i].Parameter, rows[i].Label, card, tops[i],
-                text, muted, border, accent, panel);
+                text, muted, border, accent, panel, rows[i].Indent);
     }
 
     private readonly record struct WorldLootGeometry(
@@ -2292,6 +2298,9 @@ public sealed partial class AggregateVisualControl : FrameworkElement
     private const double WorldListCardHeight =
         WorldListHeader + 3.0 * WorldListRow + WorldDensityExtra + 8.0;
     private const double WorldRemoveCardHeight = WorldListHeader + 4.0 * WorldListRow + 8.0;
+    // SHUFFLE carries 4 rows (two toggles + their ALL STASHES modes).
+    private const double WorldShuffleCardHeight = WorldRemoveCardHeight;
+    private const double WorldDependentIndent = 16.0;
 
     private static WorldLootGeometry LayoutWorldLoot(double hostWidth)
     {
@@ -2306,7 +2315,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         if (content < 400.0)
         {
             var weapons = new Rect(left, top, content, WorldListCardHeight);
-            var shuffle = new Rect(left, weapons.Bottom + gap, content, WorldListCardHeight);
+            var shuffle = new Rect(left, weapons.Bottom + gap, content, WorldShuffleCardHeight);
             var remove = new Rect(left, shuffle.Bottom + gap, content, WorldRemoveCardHeight);
             return new WorldLootGeometry(weapons, shuffle, remove, remove.Bottom + 14.0);
         }
@@ -2317,7 +2326,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         {
             var unit = (content - 2.0 * gap) / 3.3;
             var weapons = new Rect(left, top, unit * 1.25, WorldListCardHeight);
-            var shuffle = new Rect(weapons.Right + gap, top, unit * 0.8, WorldListCardHeight);
+            var shuffle = new Rect(weapons.Right + gap, top, unit * 0.8, WorldShuffleCardHeight);
             var remove = new Rect(shuffle.Right + gap, top, unit * 1.25, WorldRemoveCardHeight);
             return new WorldLootGeometry(weapons, shuffle, remove,
                 Math.Max(weapons.Bottom, remove.Bottom) + 14.0);
@@ -2328,7 +2337,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         var half = (content - gap) / 2.0;
         var lower = stacked.Bottom + gap;
         return new WorldLootGeometry(stacked,
-            new Rect(left, lower, half, WorldListCardHeight),
+            new Rect(left, lower, half, WorldShuffleCardHeight),
             new Rect(left + half + gap, lower, half, WorldRemoveCardHeight),
             lower + WorldRemoveCardHeight + 14.0);
     }
@@ -2362,12 +2371,13 @@ public sealed partial class AggregateVisualControl : FrameworkElement
 
     private void DrawWorldCheckRow(
         DrawingContext dc, ParameterViewModel parameter, string label, Rect card,
-        double rowTop, Brush text, Brush muted, Brush border, Brush accent, Brush panel)
+        double rowTop, Brush text, Brush muted, Brush border, Brush accent, Brush panel,
+        double indent = 0.0)
     {
         var enabled = parameter.IsControlEnabled;
         var hovered = enabled && _hoverTarget?.Kind == HitKind.Toggle
             && ReferenceEquals(_hoverTarget.Parameter, parameter);
-        var box = new Rect(card.Left + 11.0,
+        var box = new Rect(card.Left + 11.0 + indent,
             rowTop + (WorldListRow - BooleanCheckboxChrome.Size) / 2.0,
             BooleanCheckboxChrome.Size, BooleanCheckboxChrome.Size);
         BooleanCheckboxChrome.Draw(dc, box, parameter.CurrentBoolean,
@@ -8605,7 +8615,9 @@ public sealed partial class AggregateVisualControl : FrameworkElement
                 "loot.worldArmorRemoved",
                 "loot.looseArtifactsRemoved",
                 "loot.looseOpticsRemoved",
-                "loot.blueprintShuffle"
+                "loot.blueprintShuffle",
+                "loot.worldAttachmentShuffleAllStashes",
+                "loot.blueprintShuffleAllStashes"
             },
             "StashContentMix" => new[]
             {

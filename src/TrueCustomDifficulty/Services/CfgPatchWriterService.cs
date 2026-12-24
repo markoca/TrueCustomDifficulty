@@ -366,12 +366,17 @@ public sealed partial class CfgPatchWriterService
         editCount += WriteStashAuthoredWeaponRemovals(allById, documents);
         editCount += WriteStashGearCoverage(allById, hasDlc1, documents);
 
+        // ALL STASHES relocation appends links after Extra Stash Gear (above)
+        // and shares one destination roster: at most one moved item per stash.
+        var relocationPlanner = new StashRelocationPlanner();
         editCount += WriteWorldAttachmentShuffle(
             modifiedById,
             allById,
             hasDlc1,
+            outputRoot,
             documents,
-            writtenParameters);
+            writtenParameters,
+            relocationPlanner);
 
         editCount += WriteWorldDetectorSpawns(
             modifiedById,
@@ -384,7 +389,8 @@ public sealed partial class CfgPatchWriterService
             modifiedById,
             allById,
             documents,
-            writtenParameters);
+            writtenParameters,
+            relocationPlanner);
 
         editCount += WriteTraderMinBuyCondition(
             modifiedById,
@@ -457,6 +463,18 @@ public sealed partial class CfgPatchWriterService
             dormantSavedOnly.UnionWith(TraderSellsPolicy.Dlc1OnlyParameterIds);
         // TECHNICIAN stock is not edited: old preset values stay saved only.
         dormantSavedOnly.UnionWith(TraderSellsPolicy.ParameterIds.Except(TraderSellsPolicy.EditableParameterIds));
+
+        // ALL STASHES is a mode of its parent shuffle: with the parent OFF the
+        // stored choice is dormant, not a writer failure.
+        foreach (var (child, parentId) in new[]
+                 {
+                     (AttachmentAllStashesId, "loot.worldAttachmentShuffle"),
+                     (BlueprintAllStashesId, "loot.blueprintShuffle")
+                 })
+        {
+            if (!allById.TryGetValue(parentId, out var parentToggle) || !parentToggle.CurrentBoolean)
+                dormantSavedOnly.Add(child);
+        }
 
         var missing = modifiedSupported
             .Where(id => !writtenParameters.Contains(id) && !dormantSavedOnly.Contains(id))
@@ -546,12 +564,14 @@ public sealed partial class CfgPatchWriterService
         supported.Add("loot.worldWeaponShuffle");
         supported.Add("loot.worldWeaponDensity");
         supported.Add("loot.worldAttachmentShuffle");
+        supported.Add(AttachmentAllStashesId);
         supported.Add("loot.worldDetectors");
         supported.Add("loot.worldArmorRemoved");
         supported.Add(LooseArtifactsRemovedId);
         supported.Add(LooseOpticsRemovedId);
         supported.Add("loot.worldF1GrenadeBoxes");
         supported.Add("loot.blueprintShuffle");
+        supported.Add(BlueprintAllStashesId);
         supported.Add("loot.looseWorldLootRemoved");
         supported.Add(NpcSupplyReductionId);
         // Runtime source-backed OFF switch: explicit empty CorpseSmartLoot subtree
@@ -2737,8 +2757,10 @@ public sealed partial class CfgPatchWriterService
         IReadOnlyDictionary<string, ParameterViewModel> modifiedById,
         IReadOnlyDictionary<string, ParameterViewModel> allById,
         bool hasDlc1,
+        string outputRoot,
         IDictionary<string, PatchDocument> documents,
-        ISet<string> writtenParameters)
+        ISet<string> writtenParameters,
+        StashRelocationPlanner relocationPlanner)
     {
         const string parameterId = "loot.worldAttachmentShuffle";
         if (!modifiedById.ContainsKey(parameterId))
@@ -2750,6 +2772,7 @@ public sealed partial class CfgPatchWriterService
         writtenParameters.Add(parameterId);
         if (!parameter.CurrentBoolean)
             return 0; // Vanilla: no attachment placement patch.
+        var relocate = IsRelocationEnabled(allById, AttachmentAllStashesId, writtenParameters);
 
         var pool = LoadWorldAttachmentPool().ToDictionary(x => x.ItemSid, StringComparer.Ordinal);
         if (pool.Count != 39)
@@ -2942,6 +2965,10 @@ public sealed partial class CfgPatchWriterService
         {
             throw new InvalidDataException("World attachment shuffle did not preserve the exact source-item multiset.");
         }
+
+        if (relocate)
+            return WriteAttachmentRelocation(assignments, generator, direct,
+                hasDlc1, outputRoot, documents, relocationPlanner);
 
         var edits = 0;
 
@@ -3197,7 +3224,8 @@ public sealed partial class CfgPatchWriterService
         IReadOnlyDictionary<string, ParameterViewModel> modifiedById,
         IReadOnlyDictionary<string, ParameterViewModel> allById,
         IDictionary<string, PatchDocument> documents,
-        ISet<string> writtenParameters)
+        ISet<string> writtenParameters,
+        StashRelocationPlanner relocationPlanner)
     {
         const string toggleId = "loot.blueprintShuffle";
         if (!modifiedById.ContainsKey(toggleId))
@@ -3215,6 +3243,8 @@ public sealed partial class CfgPatchWriterService
             .ToList();
         if (slots.Count < 2)
             return 0;
+        if (IsRelocationEnabled(allById, BlueprintAllStashesId, writtenParameters))
+            return WriteBlueprintRelocation(slots, documents, relocationPlanner);
 
         // Fresh non-deterministic build-time derangement:
         // every included blueprint remains present exactly once, and none stays
@@ -4026,6 +4056,8 @@ public sealed partial class CfgPatchWriterService
             }
             return node;
         }
+
+        public bool HasChild(string name) => _children.ContainsKey(name);
 
         public void SetAssignment(string key, string value)
         {

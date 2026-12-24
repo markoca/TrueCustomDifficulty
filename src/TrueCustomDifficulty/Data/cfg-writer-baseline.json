@@ -1,7 +1,7 @@
 {
   "writerBaselineVersion": 1,
   "gameVersion": "2.1",
-  "supportedParameterCount": 502,
+  "supportedParameterCount": 504,
   "deferredParameterIds": [],
   "editPoints": [
     {
@@ -50416,6 +50416,19 @@
     "blueprintShuffle": {
       "parameterId": "loot.blueprintShuffle",
       "manifestResource": "TrueCustomDifficulty.Data.blueprint-shuffle-manifest.csv"
+    },
+    "stashRelocation": {
+      "note": "ALL STASHES modes of Attachment / Blueprint Shuffle (2026-12-24). Origins are neutralised; each item is linked into one random ordinary single-rank stash of the same native level, after Extra Stash Gear. Written by WriteAttachmentRelocation / WriteBlueprintRelocation; manifests built by tools/build_stash_relocation_manifests.py.",
+      "parameterIds": [
+        "loot.worldAttachmentShuffleAllStashes",
+        "loot.blueprintShuffleAllStashes"
+      ],
+      "destinationResource": "TrueCustomDifficulty.Data.stash-relocation-destinations.csv",
+      "attachmentResource": "TrueCustomDifficulty.Data.attachment-relocation-manifest.csv",
+      "blueprintResource": "TrueCustomDifficulty.Data.blueprint-relocation-manifest.csv",
+      "expectedDestinations": 820,
+      "expectedAttachments": 67,
+      "expectedBlueprints": 77
     },
     "traderMinBuyCondition": {
       "parameterId": "economy.traderMinBuyCondition",

@@ -5088,3 +5088,10 @@ In Consumable Effects, the top three native knobs now read WATER INSTANT STAMINA
 
 * The TRADER RESTOCK board (EXPENSES, under SERVICE PRICES) now holds two stacked economy cards in the standard card geometry: **NAMED TRADERS** (`economy.traderRestockHours`, 1–48 h, vanilla 8 h, `TradeRegenHoursPassed8`) and **STALKERS** (`economy.stalkerRestockDays`, 1–30 days, vanilla 7 days, `TradeRegenDaysPassed7`). The derived "STALKERS YOU TRADE WITH: EVERY N DAYS" line is gone.
 * Reason: the stalker days used to follow the hours ratio (7 × h / 8), so 32 h meant 28 days for stalker traders. They are independent now. Board height 48 + 2 × 80 + 14 + 12 DIP; width unchanged.
+
+## CURRENT 2026-12-24 — WORLD ITEM SPAWNS > SHUFFLE: ALL STASHES modes
+
+* SHUFFLE now has four 30-DIP rows: **Attachments**, then an indented **All Stashes** (`loot.worldAttachmentShuffleAllStashes`), then **Blueprints**, then an indented **All Stashes** (`loot.blueprintShuffleAllStashes`). Indented rows sit one checkbox-width (16 DIP) to the right and use the universal checkbox chrome. Each is a catalog `requiresToggle` child of the row above it, so it is disabled and muted while its parent is OFF.
+* The SHUFFLE card height matches REMOVE (`WorldShuffleCardHeight` = 155 DIP). WEAPONS keeps 139 DIP. The 1.25 : 0.8 : 1.25 split and the < 560 / < 400 DIP stacking rules are unchanged. The World Placement family has 11 live IDs.
+* Meaning: OFF = shuffle between the original spots. ON = every item moves into a random ordinary stash of the same native level. See `docs/generators/STASH-RELOCATION-2026-12-24.md`. Vanilla OFF; all 12 factory profiles keep OFF. Catalog 504 controls.
+

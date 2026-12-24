@@ -84,3 +84,7 @@ The shuffle intentionally excludes:
 The source and consumer boundary is exact. An in-game smoke test is still required to prove that all 77 generated blueprint substitutions load and unlock normally after repackaging.
 
 Until that smoke test is completed, support status remains `runtime_test_required`.
+
+## 2026-12-24 — ALL STASHES mode
+
+With `loot.blueprintShuffleAllStashes` ON, the derangement is skipped. Each of the 77 `Stash_Blueprint_*` generators instead moves to one random ordinary stash of its origin level, and the origin link points at a `Chance = 0` clone. See `STASH-RELOCATION-2026-12-24.md`.

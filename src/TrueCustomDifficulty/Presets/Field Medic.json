@@ -1503,6 +1503,10 @@
       "kind": "toggle",
       "boolean": true
     },
+    "loot.worldAttachmentShuffleAllStashes": {
+      "kind": "toggle",
+      "boolean": false
+    },
     "loot.worldDetectors": {
       "kind": "toggle",
       "boolean": true
@@ -1518,6 +1522,10 @@
     "loot.blueprintShuffle": {
       "kind": "toggle",
       "boolean": true
+    },
+    "loot.blueprintShuffleAllStashes": {
+      "kind": "toggle",
+      "boolean": false
     },
     "alife.humanGroupSize.newbie": {
       "kind": "slider",

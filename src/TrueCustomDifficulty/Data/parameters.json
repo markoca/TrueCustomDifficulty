@@ -19605,6 +19605,55 @@
       "interaction": "Separate from the weapon and blueprint shuffles."
     },
     {
+      "id": "loot.worldAttachmentShuffleAllStashes",
+      "tab": "loot",
+      "group": "World Loot",
+      "label": "Attachments: All Stashes",
+      "description": "Move every shuffled world attachment out of its vanilla spot and into a random ordinary stash of the same level (Newbie / Experienced / Veteran / Master).",
+      "control": "toggle",
+      "valueKind": "boolean",
+      "display": {
+        "valueLabel": "Attachments: All Stashes"
+      },
+      "vanilla": {
+        "All": false
+      },
+      "default": {
+        "mode": "fixedVanilla"
+      },
+      "requiresToggle": "loot.worldAttachmentShuffle",
+      "targets": [
+        {
+          "scope": "baseGame",
+          "file": "GameData/SpawnActorPrototypes.cfg",
+          "prototype": "712 single-rank ordinary stashes",
+          "path": "ItemGeneratorSettings/[0]/ItemGenerators/[next free]",
+          "operation": "rankMatchedStashRelocation"
+        },
+        {
+          "scope": "dlc1",
+          "file": "DLCGameData/DLC1/SpawnActorPrototypes.cfg",
+          "prototype": "108 single-rank DLC1 ordinary stashes",
+          "path": "ItemGeneratorSettings/[0]/ItemGenerators/[next free]",
+          "operation": "rankMatchedStashRelocation"
+        }
+      ],
+      "support": {
+        "status": "runtime_test_required",
+        "notes": [
+          "Only works while SHUFFLE ATTACHMENTS is ON; OFF keeps the shuffle inside the original spots.",
+          "All 67 audited attachment instances (60 generator entries + 7 loose pickups; 62 without DLC1) leave their vanilla spot.",
+          "Generator origins keep their TCD clone, whose audited entry rolls nothing (Chance 0, or native Empty in a weighted list); loose pickups are removed.",
+          "Each item becomes one private TCD_AttachMove generator with its native chance, linked into one random ordinary stash.",
+          "Level = native ERank of the origin stash branch; loose pickups and multi-rank origins use the dominant stash rank of their map region.",
+          "At most one relocated item per stash; blueprint and attachment relocation share the roster. Fresh layout on every Build."
+        ]
+      },
+      "rationale": "Attachments end up in stashes across the whole Zone instead of only their original spots. Vanilla: OFF.",
+      "logic": "OFF shuffles within the original spots. ON moves every one of them into a random stash of the same level.",
+      "interaction": "Requires SHUFFLE ATTACHMENTS. Same item count; category/tier rules of the shuffle still apply."
+    },
+    {
       "id": "loot.worldDetectors",
       "tab": "loot",
       "group": "World Loot",
@@ -19846,6 +19895,46 @@
       "rationale": "Mixes up where blueprints are found, every time you build. Vanilla: OFF. Same blueprints, same number of spots; quest blueprints stay put.",
       "logic": "OFF keeps vanilla blueprint locations. ON reshuffles the supported world blueprints so each build gives you a fresh layout with no duplicates.",
       "interaction": "Quest blueprints and the total blueprint count stay vanilla."
+    },
+    {
+      "id": "loot.blueprintShuffleAllStashes",
+      "tab": "loot",
+      "group": "World Loot",
+      "label": "Blueprints: All Stashes",
+      "description": "Move every eligible world blueprint out of its vanilla stash and into a random ordinary stash of the same level (Newbie / Experienced / Veteran / Master).",
+      "control": "toggle",
+      "valueKind": "boolean",
+      "display": {
+        "valueLabel": "Blueprints: All Stashes"
+      },
+      "vanilla": {
+        "All": false
+      },
+      "default": {
+        "mode": "fixedVanilla"
+      },
+      "requiresToggle": "loot.blueprintShuffle",
+      "targets": [
+        {
+          "scope": "baseGame",
+          "file": "GameData/SpawnActorPrototypes.cfg",
+          "prototype": "77 Stash_Blueprint generators -> 712 single-rank ordinary stashes",
+          "path": "ItemGeneratorSettings/[0]/ItemGenerators/[next free]",
+          "operation": "rankMatchedStashRelocation"
+        }
+      ],
+      "support": {
+        "status": "runtime_test_required",
+        "notes": [
+          "Only works while SHUFFLE BLUEPRINTS is ON; OFF keeps the one-to-one derangement between the 77 original spots.",
+          "Each blueprint keeps its own vanilla Stash_Blueprint generator, so no blueprint changes level.",
+          "The origin link points at a private TCD_BlueprintMoved clone with Chance 0.",
+          "Level = native ERank of the origin blueprint stash. At most one relocated item per stash; fresh layout on every Build."
+        ]
+      },
+      "rationale": "Blueprints end up in stashes across the whole Zone instead of only the 77 blueprint stashes. Vanilla: OFF.",
+      "logic": "OFF swaps blueprints between their original spots. ON moves each into a random stash of the same level.",
+      "interaction": "Requires SHUFFLE BLUEPRINTS. Same blueprints, one copy each; quest blueprints stay put."
     },
     {
       "id": "alife.humanGroupSize.newbie",

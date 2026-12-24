@@ -43,6 +43,8 @@ NEW_IDS |= {"environment.emissionFrequency", "environment.stormFrequency",
             "environment.emissionWarning", "economy.traderRestockHours"}
 # 2026-12-22: STALKERS restock split from TRADER RESTOCK (own audit_zone_timers check).
 NEW_IDS |= {"economy.stalkerRestockDays"}
+# 2026-12-24: ALL STASHES relocation modes; every factory profile keeps OFF (original spots).
+NEW_IDS |= {"loot.worldAttachmentShuffleAllStashes", "loot.blueprintShuffleAllStashes"}
 STALKER_RESTOCK = json.loads((ROOT / "tools/factory_preset_stalker_restock_2026_12_22.json").read_text(encoding="utf-8"))
 
 # 2026-11-18: SUMMON RATE role values (absent = vanilla 1×).

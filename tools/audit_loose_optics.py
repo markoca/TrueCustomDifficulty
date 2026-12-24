@@ -61,7 +61,7 @@ assert "looseOpticsFiles" in writer and "+ looseOpticsFiles;" in writer
 assert "rows.Count != 17" in part and ": removenode" in part
 assert "IsScopeApplicable" in part
 assert "Data\\loose-optics-direct-manifest.csv" in csproj
-assert '(optics, "Loose Binoculars / NVGs")' in ui
+assert '(optics, "Loose Binoculars / NVGs", 0.0)' in ui
 assert "if (content >= 560.0)" in ui
 assert "if (content < 400.0)" in ui  # fully stacked at extra-narrow widths
 assert "unit * 1.25, WorldRemoveCardHeight" in ui  # enough space for the full label

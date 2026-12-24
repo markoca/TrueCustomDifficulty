@@ -68,6 +68,8 @@ internal static partial class Program
             // two enabled shuffles emit non-overlapping patches together.
             foreach (var dlc in new[] { false, true })
                 Case("Veteran",dlc,true,0.5,true,false,false,"weapons-and-attachments");
+            foreach (var dlc in new[] { false, true })
+                RelocationCase(dlc);
             Case("Veteran",false,false,null,false,false,false,"unique-only",unique:true);
             Case("Veteran",true,false,null,false,false,false,"unique-with-dlc",unique:true);
             Case("Veteran",false,true,0.5,false,false,false,"unique-and-regular",unique:true);
@@ -169,12 +171,22 @@ internal static partial class Program
             "loot.looseUniqueWeaponShuffle", "loot.worldAttachmentShuffle",
             "loot.worldDetectors", "loot.worldArmorRemoved", "loot.looseArtifactsRemoved",
             "loot.looseOpticsRemoved",
-            "loot.blueprintShuffle"
+            "loot.blueprintShuffle",
+            "loot.worldAttachmentShuffleAllStashes",
+            "loot.blueprintShuffleAllStashes"
         };
         var placement = vm.AllParameters.Where(p=>p.VisualAggregateFamily=="WorldLootLayout").ToList();
-        Check(placement.Count==9 &&
+        Check(placement.Count==11 &&
             placementIds.All(id=>placement.Count(p=>p.Id==id)==1),
-            "World Placement must materialize exactly nine live aggregate-backed controls");
+            "World Placement must materialize exactly eleven live aggregate-backed controls");
+        foreach(var (child,parent) in new[]{
+            ("loot.worldAttachmentShuffleAllStashes","loot.worldAttachmentShuffle"),
+            ("loot.blueprintShuffleAllStashes","loot.blueprintShuffle")})
+        {
+            var c=vm.AllParameters.Single(p=>p.Id==child);
+            Check(c.IsToggle && c.Definition.RequiresToggle==parent && !c.IsControlEnabled,
+                "ALL STASHES must be a dependent toggle of "+parent);
+        }
         Check(placement.Count(p=>p.IsVisualAggregateAnchor && p.IsControlVisible)==1 &&
             placement.Single(p=>p.IsVisualAggregateAnchor).Id=="loot.worldWeaponShuffle" &&
             placement.Single(p=>p.Id=="loot.looseUniqueWeaponShuffle").IsToggle,
@@ -186,9 +198,9 @@ internal static partial class Program
         var field=typeof(TrueCustomDifficulty.Controls.AggregateVisualControl).GetField(
             "_parameters",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
         var bound=field?.GetValue(board) as Dictionary<string,ParameterViewModel>;
-        Check(bound is not null && bound.Count==9 &&
+        Check(bound is not null && bound.Count==11 &&
             placementIds.All(id=>bound.ContainsKey(id)),
-            "World Placement visual must bind all nine settings and never show data unavailable");
+            "World Placement visual must bind all eleven settings and never show data unavailable");
         Check(ids.Where(id=>id!="loot.worldWeaponDensity").All(id=>
             vm.AllParameters.Single(p=>p.Id==id).IsToggle),
             "All world placement toggles must remain booleans");
@@ -268,6 +280,87 @@ internal static partial class Program
             Console.WriteLine("PASS "+difficulty+" "+label+(dlc?" +DLC1":" BASE")
                 +" ("+documents.Count+" CFG files, "+actualFields.Count+" fields, "+
                 actualRemoved.Count+" removals)");
+            Passed++;
+        }
+        finally{if(Keep is null && Directory.Exists(root))Directory.Delete(root,true);}
+    }
+
+    // ALL STASHES: every audited origin is neutralised and every item lands in
+    // exactly one ordinary single-rank stash of the origin level, one per stash.
+    private static void RelocationCase(bool dlc)
+    {
+        var label="relocation"+(dlc?"-dlc":"-base");
+        var root=Path.Combine(Keep??Path.GetTempPath(),"TCD_World_Placement",Passed+"-"+label);
+        try
+        {
+            var vm=new MainViewModel(Catalog){SelectedReferenceDifficulty="Veteran"};
+            foreach(var id in new[]{"loot.worldAttachmentShuffle","loot.worldAttachmentShuffleAllStashes",
+                "loot.blueprintShuffle","loot.blueprintShuffleAllStashes"})
+            {
+                var p=vm.AllParameters.Single(x=>x.Id==id);
+                p.CurrentBoolean=true;
+                Check(p.IsControlEnabled && p.IsValueModifiedFromReference(),label+": unable to enable "+id);
+            }
+            var result=new CfgPatchWriterService().Write(vm,Catalog,
+                dlc?new GameInstallInfo{HasDlc1=true}:null,root);
+            var docs=ReadOutput(root);
+            Check(result.ParameterCount==4,label+": wrong parameter count");
+            var dest=Csv("stash-relocation-destinations.csv",7).ToDictionary(r=>r[2],StringComparer.Ordinal);
+            var att=Csv("attachment-relocation-manifest.csv",13).Where(r=>dlc||r[1]=="base").ToList();
+            var bp=Csv("blueprint-relocation-manifest.csv",6);
+            var gens=docs["GameData/ItemGeneratorPrototypes.cfg"];
+
+            // Origins.
+            foreach(var r in att.Where(r=>r[0]=="generator"))
+            {
+                var key=r[3]+"/"+r[4]+(r[7]=="weight"?"/ItemPrototypeSID":"/Chance");
+                Check(gens.Field(key)==(r[7]=="weight"?"Empty":"0"),label+": origin not neutralised "+key);
+            }
+            foreach(var r in att.Where(r=>r[0]=="direct"))
+            {
+                var src=r[1]=="base"?"GameData/SpawnActorPrototypes.cfg":"DLCGameData/DLC1/SpawnActorPrototypes.cfg";
+                var file=ActorFile(src,"WorldMap_WP",r[2]);
+                Check(docs.TryGetValue(file,out var d)&&d.Removed.Contains(r[2]),label+": direct pickup kept "+r[2]);
+            }
+            foreach(var r in bp)
+            {
+                var clone="TCD_BlueprintMoved_"+r[1];
+                Check(gens.References.ContainsKey(clone)&&gens.Field(clone+"/ItemGenerator/[0]/PossibleItems/[0]/Chance")=="0",
+                    label+": blueprint clone missing "+clone);
+                foreach(var link in r[3].Split(';'))
+                    Check(docs["GameData/SpawnActorPrototypes.cfg"].Field(r[2]+"/"+link+"/PrototypeSID")==clone,
+                        label+": blueprint origin link not redirected "+r[0]);
+            }
+
+            // Destinations: appended links on ordinary stashes only, one per stash, same level.
+            var links=new List<(string Actor,string Sid)>();
+            foreach(var (_,doc) in docs.Where(x=>x.Key.EndsWith("SpawnActorPrototypes.cfg",StringComparison.Ordinal)))
+                foreach(var (path,value) in doc.Fields)
+                {
+                    var m=Regex.Match(path,@"^(?<a>[0-9A-F]{32})/ItemGeneratorSettings/\[0\]/ItemGenerators/\[(?<i>\d+)\]/PrototypeSID$");
+                    if(!m.Success||!dest.TryGetValue(m.Groups["a"].Value,out var d))continue;
+                    if(!(value.StartsWith("TCD_AttachMove_",StringComparison.Ordinal)||value.StartsWith("Stash_Blueprint_",StringComparison.Ordinal)))continue;
+                    Check(int.Parse(m.Groups["i"].Value)>=int.Parse(d[5]),label+": relocation overwrote an authored generator "+path);
+                    links.Add((m.Groups["a"].Value,value));
+                }
+            Check(links.Count==att.Count+bp.Count,label+": relocated link count "+links.Count);
+            Check(links.Select(x=>x.Actor).Distinct(StringComparer.Ordinal).Count()==links.Count,
+                label+": more than one relocated item in one stash");
+            var bpLevel=bp.ToDictionary(r=>r[0],r=>r[4],StringComparer.Ordinal);
+            foreach(var (actor,sid) in links.Where(x=>x.Sid.StartsWith("Stash_Blueprint_",StringComparison.Ordinal)))
+                Check(dest[actor][0]=="base"&&dest[actor][3]==bpLevel[sid],label+": blueprint changed level "+sid);
+            Check(links.Count(x=>x.Sid.StartsWith("Stash_Blueprint_",StringComparison.Ordinal))==77,
+                label+": blueprint lost or duplicated");
+            var moved=links.Where(x=>x.Sid.StartsWith("TCD_AttachMove_",StringComparison.Ordinal)).ToList();
+            var levels=moved.Select(x=>dest[x.Actor][0]+dest[x.Actor][3]).OrderBy(x=>x,StringComparer.Ordinal);
+            Check(levels.SequenceEqual(att.Select(r=>r[1]+r[11]).OrderBy(x=>x,StringComparer.Ordinal)),
+                label+": attachment level multiset drifted");
+            foreach(var (_,sid) in moved)
+                Check(gens.References.ContainsKey(sid)
+                    && gens.Field(sid+"/ItemGenerator/[0]/Category")=="EItemGenerationCategory::Attach"
+                    && gens.Field(sid+"/ItemGenerator/[0]/PossibleItems/[0]/ItemPrototypeSID") is { Length: >0 },
+                    label+": relocated attachment generator incomplete "+sid);
+            Console.WriteLine("PASS Veteran "+label+" ("+links.Count+" relocated items)");
             Passed++;
         }
         finally{if(Keep is null && Directory.Exists(root))Directory.Delete(root,true);}

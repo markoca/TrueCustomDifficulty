@@ -700,6 +700,8 @@ public sealed class ParameterViewModel : ObservableObject
         ["loot.looseArtifactsRemoved"] = "WorldLootLayout",
         ["loot.looseOpticsRemoved"] = "WorldLootLayout",
         ["loot.blueprintShuffle"] = "WorldLootLayout",
+        ["loot.worldAttachmentShuffleAllStashes"] = "WorldLootLayout",
+        ["loot.blueprintShuffleAllStashes"] = "WorldLootLayout",
 
         ["loot.genericStashReduction"] = "StashContentMix",
         ["loot.blueBoxSupplyReduction"] = "StashContentMix",
@@ -1565,6 +1567,10 @@ public sealed class ParameterViewModel : ObservableObject
                 return "ON removes 12 loose binoculars and 3 NVG (+1 of each with DLC1). NPC gear and traders stay.";
             if (Id == "loot.blueprintShuffle")
                 return "Moves blueprints between their spots.";
+            if (Id == "loot.worldAttachmentShuffleAllStashes")
+                return "ON moves every shuffled attachment into a random stash of the same level. OFF keeps them in their own spots.";
+            if (Id == "loot.blueprintShuffleAllStashes")
+                return "ON moves each blueprint into a random stash of the same level. OFF swaps them between blueprint stashes.";
             if (Id == "combat.accumulatedDamageIncludesHealedHealth")
                 return "ON: healing restores HP, but PEAK / MIN HIT PROTECTION still count the healed damage.";
             if (IsToggle || IsChoiceSlider)

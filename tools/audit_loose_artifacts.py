@@ -58,7 +58,7 @@ check("WriteLooseArtifactRemovals(" in writer and "supported.Add(LooseArtifactsR
 check("rows.Count != 5" in part and ": removenode" in part and "IsScopeApplicable" in part,
       "writer: inventory guard, removenode, DLC scope")
 ui = (APP / "Controls/AggregateVisualControl.cs").read_text(encoding="utf-8")
-check('(artifacts, "Loose Artifacts")' in ui, "REMOVE card row")
+check('(artifacts, "Loose Artifacts", 0.0)' in ui, "REMOVE card row")
 pvm = (APP / "ViewModels/ParameterViewModel.cs").read_text(encoding="utf-8")
 check(f'["{PID}"] = "WorldLootLayout"' in pvm, "family map")
 

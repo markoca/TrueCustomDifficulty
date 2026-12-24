@@ -54,6 +54,9 @@
     <EmbeddedResource Include="Data\world-weapon-direct-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-weapon-direct-manifest.csv" />
     <EmbeddedResource Include="Data\world-attachment-shuffle-pool.csv" LogicalName="TrueCustomDifficulty.Data.world-attachment-shuffle-pool.csv" />
     <EmbeddedResource Include="Data\world-attachment-direct-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-attachment-direct-manifest.csv" />
+    <EmbeddedResource Include="Data\stash-relocation-destinations.csv" LogicalName="TrueCustomDifficulty.Data.stash-relocation-destinations.csv" />
+    <EmbeddedResource Include="Data\attachment-relocation-manifest.csv" LogicalName="TrueCustomDifficulty.Data.attachment-relocation-manifest.csv" />
+    <EmbeddedResource Include="Data\blueprint-relocation-manifest.csv" LogicalName="TrueCustomDifficulty.Data.blueprint-relocation-manifest.csv" />
     <EmbeddedResource Include="Data\world-attachment-generator-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-attachment-generator-manifest.csv" />
     <EmbeddedResource Include="Data\bluebox-actor-manifest.csv" LogicalName="TrueCustomDifficulty.Data.bluebox-actor-manifest.csv" />
     <EmbeddedResource Include="Data\bluebox-fixed-item-manifest.csv" LogicalName="TrueCustomDifficulty.Data.bluebox-fixed-item-manifest.csv" />
