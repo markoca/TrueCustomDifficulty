@@ -137,7 +137,7 @@ def main():
     assert "new(() => new HashSet<string>(StringComparer.Ordinal));" in guard
     assert ".Concat(LoadBlueprintSmartStashActors())" in guard and "actors.Length != 71" in guard
     blue_src = (SRC / "CfgPatchWriterService.BlueBox.cs").read_text(encoding="utf-8")
-    assert "|| BlueprintStashActors.Value.Contains(row.ActorSid)" in blue_src
+    assert "&& !BlueprintStashActors.Value.Contains(row.ActorSid)" in blue_src  # BlueBoxReducedFixedRows (2026-12-24)
     for tier in TIER_COUNTS:
         for row in table(DATA / f"{tier}-stash-production-redirect-manifest.csv"):
             assert "Blueprint" not in row["prototype"] and "Blueprint" not in row["source_value"], row

@@ -85,10 +85,24 @@ public sealed partial class CfgPatchWriterService
         if (!relevant.Any(modified.ContainsKey))
             return 0;
 
+        // Azimuth Station (717745A8...) is also a blue box: when Blue Box
+        // reduction scales the same four leaves, the medical tuning is
+        // composed with it (tuned chance x remaining) instead of overwriting.
+        var blueRemaining = BlueBoxReductionActive(all) ? BlueBoxRemaining(all) : 1.0;
+        var blueLeaves = BlueBoxReductionActive(all)
+            ? BlueBoxReducedFixedRows(all, hasDlc1: true)
+                .Where(r => r.File == RegularStashDirectMedicalFile)
+                .Select(r => (r.GeneratorSid, r.EntryNodePath)).ToHashSet()
+            : new HashSet<(string, string)>();
+
         PatchDocument? patch = null;
         var edits = 0;
         foreach (var entry in LoadRegularStashDirectMedical())
         {
+            var leaf = $"ItemGenerator/[{entry.Category}]/PossibleItems/[{entry.Item}]";
+            var blue = blueLeaves.Contains((entry.Root, leaf));
+            if (blue && blueRemaining <= 0.0)
+                continue; // Blue Box reduction removed the whole leaf.
             var counts = new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 ["ItemPrototypeSID"] = entry.ItemSid,
@@ -105,6 +119,8 @@ public sealed partial class CfgPatchWriterService
                     : TuneStashMedicalCountField(counts, field, raw, all);
                 if (updated == raw)
                     continue;
+                if (blue && field == "Chance")
+                    updated = ReduceNativeChance(updated, blueRemaining);
                 patch ??= GetDocument(documents, RegularStashDirectMedicalFile);
                 patch.AddAssignment(entry.Root,
                     new[] { "ItemGenerator", $"[{entry.Category}]",

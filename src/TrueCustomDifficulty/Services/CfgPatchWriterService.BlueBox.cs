@@ -185,6 +185,29 @@ public sealed partial class CfgPatchWriterService
     /// follows that feature and is skipped. Chance leaves are scaled; a Weight
     /// category gets one appended native Empty pick; 100% removes the leaf.
     /// </summary>
+    // The fixed-item rows Blue Box reduction actually scales: applicable scope,
+    // approved redirect, not a blueprint stash, not owned by an enabled shuffle
+    // or Extra Stash Gear. Shared with WriteRegularStashDirectMedical, which
+    // composes its medical tuning with this reduction on the same leaves.
+    private static IEnumerable<BlueBoxFixedItem> BlueBoxReducedFixedRows(
+        IReadOnlyDictionary<string, ParameterViewModel> all, bool hasDlc1)
+    {
+        bool On(string id) => all.TryGetValue(id, out var p) && p.IsToggle && p.CurrentBoolean;
+        var owned = new HashSet<(string, string)>();
+        if (On("loot.stashGearEnabled"))
+            owned.UnionWith(LoadStashAuthoredWeaponRemovals().Select(x => (x.GeneratorSid, x.NodePath)));
+        if (On("loot.worldWeaponShuffle"))
+            owned.UnionWith(LoadWorldWeaponSlots().Select(x => (x.GeneratorSid, x.NodePath)));
+        if (On("loot.worldAttachmentShuffle"))
+            owned.UnionWith(LoadWorldAttachmentGeneratorSlots().Select(x => (x.GeneratorSid, x.EntryNodePath)));
+        return LoadBlueBoxFixedItems().Where(row =>
+            IsScopeApplicable(row.Scope, hasDlc1)
+            && IsApprovedStashTierRedirect(row.File, row.GeneratorSid, row.ActorSid)
+            // Blueprint stashes keep their authored fixed extras.
+            && !BlueprintStashActors.Value.Contains(row.ActorSid)
+            && !owned.Contains((row.GeneratorSid, row.EntryNodePath))).ToList();
+    }
+
     private static int WriteBlueBoxFixedItems(
         IReadOnlyDictionary<string, ParameterViewModel> all,
         bool hasDlc1,
@@ -194,25 +217,10 @@ public sealed partial class CfgPatchWriterService
             return 0;
         var remaining = BlueBoxRemaining(all);
 
-        bool On(string id) => all.TryGetValue(id, out var p) && p.IsToggle && p.CurrentBoolean;
-        var owned = new HashSet<(string, string)>();
-        if (On("loot.stashGearEnabled"))
-            owned.UnionWith(LoadStashAuthoredWeaponRemovals().Select(x => (x.GeneratorSid, x.NodePath)));
-        if (On("loot.worldWeaponShuffle"))
-            owned.UnionWith(LoadWorldWeaponSlots().Select(x => (x.GeneratorSid, x.NodePath)));
-        if (On("loot.worldAttachmentShuffle"))
-            owned.UnionWith(LoadWorldAttachmentGeneratorSlots().Select(x => (x.GeneratorSid, x.EntryNodePath)));
-
         var edits = 0;
         var weightCategories = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var row in LoadBlueBoxFixedItems())
+        foreach (var row in BlueBoxReducedFixedRows(all, hasDlc1))
         {
-            if (!IsScopeApplicable(row.Scope, hasDlc1)
-                || !IsApprovedStashTierRedirect(row.File, row.GeneratorSid, row.ActorSid)
-                // Blueprint stashes keep their authored fixed extras.
-                || BlueprintStashActors.Value.Contains(row.ActorSid)
-                || owned.Contains((row.GeneratorSid, row.EntryNodePath)))
-                continue;
 
             var path = row.EntryNodePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
             if (path.Length != 4 || path[0] != "ItemGenerator" || path[2] != "PossibleItems")

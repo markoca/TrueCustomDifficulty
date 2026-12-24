@@ -1,0 +1,83 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>TrueCustomDifficulty</RootNamespace>
+    <NoWarn>$(NoWarn);CS8618;CS8602;CS8604;CS8600;CS8601;CS8603;CS0168;CS0219;CS1998</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="obj/src/Services/**/*.cs" />
+    <Compile Include="obj/src/Models/**/*.cs" />
+    <Compile Include="obj/src/ViewModels/**/*.cs" />
+    <Compile Include="obj/src/Infrastructure/RelayCommand.cs" />
+    <Compile Include="obj/src/Infrastructure/ObservableObject.cs" Condition="Exists('obj/src/Infrastructure/ObservableObject.cs')" />
+    <Compile Include="Shims.cs" />
+    <EmbeddedResource Include="obj/src/Data/parameters.json" LogicalName="TrueCustomDifficulty.Data.parameters.json" />
+    <EmbeddedResource Include="obj/src/Data/cfg-writer-baseline.json" LogicalName="TrueCustomDifficulty.Data.cfg-writer-baseline.json" />
+    <EmbeddedResource Include="obj/src/Data/cheap-stash-production-redirect-manifest.csv" LogicalName="TrueCustomDifficulty.Data.cheap-stash-production-redirect-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/medium-stash-production-redirect-manifest.csv" LogicalName="TrueCustomDifficulty.Data.medium-stash-production-redirect-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/expensive-stash-production-redirect-manifest.csv" LogicalName="TrueCustomDifficulty.Data.expensive-stash-production-redirect-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/dlc1-stash-eligible-actor-manifest.csv" LogicalName="TrueCustomDifficulty.Data.dlc1-stash-eligible-actor-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/cabin-direct-medkit-item-entries.csv" LogicalName="TrueCustomDifficulty.Data.cabin-direct-medkit-item-entries.csv" />
+    <EmbeddedResource Include="obj/src/Data/regular-stash-direct-medical-entries.csv" LogicalName="TrueCustomDifficulty.Data.regular-stash-direct-medical-entries.csv" />
+    <EmbeddedResource Include="obj/src/Data/cheap-no-fresh-stash-item-entries.csv" LogicalName="TrueCustomDifficulty.Data.cheap-no-fresh-stash-item-entries.csv" />
+    <EmbeddedResource Include="obj/src/Data/base-stash-protected-actor-manifest.csv" LogicalName="TrueCustomDifficulty.Data.base-stash-protected-actor-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/smartloot-regular-world-actor-manifest.csv" LogicalName="TrueCustomDifficulty.Data.smartloot-regular-world-actor-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/blueprint-stash-smartloot-actor-manifest.csv" LogicalName="TrueCustomDifficulty.Data.blueprint-stash-smartloot-actor-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/stash-authored-weapon-removal-manifest.csv" LogicalName="TrueCustomDifficulty.Data.stash-authored-weapon-removal-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/stash-weapon-source-inventory.csv" LogicalName="TrueCustomDifficulty.Data.stash-weapon-source-inventory.csv" />
+    <EmbeddedResource Include="obj/src/Data/stash-gear-actor-ranks.csv" LogicalName="TrueCustomDifficulty.Data.stash-gear-actor-ranks.csv" />
+    <EmbeddedResource Include="obj/src/Data/gear-progression-ranks.csv" LogicalName="TrueCustomDifficulty.Data.gear-progression-ranks.csv" />
+    <EmbeddedResource Include="obj/src/Data/stash-bonus-attachment-progressions.csv" LogicalName="TrueCustomDifficulty.Data.stash-bonus-attachment-progressions.csv" />
+    <EmbeddedResource Include="obj/src/Data/smartloot-world-source-entries.csv" LogicalName="TrueCustomDifficulty.Data.smartloot-world-source-entries.csv" />
+    <EmbeddedResource Include="obj/src/Data/destructible-ammo-production-redirect-manifest.csv" LogicalName="TrueCustomDifficulty.Data.destructible-ammo-production-redirect-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/destructible-grenade-production-redirect-manifest.csv" LogicalName="TrueCustomDifficulty.Data.destructible-grenade-production-redirect-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/npc-medical-production-redirect-manifest.csv" LogicalName="TrueCustomDifficulty.Data.npc-medical-production-redirect-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/crate-spawn-production-manifest.csv" LogicalName="TrueCustomDifficulty.Data.crate-spawn-production-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/loose-world-loot-manifest.csv" LogicalName="TrueCustomDifficulty.Data.loose-world-loot-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/loose-unique-weapon-shuffle-manifest.csv" LogicalName="TrueCustomDifficulty.Data.loose-unique-weapon-shuffle-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/world-weapon-shuffle-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-weapon-shuffle-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/world-weapon-shuffle-pool.csv" LogicalName="TrueCustomDifficulty.Data.world-weapon-shuffle-pool.csv" />
+    <EmbeddedResource Include="obj/src/Data/world-weapon-direct-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-weapon-direct-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/world-attachment-shuffle-pool.csv" LogicalName="TrueCustomDifficulty.Data.world-attachment-shuffle-pool.csv" />
+    <EmbeddedResource Include="obj/src/Data/world-attachment-direct-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-attachment-direct-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/stash-relocation-destinations.csv" LogicalName="TrueCustomDifficulty.Data.stash-relocation-destinations.csv" />
+    <EmbeddedResource Include="obj/src/Data/attachment-relocation-manifest.csv" LogicalName="TrueCustomDifficulty.Data.attachment-relocation-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/blueprint-relocation-manifest.csv" LogicalName="TrueCustomDifficulty.Data.blueprint-relocation-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/world-attachment-generator-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-attachment-generator-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/bluebox-actor-manifest.csv" LogicalName="TrueCustomDifficulty.Data.bluebox-actor-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/bluebox-fixed-item-manifest.csv" LogicalName="TrueCustomDifficulty.Data.bluebox-fixed-item-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/world-armor-direct-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-armor-direct-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/world-armor-stash-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-armor-stash-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/loose-artifact-spawner-manifest.csv" LogicalName="TrueCustomDifficulty.Data.loose-artifact-spawner-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/loose-optics-direct-manifest.csv" LogicalName="TrueCustomDifficulty.Data.loose-optics-direct-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/world-detector-direct-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-detector-direct-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/world-detector-stash-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-detector-stash-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/world-f1-grenade-box-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-f1-grenade-box-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/blueprint-shuffle-manifest.csv" LogicalName="TrueCustomDifficulty.Data.blueprint-shuffle-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/trader-min-buy-condition-manifest.csv" LogicalName="TrueCustomDifficulty.Data.trader-min-buy-condition-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/trader-buy-policy-manifest.csv" LogicalName="TrueCustomDifficulty.Data.trader-buy-policy-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/trader-sells-2.1-runtime.csv" LogicalName="TrueCustomDifficulty.Data.trader-sells-2.1-runtime.csv" />
+    <EmbeddedResource Include="obj/src/Data/trader-stock-entries-2.1.csv" LogicalName="TrueCustomDifficulty.Data.trader-stock-entries-2.1.csv" />
+    <EmbeddedResource Include="obj/src/Data/combat-synchronization-2.1.json" LogicalName="TrueCustomDifficulty.Data.combat-synchronization-2.1.json" />
+    <EmbeddedResource Include="obj/src/Data/lair-population-manifest.csv" LogicalName="TrueCustomDifficulty.Data.lair-population-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Presets/README.md" LogicalName="TrueCustomDifficulty.Presets.README.md" />
+    <EmbeddedResource Include="obj/src/Presets/Immersive.json" LogicalName="TrueCustomDifficulty.Presets.Immersive.json" />
+    <EmbeddedResource Include="obj/src/Presets/Tactical.json" LogicalName="TrueCustomDifficulty.Presets.Tactical.json" />
+    <EmbeddedResource Include="obj/src/Presets/Scavenger.json" LogicalName="TrueCustomDifficulty.Presets.Scavenger.json" />
+    <EmbeddedResource Include="obj/src/Presets/Mutant Hunter.json" LogicalName="TrueCustomDifficulty.Presets.Mutant Hunter.json" />
+    <EmbeddedResource Include="obj/src/Presets/Anomaly Runner.json" LogicalName="TrueCustomDifficulty.Presets.Anomaly Runner.json" />
+    <EmbeddedResource Include="obj/src/Presets/Mercenary.json" LogicalName="TrueCustomDifficulty.Presets.Mercenary.json" />
+    <EmbeddedResource Include="obj/src/Presets/Wanderer.json" LogicalName="TrueCustomDifficulty.Presets.Wanderer.json" />
+    <EmbeddedResource Include="obj/src/Presets/Outcast.json" LogicalName="TrueCustomDifficulty.Presets.Outcast.json" />
+    <EmbeddedResource Include="obj/src/Presets/Field Medic.json" LogicalName="TrueCustomDifficulty.Presets.Field Medic.json" />
+    <EmbeddedResource Include="obj/src/Presets/Smuggler.json" LogicalName="TrueCustomDifficulty.Presets.Smuggler.json" />
+    <EmbeddedResource Include="obj/src/Presets/Hardcore.json" LogicalName="TrueCustomDifficulty.Presets.Hardcore.json" />
+    <EmbeddedResource Include="obj/src/Presets/Hardcore+.json" LogicalName="TrueCustomDifficulty.Presets.Hardcore+.json" />
+
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

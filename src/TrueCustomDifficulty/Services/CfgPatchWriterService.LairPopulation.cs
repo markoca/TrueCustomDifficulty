@@ -43,11 +43,10 @@ public sealed partial class CfgPatchWriterService
                 changed++;
             }
 
-            // A step that rounds every count back to vanilla is not a change.
-            if (changed == 0)
-                throw new InvalidDataException(
-                    "LAIR POPULATION " + group.ToUpperInvariant() + " does not change any lair after rounding. " +
-                    "Move it further from 1× or reset it.");
+            // A step that rounds every lair count back to vanilla (e.g. 0.95x on
+            // small camps) is a valid saved value with nothing to write. It used
+            // to abort the whole build, which broke the Immersive factory
+            // profile (HUMAN 0.95x). It is accounted for, not an error.
             writtenParameters.Add(id);
             edits += changed;
         }
