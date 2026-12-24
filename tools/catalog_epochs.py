@@ -19,7 +19,9 @@ POST_361_PREFIXES = ("combat.mutantAttackRate.", "combat.mutantAbilityRate.", "c
                      # 2026-12-24: ALL STASHES relocation modes (own audit).
                      "loot.worldAttachmentShuffleAllStashes", "loot.blueprintShuffleAllStashes",
                      # 2026-12-24: INVULNERABLE (own writer).
-                     "health.invulnerable")
+                     "health.invulnerable",
+                     # 2026-12-24: HOLD BREATH (own writer).
+                     "combat.holdBreath")
 POST_361_IDS = frozenset({
     "combat.mutantSpecialAbilityRate",
     # 2026-11-18: FALL DAMAGE (Player.Protection.Fall).

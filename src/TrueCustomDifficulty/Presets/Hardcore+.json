@@ -107,6 +107,18 @@
       "kind": "slider",
       "number": 1.75
     },
+    "combat.holdBreathDuration": {
+      "kind": "slider",
+      "number": 4
+    },
+    "combat.holdBreathRecovery": {
+      "kind": "slider",
+      "number": 8
+    },
+    "combat.holdBreathAfterSway": {
+      "kind": "slider",
+      "number": 1
+    },
     "combat.mutantDamage": {
       "kind": "slider",
       "number": 1.7

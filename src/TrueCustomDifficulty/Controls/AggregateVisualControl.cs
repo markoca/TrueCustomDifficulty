@@ -3606,6 +3606,26 @@ public sealed partial class AggregateVisualControl : FrameworkElement
                 text, muted, border, accent, panel,
                 prominent: channels[i].Id == "combat.playerHeadshotMultiplier");
         }
+
+        // HOLD BREATH: second row of the same knob cells (scoped weapons).
+        const double breathTop = cardTop + cardHeight + 26.0;
+        DrawText(dc, "HOLD BREATH", new Point(groupLeft + margin + 3.0, breathTop - 20.0),
+            10.2, muted, FontWeights.Bold);
+        Func<double, string> seconds = v => v.ToString("0.#", CultureInfo.InvariantCulture) + " s";
+        var breath = new (string Id, string Label, Func<double, string>? Format)[]
+        {
+            ("combat.holdBreathDuration", "HOLD TIME", seconds),
+            ("combat.holdBreathRecovery", "RECOVERY", seconds),
+            ("combat.holdBreathAfterSway", "OUT-OF-BREATH SWAY", null)
+        };
+        for (var i = 0; i < breath.Length; i++)
+        {
+            var card = new Rect(groupLeft + margin + i * (cellWidth + gap),
+                breathTop, cellWidth, cardHeight);
+            DrawSourceKnob(dc, P(breath[i].Id), breath[i].Label, card,
+                text, muted, border, accent, panel,
+                valueFormatter: breath[i].Format);
+        }
     }
 
     private void DrawSourceKnob(
@@ -8557,7 +8577,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
             "FatigueCurve" => CompactFatigueHeight(width),
             "EquipmentWearBalance" => 242.0,
             "HumanCombatProfile" => HumanCombatBoardHeight(width),
-            "PlayerWeaponProfile" => 242.0,
+            "PlayerWeaponProfile" => 449.0,
             "CoreHealthDashboard" => width >= 700.0 ? 282.0 : 365.0,
             "SevereFatiguePenaltyBoard" => 376.0,
             "MasterMedicalHealing" => MasterMedicalHealingHeight,
@@ -8756,7 +8776,10 @@ public sealed partial class AggregateVisualControl : FrameworkElement
             {
                 "combat.playerWeaponDamage",
                 "combat.playerHeadshotMultiplier",
-                "combat.weaponJamming"
+                "combat.weaponJamming",
+                "combat.holdBreathDuration",
+                "combat.holdBreathRecovery",
+                "combat.holdBreathAfterSway"
             },
             "CoreHealthDashboard" => new[]
             {

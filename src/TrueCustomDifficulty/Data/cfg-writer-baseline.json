@@ -1,7 +1,7 @@
 {
   "writerBaselineVersion": 1,
   "gameVersion": "2.1",
-  "supportedParameterCount": 505,
+  "supportedParameterCount": 508,
   "deferredParameterIds": [],
   "editPoints": [
     {
@@ -50416,6 +50416,16 @@
     "blueprintShuffle": {
       "parameterId": "loot.blueprintShuffle",
       "manifestResource": "TrueCustomDifficulty.Data.blueprint-shuffle-manifest.csv"
+    },
+    "holdBreath": {
+      "note": "HOLD BREATH (2026-12-24): DefaultHoldBreathParams HoldBreathDrainPerSecond = 100 / BREATH HOLD TIME, HoldBreathRegenPerSecond = 100 / BREATH RECOVERY (ObjHoldBreathParamsPrototypes.cfg); OUT-OF-BREATH SWAY scales Duration of the 18 HoldBreath*ModifierEffect* effects (EffectPrototypes.cfg). Written by WriteHoldBreath.",
+      "parameterIds": [
+        "combat.holdBreathDuration",
+        "combat.holdBreathRecovery",
+        "combat.holdBreathAfterSway"
+      ],
+      "breathFile": "GameData/ObjHoldBreathParamsPrototypes.cfg",
+      "effectFile": "GameData/EffectPrototypes.cfg"
     },
     "invulnerable": {
       "note": "INVULNERABLE (2026-12-24): overrides Player VitalParams.MaxHP and HealthMechanics FullHP ConditionValue with 9999, after the generic MAX HP edits. Written by WriteInvulnerable.",

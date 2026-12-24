@@ -28,7 +28,7 @@ def verify() -> None:
     # +25 MUTANT AGGRESSION, +9 HUMAN TACTICS / HUMAN AWARENESS (2026-11-16),
     # +3 weather AI coefficients FOG / RAIN / THUNDER (2026-11-17)
     # +53 mutant move knobs, -24 group sliders folded into knobs (2026-11-18)
-    assert len(combat) == 94, f"Combat catalog changed: {len(combat)}"
+    assert len(combat) == 97, f"Combat catalog changed: {len(combat)}"  # + 3 HOLD BREATH (2026-12-24)
     human_direct = {"combat.npcAccuracy", "combat.npcSightRange", "combat.npcHearingRange", "combat.npcAlertMemory",
                     "combat.npcFogVisibility"}
     weather_hearing = {"combat.npcRainNoise", "combat.npcStormNoise"}
@@ -70,6 +70,12 @@ def verify() -> None:
                       or pid == "combat.mutantSpecialAbilityRate"}
     assert len(aggression_ids) == 54, aggression_ids
     special_ids -= aggression_ids
+    # HOLD BREATH (2026-12-24): own writer WriteHoldBreath, special route holdBreath.
+    hold_breath = {"combat.holdBreathDuration", "combat.holdBreathRecovery", "combat.holdBreathAfterSway"}
+    assert hold_breath <= special_ids
+    assert set(writer["special"]["holdBreath"]["parameterIds"]) == hold_breath
+    assert all(combat[pid]["support"]["status"] == "runtime_test_required" for pid in hold_breath)
+    special_ids -= hold_breath
     assert len(special_ids) == 4
     assert special_ids == {"combat.psySpawnCycleDelay", "combat.psyPhantomCount",
                            "combat.psyBleeding", "combat.psyDurabilityDamage"}

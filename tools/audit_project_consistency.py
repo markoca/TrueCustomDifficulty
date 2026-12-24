@@ -547,11 +547,13 @@ _combat_runtime_expected = {
     "combat.npcAlertMemory",
     # Weather AI coefficients FOG / RAIN / THUNDER (2026-11-17)
     "combat.npcFogVisibility", "combat.npcRainNoise", "combat.npcStormNoise",
+    # HOLD BREATH (2026-12-24)
+    "combat.holdBreathDuration", "combat.holdBreathRecovery", "combat.holdBreathAfterSway",
 }
 _combat_runtime_actual = {pid for pid, row in _combat_rows.items() if row.get("support", {}).get("status") == "runtime_test_required"}
 _headshot = _combat_rows.get("combat.playerHeadshotMultiplier", {})
 _repeated = next((c for c in parameters_doc.get("sliderConstraints", []) if c.get("id") == "repeatedHitProtectionRange"), {})
-if len(_combat_rows) != 27 or _combat_runtime_actual != _combat_runtime_expected:
+if len(_combat_rows) != 30 or _combat_runtime_actual != _combat_runtime_expected:  # 27 + HOLD BREATH
     fail(f"combat source-catalog exposed entries drifted: entries={len(_combat_rows)}, runtime={sorted(_combat_runtime_actual)}")
 elif _repeated.get("order") != "nondecreasing" or _repeated.get("parameterIds") != ["combat.accumulatedDamageWeightMin", "combat.accumulatedDamageWeightMax"]:
     fail("repeated-hit Min<=Max CFG-value constraint drifted")
@@ -4413,7 +4415,7 @@ _knob_expected = {
 _knob_required_markers = (
     'case "PlayerWeaponProfile":',
     'DrawYourWeaponsKnobs(dc, text, muted, border, accent, panel);',
-    '"PlayerWeaponProfile" => 242.0',
+    '"PlayerWeaponProfile" => 449.0',  # + HOLD BREATH row (2026-12-24)
     'private const double WeaponKnobSweepAngle = 270.0;',
     'groupWidth = Math.Min(620.0, ActualWidth)',
     'HitKind.Knob',

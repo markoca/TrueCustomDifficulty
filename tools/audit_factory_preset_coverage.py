@@ -47,6 +47,8 @@ NEW_IDS |= {"economy.stalkerRestockDays"}
 NEW_IDS |= {"loot.worldAttachmentShuffleAllStashes", "loot.blueprintShuffleAllStashes"}
 # 2026-12-24: INVULNERABLE; no factory profile uses it (vanilla OFF).
 NEW_IDS |= {"health.invulnerable"}
+# 2026-12-24: HOLD BREATH dials; every factory profile keeps vanilla.
+NEW_IDS |= {"combat.holdBreathDuration", "combat.holdBreathRecovery", "combat.holdBreathAfterSway"}
 STALKER_RESTOCK = json.loads((ROOT / "tools/factory_preset_stalker_restock_2026_12_22.json").read_text(encoding="utf-8"))
 
 # 2026-11-18: SUMMON RATE role values (absent = vanilla 1×).
