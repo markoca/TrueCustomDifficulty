@@ -14,8 +14,9 @@ public sealed partial class CfgPatchWriterService
     private const string LooseArtifactManifestResource =
         "TrueCustomDifficulty.Data.loose-artifact-spawner-manifest.csv";
 
-    // The only fixed, non-quest artifact spots outside anomaly fields: the
-    // single-artifact Weird* spawners (base) and one DLC1 WaterDrip spawner.
+    // The fixed, non-quest DLC1 WaterDrip spawner outside anomaly fields.
+    // 2026-12-25: the four unique Weird* artifacts (Kettle, Nut, Flower, Ball)
+    // are never removed - they are one-of-a-kind finds, not loose loot.
     // Anomaly-field spawners (Universal*, LesserZone*), quest spawners and the
     // quest-referenced WaterDrip actors are never listed.
     private static int WriteLooseArtifactRemovals(
@@ -34,8 +35,7 @@ public sealed partial class CfgPatchWriterService
             return 0;
 
         var rows = ReadStashCsv(LooseArtifactManifestResource, 5);
-        if (rows.Count != 5
-            || rows.Count(x => x[0] == "baseGame") != 4
+        if (rows.Count != 1
             || rows.Count(x => x[0] == "dlc1") != 1)
             throw new InvalidDataException("Loose artifact source inventory drifted.");
 
@@ -52,8 +52,8 @@ public sealed partial class CfgPatchWriterService
                 || row[3].Length != 32 || !row[3].All(Uri.IsHexDigit)
                 || !ids.Add(row[3])
                 || !row[4].EndsWith("ArtifactSpawner", StringComparison.Ordinal)
-                || !(row[4].StartsWith("Weird", StringComparison.Ordinal)
-                     || row[4] == "WaterDripArtifactSpawner"))
+                || row[4].StartsWith("Weird", StringComparison.Ordinal)
+                || row[4] != "WaterDripArtifactSpawner")
                 throw new InvalidDataException("Unsafe loose artifact actor " + row[3]);
         }
 

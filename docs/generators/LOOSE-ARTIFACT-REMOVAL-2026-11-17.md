@@ -38,3 +38,9 @@ REMOVE World Armor. An artifact already spawned in an existing save may stay; be
 
 `tools/audit_loose_artifacts.py` (static; with `TCD_BASE_DUMP` / `TCD_DLC1_DUMP` it re-verifies each
 actor against the source and that no quest references it).
+
+## 2026-12-25 — Weird artifacts are never removed
+
+Weird Kettle, Weird Nut, Weird Flower and Weird Ball are one-of-a-kind finds, not loose loot. They are dropped from `loose-artifact-spawner-manifest.csv`, and the writer rejects any `Weird*` spawner.
+
+REMOVE LOOSE ARTIFACTS now removes only the DLC1 `WaterDripArtifactSpawner` (`516E3E64…`). Without DLC1 it writes nothing.

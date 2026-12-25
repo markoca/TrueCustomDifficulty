@@ -38,11 +38,10 @@ check(baseline["special"].get("looseArtifactsRemoved", {}).get("parameterId") ==
 check(not any(p["parameterId"] == PID for p in baseline["editPoints"]), "no direct edit points")
 
 manifest = list(csv.DictReader((APP / "Data/loose-artifact-spawner-manifest.csv").open(encoding="utf-8")))
-check(len(manifest) == 5 and sum(r["scope"] == "baseGame" for r in manifest) == 4
-      and sum(r["scope"] == "dlc1" for r in manifest) == 1, "manifest 4 base + 1 DLC1")
-check({r["spawner_sid"] for r in manifest} == {
-    "WeirdKettleArtifactSpawner", "WeirdNutArtifactSpawner", "WeirdFlowerArtifactSpawner",
-    "WeirdBallArtifactSpawner", "WaterDripArtifactSpawner"}, "manifest spawners are the fixed unique artifacts")
+# 2026-12-25: the unique Weird artifacts are never removed.
+check(len(manifest) == 1 and sum(r["scope"] == "dlc1" for r in manifest) == 1, "manifest 1 DLC1 WaterDrip")
+check({r["spawner_sid"] for r in manifest} == {"WaterDripArtifactSpawner"}
+      and not any(r["spawner_sid"].startswith("Weird") for r in manifest), "no Weird artifact spawner is ever removed")
 others = set()
 for f in (APP / "Data").glob("*.csv"):
     if f.name != "loose-artifact-spawner-manifest.csv":
@@ -55,7 +54,7 @@ writer = (APP / "Services/CfgPatchWriterService.cs").read_text(encoding="utf-8")
 part = (APP / "Services/CfgPatchWriterService.LooseArtifactRemovals.cs").read_text(encoding="utf-8")
 check("WriteLooseArtifactRemovals(" in writer and "supported.Add(LooseArtifactsRemovedId);" in writer,
       "main writer calls it and counts it supported")
-check("rows.Count != 5" in part and ": removenode" in part and "IsScopeApplicable" in part,
+check("rows.Count != 1" in part and ": removenode" in part and "IsScopeApplicable" in part,
       "writer: inventory guard, removenode, DLC scope")
 ui = (APP / "Controls/AggregateVisualControl.cs").read_text(encoding="utf-8")
 check('(artifacts, "Loose Artifacts", 0.0)' in ui, "REMOVE card row")
