@@ -2168,8 +2168,6 @@ if (not _human_profile_roles["Tactical"]["values"]["combat.npcFlankRate"]
         > _human_profile_roles["Hardcore"]["values"]["combat.npcAlertMemory"]):
     _factory_errors.append("Coordinated Tactical and Hardcore+ role awareness identity regressed")
 _world_removal_ids = {"loot.worldDetectors", "loot.worldArmorRemoved", "loot.looseArtifactsRemoved"}
-# loot.looseArtifactsRemoved retired 2026-12-25 (Weird artifacts + quest Water Drip stay); historic policy only.
-_live_world_removal_ids = _world_removal_ids - {"loot.looseArtifactsRemoved"}
 _changed_world_roles = {name for name, role in _world_removal_roles.items() if role["changes"]}
 if (set(_world_removal_roles) != set(_factory_preset_names)
         or set(_world_removal.get("sourceIDs", [])) != _world_removal_ids
@@ -2185,15 +2183,15 @@ for _name in _factory_preset_names:
         _factory_errors.append(f"{_name}: missing source-native loose-loot removal decisions")
         continue
     _stored = json.loads((_factory_preset_dir / f"{_name}.json").read_text(encoding="utf-8"))["values"]
-    if "loot.looseArtifactsRemoved" in _stored:
-        _factory_errors.append(f"{_name}: retired REMOVE LOOSE ARTIFACTS still stored")
-    for _id in _live_world_removal_ids:
+    for _id in _world_removal_ids:
         if _stored[_id] != {"kind": "toggle", "boolean": _vals[_id]}:
             _factory_errors.append(f"{_name}: {_id} world pickup removal policy drifted")
     if _name in _changed_world_roles:
         _blob = _world_removal["previousStockBlobs"][_name]
         if f'["{_name}"] = "{_blob}"' not in _factory_service_text:
             _factory_errors.append(f"{_name}: previous world-removal factory SHA missing")
+    if _vals["loot.looseArtifactsRemoved"] and _name in ("Anomaly Runner", "Wanderer", "Smuggler", "Immersive", "Scavenger"):
+        _factory_errors.append(f"{_name}: source-specific field exploration must keep fixed Weird artifact finds")
     if _vals["loot.worldArmorRemoved"] and _name == "Scavenger":
         _factory_errors.append("Scavenger must retain the world-armor salvage route")
     if _vals["loot.worldDetectors"] and _name in ("Anomaly Runner", "Wanderer"):

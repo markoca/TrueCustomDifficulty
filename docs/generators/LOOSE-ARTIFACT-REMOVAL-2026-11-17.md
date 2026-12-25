@@ -44,12 +44,3 @@ actor against the source and that no quest references it).
 Weird Kettle, Weird Nut, Weird Flower and Weird Ball are one-of-a-kind finds, not loose loot. They are dropped from `loose-artifact-spawner-manifest.csv`, and the writer rejects any `Weird*` spawner.
 
 REMOVE LOOSE ARTIFACTS now removes only the DLC1 `WaterDripArtifactSpawner` (`516E3E64…`). Without DLC1 it writes nothing.
-
-## 2026-12-25 — Control retired
-
-The DLC1 Water Drip spot is a quest artifact, and the Weird artifacts are unique finds. No fixed artifact spot outside anomaly fields is loose loot, so `loot.looseArtifactsRemoved` was removed:
-
-- removed: the catalog entry, `WriteLooseArtifactRemovals`, `loose-artifact-spawner-manifest.csv`, `audit_loose_artifacts.py`, the baseline route and every factory value;
-- saved presets that still contain the key load normally, because unknown IDs are skipped;
-- catalog 504.
-

@@ -4824,9 +4824,3 @@ In Consumable Effects, the top three native knobs now read WATER INSTANT STAMINA
 * The readout is "N cm (WAIST / CHEST / HEAD / REACH / in-between / beyond human reach)".
 * The game's clearance and landing checks (HeightBetweenObjects 123, AboveObstaclesCheckHeight 55, Landing*) stay vanilla.
 
-## CURRENT 2026-12-25 — REMOVE card: three rows
-
-* REMOVE LOOSE ARTIFACTS is retired. The Weird artifacts and the quest Water Drip always spawn.
-* The REMOVE card now lists **Loose Detectors**, **Loose Armor** and **Loose Binoculars / NVGs**. Its height stays 155 DIP, matching WEAPONS and SHUFFLE, and the three rows use the existing spread rule.
-* The World Placement family has 10 live IDs.
-

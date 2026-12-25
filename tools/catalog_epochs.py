@@ -31,7 +31,8 @@ POST_361_IDS = frozenset({
     "combat.npcFogVisibility", "combat.npcRainNoise", "combat.npcStormNoise",
     "health.bandageHealTime", "health.medkitHealTime", "health.armyMedkitHealTime",
     "health.ecoMedkitHealTime",
-    # 2026-11-17: REMOVE LOOSE ARTIFACTS - retired 2026-12-25.
+    # 2026-11-17: REMOVE LOOSE ARTIFACTS (own audit).
+    "loot.looseArtifactsRemoved",
     # 2026-11-17: ARMY MEDKIT MIX in breakable medical boxes (own audit).
     "loot.medicalBoxArmyMedkitWeight",
     # 2026-11-17: SMART LOOT NEED (own audit).

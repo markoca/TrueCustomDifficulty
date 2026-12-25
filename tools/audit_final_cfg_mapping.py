@@ -188,6 +188,7 @@ def method_routes(special):
     add("WriteWorldAttachmentShuffle", special["worldAttachmentShuffle"]["parameterId"])
     add("WriteWorldDetectorSpawns", special["worldDetectors"]["parameterId"])
     add("WriteWorldArmorRemovals", special["worldArmorRemoved"]["parameterId"])
+    add("WriteLooseArtifactRemovals", special["looseArtifactsRemoved"]["parameterId"])
     add("WriteWorldStashSmartLoot", *special["stashSmartNeed"]["parameterIds"])
     add("WriteCorpseSmartLoot", special["npcSmartLoot"]["parameterId"])
     add("WriteBlueprintShuffle", special["blueprintShuffle"]["parameterId"])
@@ -318,6 +319,7 @@ def main():
         "WriteNpcBonusSupplyReduction": DATA.parent / "Services/CfgPatchWriterService.GenericLootReduction.cs",
         "WriteMutantAggression": DATA.parent / "Services/CfgPatchWriterService.MutantAggression.cs",
         "WriteArtifactRareLuck": DATA.parent / "Services/CfgPatchWriterService.Artifacts.cs",
+        "WriteLooseArtifactRemovals": DATA.parent / "Services/CfgPatchWriterService.LooseArtifactRemovals.cs",
         "WriteLairPopulation": DATA.parent / "Services/CfgPatchWriterService.LairPopulation.cs",
         "WriteZoneTimers": DATA.parent / "Services/CfgPatchWriterService.ZoneTimers.cs",
     }

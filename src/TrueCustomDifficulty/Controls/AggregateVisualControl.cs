@@ -2227,13 +2227,14 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         var attachments = P("loot.worldAttachmentShuffle");
         var detectors = P("loot.worldDetectors");
         var armor = P("loot.worldArmorRemoved");
+        var artifacts = P("loot.looseArtifactsRemoved");
         var optics = P("loot.looseOpticsRemoved");
         var blueprints = P("loot.blueprintShuffle");
         var attachmentsAll = P("loot.worldAttachmentShuffleAllStashes");
         var blueprintsAll = P("loot.blueprintShuffleAllStashes");
         DrawHeader(dc, "WORLD ITEM SPAWNS", "", text, muted, accent);
         if (uniqueWeapons is null || weapons is null || density is null || attachments is null
-            || detectors is null || armor is null
+            || detectors is null || armor is null || artifacts is null
             || optics is null || blueprints is null
             || attachmentsAll is null || blueprintsAll is null)
         {
@@ -2266,7 +2267,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         var removeRows = new (ParameterViewModel Parameter, string Label, double Indent)[]
         {
             (detectors, "Loose Detectors", 0.0), (armor, "Loose Armor", 0.0),
-            (optics, "Loose Binoculars / NVGs", 0.0)
+            (artifacts, "Loose Artifacts", 0.0), (optics, "Loose Binoculars / NVGs", 0.0)
         };
         DrawWorldToggleListCard(dc, layout.Shuffle, "SHUFFLE", shuffleRows,
             text, muted, border, accent, panel);
@@ -8673,6 +8674,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
                 "loot.worldAttachmentShuffle",
                 "loot.worldDetectors",
                 "loot.worldArmorRemoved",
+                "loot.looseArtifactsRemoved",
                 "loot.looseOpticsRemoved",
                 "loot.blueprintShuffle",
                 "loot.worldAttachmentShuffleAllStashes",

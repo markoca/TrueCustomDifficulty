@@ -504,7 +504,8 @@ internal static partial class Program
                 "combat.mutantMoveRate.pseudogiant.shockwave", "health.fallDamage",
                 "alife.lairPopulation.human", "alife.lairPopulation.mutant", "alife.lairRespawnTime",
                 "environment.emissionFrequency", "environment.stormFrequency",
-                "environment.emissionWarning", "economy.traderRestockHours", "economy.stalkerRestockDays" };
+                "environment.emissionWarning", "economy.traderRestockHours", "economy.stalkerRestockDays",
+                "loot.looseArtifactsRemoved" };
             var checkedValues = 0;
             foreach (var (difficulty, high) in new[] { ("Veteran", true), ("Master", false), ("Novice", true) })
             {
@@ -737,8 +738,8 @@ internal static partial class Program
                 Check(worldRemovalByRole.TryGetValue(file0.Name, out var worldRemoval)
                     && file0.Values["loot.worldDetectors"].Boolean == worldRemoval.Detectors
                     && file0.Values["loot.worldArmorRemoved"].Boolean == worldRemoval.Armor
-                    && !file0.Values.ContainsKey("loot.looseArtifactsRemoved"),
-                    name + ": loose detector/armor source toggles no longer match role (fixed artifacts retired)");
+                    && file0.Values["loot.looseArtifactsRemoved"].Boolean == worldRemoval.FixedArtifacts,
+                    name + ": loose detector/armor/fixed artifact source toggles no longer match role");
                 // Exact source-native Human Tactics + Awareness values for
                 // every factory role. Fog = retained sight, rain/thunder = retained
                 // hearing (lower fractions give the player better concealment).

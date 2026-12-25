@@ -160,7 +160,7 @@ internal static partial class Program
                 "Weapon generator manifest misattributes nested upgrade/attachment values to the item: " + sid);
         }
         var ids=new[]{"loot.worldWeaponShuffle","loot.looseUniqueWeaponShuffle","loot.worldWeaponDensity",
-            "loot.worldAttachmentShuffle","loot.worldDetectors","loot.worldArmorRemoved","loot.blueprintShuffle"};
+            "loot.worldAttachmentShuffle","loot.worldDetectors","loot.worldArmorRemoved","loot.looseArtifactsRemoved","loot.blueprintShuffle"};
         var vm=new MainViewModel(Catalog);
         Check(ids.All(id=>vm.AllParameters.Any(p=>p.Id==id)),"World placement control missing from actual ViewModel");
         // UI regression: the original screenshot showed "World placement data unavailable"
@@ -169,16 +169,16 @@ internal static partial class Program
         var placementIds = new[] {
             "loot.worldWeaponShuffle", "loot.worldWeaponDensity",
             "loot.looseUniqueWeaponShuffle", "loot.worldAttachmentShuffle",
-            "loot.worldDetectors", "loot.worldArmorRemoved",
+            "loot.worldDetectors", "loot.worldArmorRemoved", "loot.looseArtifactsRemoved",
             "loot.looseOpticsRemoved",
             "loot.blueprintShuffle",
             "loot.worldAttachmentShuffleAllStashes",
             "loot.blueprintShuffleAllStashes"
         };
         var placement = vm.AllParameters.Where(p=>p.VisualAggregateFamily=="WorldLootLayout").ToList();
-        Check(placement.Count==10 &&
+        Check(placement.Count==11 &&
             placementIds.All(id=>placement.Count(p=>p.Id==id)==1),
-            "World Placement must materialize exactly ten live aggregate-backed controls");
+            "World Placement must materialize exactly eleven live aggregate-backed controls");
         foreach(var (child,parent) in new[]{
             ("loot.worldAttachmentShuffleAllStashes","loot.worldAttachmentShuffle"),
             ("loot.blueprintShuffleAllStashes","loot.blueprintShuffle")})
@@ -198,9 +198,9 @@ internal static partial class Program
         var field=typeof(TrueCustomDifficulty.Controls.AggregateVisualControl).GetField(
             "_parameters",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
         var bound=field?.GetValue(board) as Dictionary<string,ParameterViewModel>;
-        Check(bound is not null && bound.Count==10 &&
+        Check(bound is not null && bound.Count==11 &&
             placementIds.All(id=>bound.ContainsKey(id)),
-            "World Placement visual must bind all ten settings and never show data unavailable");
+            "World Placement visual must bind all eleven settings and never show data unavailable");
         Check(ids.Where(id=>id!="loot.worldWeaponDensity").All(id=>
             vm.AllParameters.Single(p=>p.Id==id).IsToggle),
             "All world placement toggles must remain booleans");

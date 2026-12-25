@@ -353,9 +353,11 @@ public sealed partial class CfgPatchWriterService
             modifiedById, allById, hasDlc1, outputRoot, documents, writtenParameters);
         editCount += worldArmorRemoval.EditCount;
 
-        // REMOVE LOOSE ARTIFACTS was retired 2026-12-25: the only fixed artifact
-        // spots outside anomaly fields are the unique Weird artifacts and the
-        // quest Water Drip, and none of them may be removed.
+        // Fixed unique artifact spots outside anomaly fields (Weird*, DLC1 WaterDrip).
+        // One physical removenode file per spot, so it also counts as files.
+        var looseArtifactFiles = WriteLooseArtifactRemovals(
+            modifiedById, allById, hasDlc1, outputRoot, writtenParameters);
+        editCount += looseArtifactFiles;
 
         // Exactly 17 direct, active, non-quest binocular/NVG world pickups.
         var looseOpticsFiles = WriteLooseOpticsRemovals(
@@ -507,7 +509,7 @@ public sealed partial class CfgPatchWriterService
         // target a root that no longer exists.
         DropBpatchesOnRemovedActors(outputRoot, documents);
 
-        var fileCount = f1BoxRemoval.FileCount + crateRemoval.FileCount + looseRemoval.FileCount + uniqueWeaponShuffle.FileCount + worldWeaponDistribution.FileCount + worldArmorRemoval.FileCount + looseOpticsFiles + relocationPlanner.RemovalFiles;
+        var fileCount = f1BoxRemoval.FileCount + crateRemoval.FileCount + looseRemoval.FileCount + uniqueWeaponShuffle.FileCount + worldWeaponDistribution.FileCount + worldArmorRemoval.FileCount + looseArtifactFiles + looseOpticsFiles + relocationPlanner.RemovalFiles;
         foreach (var pair in documents.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase))
         {
             if (pair.Value.IsEmpty)
@@ -568,6 +570,7 @@ public sealed partial class CfgPatchWriterService
         supported.Add(AttachmentAllStashesId);
         supported.Add("loot.worldDetectors");
         supported.Add("loot.worldArmorRemoved");
+        supported.Add(LooseArtifactsRemovedId);
         supported.Add(LooseOpticsRemovedId);
         supported.Add("loot.worldF1GrenadeBoxes");
         supported.Add("loot.blueprintShuffle");

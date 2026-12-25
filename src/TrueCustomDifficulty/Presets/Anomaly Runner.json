@@ -1520,6 +1520,10 @@
       "kind": "toggle",
       "boolean": true
     },
+    "loot.looseArtifactsRemoved": {
+      "kind": "toggle",
+      "boolean": false
+    },
     "loot.blueprintShuffle": {
       "kind": "toggle",
       "boolean": true
