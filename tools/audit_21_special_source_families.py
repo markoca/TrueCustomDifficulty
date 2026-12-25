@@ -46,7 +46,7 @@ ACTOR_DEPENDENT = {
     "crateSpawnProduction", "worldWeaponShuffle", "looseWorldLootProduction",
     "blueprintShuffle", "worldAttachmentShuffle", "worldDetectors",
     "worldF1GrenadeBoxes", "stashContentAndGearProduction",
-    "stashMedicalProduction", "stashSmartNeed", "npcSmartLoot", "worldArmorRemoved", "looseArtifactsRemoved",
+    "stashMedicalProduction", "stashSmartNeed", "npcSmartLoot", "worldArmorRemoved",
     "looseUniqueWeaponShuffle", "looseOpticsRemoved",
 }
 
@@ -86,7 +86,7 @@ def main():
 
     baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
     special = baseline["special"]
-    assert len(special) == 38, "Special CFG writer group census drift"  # + weatherHearing, looseArtifactsRemoved, stashSmartNeed, lairPopulation, zoneTimers, stashRelocation, invulnerable
+    assert len(special) == 37, "Special CFG writer group census drift"  # + weatherHearing, looseArtifactsRemoved, stashSmartNeed, lairPopulation, zoneTimers, stashRelocation, invulnerable
     assert ACTOR_DEPENDENT <= set(special), "Actor-dependent writer group removed"
     assert baseline["gameVersion"] == "2.1", "2.1 target/source metadata mismatch"
     assert "GameData/SpawnActorPrototypes.cfg" not in SOURCES

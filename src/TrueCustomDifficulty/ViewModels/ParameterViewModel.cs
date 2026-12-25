@@ -698,7 +698,6 @@ public sealed class ParameterViewModel : ObservableObject
         ["loot.worldAttachmentShuffle"] = "WorldLootLayout",
         ["loot.worldDetectors"] = "WorldLootLayout",
         ["loot.worldArmorRemoved"] = "WorldLootLayout",
-        ["loot.looseArtifactsRemoved"] = "WorldLootLayout",
         ["loot.looseOpticsRemoved"] = "WorldLootLayout",
         ["loot.blueprintShuffle"] = "WorldLootLayout",
         ["loot.worldAttachmentShuffleAllStashes"] = "WorldLootLayout",
@@ -1566,8 +1565,6 @@ public sealed class ParameterViewModel : ObservableObject
                 return "Moves scopes, suppressors, magazines and underbarrel attachments between matching spots.";
             if (Id == "loot.worldDetectors")
                 return "ON removes loose and stash detectors. OFF keeps them where vanilla puts them.";
-            if (Id == "loot.looseArtifactsRemoved")
-                return "ON removes the DLC Water Drip spot. Weird artifacts and anomaly fields always stay.";
             if (Id == "loot.looseOpticsRemoved")
                 return "ON removes 12 loose binoculars and 3 NVG (+1 of each with DLC1). NPC gear and traders stay.";
             if (Id == "health.invulnerable")

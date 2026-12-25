@@ -337,7 +337,6 @@ public sealed class MainViewModel : ObservableObject
             "loot.worldAttachmentShuffleAllStashes",
             "loot.worldDetectors",
             "loot.worldArmorRemoved",
-            "loot.looseArtifactsRemoved",
             "loot.looseOpticsRemoved",
             "loot.blueprintShuffle",
             "loot.blueprintShuffleAllStashes"
@@ -874,7 +873,6 @@ public sealed class MainViewModel : ObservableObject
             "loot.worldAttachmentShuffleAllStashes",
             "loot.worldDetectors",
             "loot.worldArmorRemoved",
-            "loot.looseArtifactsRemoved",
             "loot.looseOpticsRemoved",
             "loot.blueprintShuffle",
             "loot.blueprintShuffleAllStashes");
@@ -2732,7 +2730,6 @@ public sealed class MainViewModel : ObservableObject
                 "loot.blueprintShuffle" => 104,
                 "loot.worldDetectors" => 105,
                 "loot.worldArmorRemoved" => 106,
-                "loot.looseArtifactsRemoved" => 107,
                 "loot.looseOpticsRemoved" => 108,
                 "loot.worldAttachmentShuffleAllStashes" => 109,
                 "loot.blueprintShuffleAllStashes" => 110,

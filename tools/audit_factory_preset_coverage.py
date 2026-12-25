@@ -26,7 +26,7 @@ assert len(NEW_IDS) == 15, len(NEW_IDS)  # 40 before RESPAWN RATE retired; ATTAC
 # 2026-11-17: weather AI coefficients and per-item medical HEAL TIME seconds.
 NEW_IDS |= {"loot.looseOpticsRemoved", "combat.npcFogVisibility", "combat.npcRainNoise", "combat.npcStormNoise",
             "health.bandageHealTime", "health.medkitHealTime", "health.armyMedkitHealTime",
-            "health.ecoMedkitHealTime", "loot.looseArtifactsRemoved",
+            "health.ecoMedkitHealTime",  # loot.looseArtifactsRemoved retired 2026-12-25
             "loot.medicalBoxArmyMedkitWeight", "loot.stashSmartStockedChance",
             "loot.stashSmartShortChance", "loot.stashSmartLootEnabled",
             "loot.npcSmartLootEnabled", "loot.stashSmartMeds", "loot.stashSmartAmmo",
@@ -171,7 +171,8 @@ for path in presets:
     assert [amount(id) for id in OVERWEIGHT["ids"]] == OVERWEIGHT["roles"][path.stem]["ratios"], path.name
     assert all(amount(pid) == target for pid, target in FOUR_DOMAINS["roles"][path.stem]["values"].items()), path.name
     assert 4.5 <= amount(RAD_ID) <= 25, path.name
-    assert all(enabled(id) is LOOSE_WORLD["roles"][path.stem]["values"][id] for id in LOOSE_WORLD_IDS), path.name
+    assert all(enabled(id) is LOOSE_WORLD["roles"][path.stem]["values"][id] for id in LOOSE_WORLD_IDS
+               if id != "loot.looseArtifactsRemoved"), path.name  # retired 2026-12-25
     assert amount("health.bandageHealing") == BANDAGE_HP["values"][path.stem], path.name
     assert amount("health.bandageBleeding") > 0, path.name
     assert not enabled("health.foodHealing"), path.name
