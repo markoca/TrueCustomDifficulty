@@ -44,3 +44,19 @@ actor against the source and that no quest references it).
 Weird Kettle, Weird Nut, Weird Flower and Weird Ball are one-of-a-kind finds, not loose loot. They are dropped from `loose-artifact-spawner-manifest.csv`, and the writer rejects any `Weird*` spawner.
 
 REMOVE LOOSE ARTIFACTS now removes only the DLC1 `WaterDripArtifactSpawner` (`516E3E64…`). Without DLC1 it writes nothing.
+
+## 2026-12-25 — Re-targeted to loose world artifacts
+
+The control is meant for **artifacts lying loose at fixed world spots**, not for unique or quest artifacts. In the 2.1 dump these spots are PackOfItems actors on WorldMap_WP whose pack is `Artifact`, `ArtifactCommon` or `ArtifactUncommon` in `PackOfItemsGroupPrototypes.cfg`. Every such spot always spawns one random artifact from its pack.
+
+`Data/loose-artifact-pack-manifest.csv` is built by `tools/build_loose_artifact_pack_manifest.py <dump> [--check]`. It keeps a spot only when:
+- the spot always exists (`SpawnOnStart = true`);
+- no quest node names it.
+
+The result is **25 base + 4 DLC1 spots**. The one DLC1 pack spot that a quest spawns (`C5907925…`) is excluded.
+
+ON writes one `removenode` actor file per spot. Never touched:
+- anomaly-field `UniversalArtifactSpawner` actors, which ARTIFACT HUNTING controls;
+- the unique Weird Kettle / Nut / Flower / Ball spawners;
+- the quest Water Drip and Slug spawners;
+- every quest-spawned artifact item.

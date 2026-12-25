@@ -4824,3 +4824,7 @@ In Consumable Effects, the top three native knobs now read WATER INSTANT STAMINA
 * The readout is "N cm (WAIST / CHEST / HEAD / REACH / in-between / beyond human reach)".
 * The game's clearance and landing checks (HeightBetweenObjects 123, AboveObstaclesCheckHeight 55, Landing*) stay vanilla.
 
+## CURRENT 2026-12-25 — REMOVE > Loose Artifacts (re-targeted)
+
+* The REMOVE card keeps its four rows. **Loose Artifacts** now removes the 25 (+4 DLC1) PackOfItems artifact spots that always spawn on the world map. The unique Weird artifacts, the quest Water Drip / Slug artifacts and the anomaly fields always stay. See `docs/generators/LOOSE-ARTIFACT-REMOVAL-2026-11-17.md`.
+

@@ -50893,7 +50893,7 @@
     },
     "looseArtifactsRemoved": {
       "parameterId": "loot.looseArtifactsRemoved",
-      "manifestResource": "TrueCustomDifficulty.Data.loose-artifact-spawner-manifest.csv",
+      "manifestResource": "TrueCustomDifficulty.Data.loose-artifact-pack-manifest.csv",
       "actors": 5
     },
     "looseOpticsRemoved": {

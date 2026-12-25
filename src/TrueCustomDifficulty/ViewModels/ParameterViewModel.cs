@@ -1567,7 +1567,7 @@ public sealed class ParameterViewModel : ObservableObject
             if (Id == "loot.worldDetectors")
                 return "ON removes loose and stash detectors. OFF keeps them where vanilla puts them.";
             if (Id == "loot.looseArtifactsRemoved")
-                return "ON removes the DLC Water Drip spot. Weird artifacts and anomaly fields always stay.";
+                return "ON removes 25 loose world artifact spots (+4 with DLC1). Anomaly fields, Weird and quest artifacts stay.";
             if (Id == "loot.looseOpticsRemoved")
                 return "ON removes 12 loose binoculars and 3 NVG (+1 of each with DLC1). NPC gear and traders stay.";
             if (Id == "health.invulnerable")

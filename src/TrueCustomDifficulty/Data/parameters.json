@@ -19817,7 +19817,7 @@
       "tab": "loot",
       "group": "World Loot",
       "label": "Remove Loose Artifacts",
-      "description": "Remove the one fixed Water Drip artifact spot outside anomaly fields (DLC1). The unique Weird artifacts (Kettle, Nut, Flower, Ball), anomaly fields and quest artifacts always remain.",
+      "description": "Remove the artifacts lying loose at fixed world spots: 25 (+4 with DLC1) spots that always spawn one random artifact. Anomaly-field artifacts, the unique Weird artifacts and quest artifacts always remain.",
       "control": "toggle",
       "valueKind": "boolean",
       "display": {
@@ -19849,13 +19849,14 @@
         "status": "runtime_test_required",
         "notes": [
           "OFF preserves vanilla placement.",
-          "ON removes 1 DLC1 WorldMap_WP ArtifactSpawner actor (WaterDripArtifactSpawner, SpawnOnStart true) with no quest reference. Without DLC1 it writes nothing.",
-          "Never removed: the unique Weird Kettle / Nut / Flower / Ball spawners (2026-12-25), UniversalArtifactSpawner/LesserZoneMagneticShortDistance anomaly fields, Quest* spawners, quest-referenced WaterDrip actors and test maps.",
+          "ON removes 25 base + 4 DLC1 WorldMap_WP PackOfItems actors (SpawnOnStart true, no quest reference) whose pack is Artifact / ArtifactCommon / ArtifactUncommon - each spot spawns one random artifact from its pack.",
+          "Never removed: anomaly-field ArtifactSpawners (ARTIFACT HUNTING), the unique Weird Kettle / Nut / Flower / Ball spawners, the quest Water Drip / Slug spawners, quest-spawned artifact items and the quest-only DLC1 pack spot.",
+          "Manifest built from the dump by tools/build_loose_artifact_pack_manifest.py.",
           "An artifact already spawned in an existing save may stay; best on a new game."
         ]
       },
-      "rationale": "Removes the one artifact lying at a fixed spot outside anomaly fields (DLC Water Drip). Vanilla: OFF. The unique Weird artifacts, anomaly fields and quest artifacts stay.",
-      "logic": "OFF keeps vanilla. ON removes the DLC Water Drip spot. The four Weird artifacts always stay.",
+      "rationale": "Removes the artifacts lying loose at fixed spots around the Zone (25 spots, +4 with DLC1), so artifacts come from anomalies, stashes and traders. Vanilla: OFF. Anomaly fields, Weird artifacts and quest artifacts stay.",
+      "logic": "OFF keeps vanilla. ON removes the 25 (+4 DLC) loose artifact spots.",
       "interaction": "Anomaly fields (ARTIFACT HUNTING), quest artifacts and the Weird Kettle / Nut / Flower / Ball are not affected.",
       "exposeInUi": true
     },

@@ -53,7 +53,7 @@
     <EmbeddedResource Include="obj/src/Data/bluebox-fixed-item-manifest.csv" LogicalName="TrueCustomDifficulty.Data.bluebox-fixed-item-manifest.csv" />
     <EmbeddedResource Include="obj/src/Data/world-armor-direct-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-armor-direct-manifest.csv" />
     <EmbeddedResource Include="obj/src/Data/world-armor-stash-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-armor-stash-manifest.csv" />
-    <EmbeddedResource Include="obj/src/Data/loose-artifact-spawner-manifest.csv" LogicalName="TrueCustomDifficulty.Data.loose-artifact-spawner-manifest.csv" />
+    <EmbeddedResource Include="obj/src/Data/loose-artifact-pack-manifest.csv" LogicalName="TrueCustomDifficulty.Data.loose-artifact-pack-manifest.csv" />
     <EmbeddedResource Include="obj/src/Data/loose-optics-direct-manifest.csv" LogicalName="TrueCustomDifficulty.Data.loose-optics-direct-manifest.csv" />
     <EmbeddedResource Include="obj/src/Data/world-detector-direct-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-detector-direct-manifest.csv" />
     <EmbeddedResource Include="obj/src/Data/world-detector-stash-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-detector-stash-manifest.csv" />

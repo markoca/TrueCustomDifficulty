@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""REMOVE LOOSE ARTIFACTS contract (2026-11-17).
+"""REMOVE LOOSE ARTIFACTS contract (2026-11-17, re-targeted 2026-12-25).
 
 Static: catalog row, baseline special entry, embedded manifest, writer guard,
 UI row and help. Optional source check: TCD_BASE_DUMP / TCD_DLC1_DUMP point to
-extracted CFG roots; every manifest actor must be a WorldMap_WP ArtifactSpawner
-with SpawnOnStart true, its spawner a single fixed artifact, and no other CFG
-may reference the actor (no quest use).
+extracted CFG roots; every manifest actor must be a WorldMap_WP PackOfItems
+actor (Artifact / ArtifactCommon / ArtifactUncommon pack) with SpawnOnStart
+true and no quest node naming it. Weird*, Water Drip, Slug and anomaly-field
+spawners are never listed.
 """
 import csv
 import json
@@ -37,24 +38,25 @@ check(baseline["special"].get("looseArtifactsRemoved", {}).get("parameterId") ==
       "baseline special.looseArtifactsRemoved")
 check(not any(p["parameterId"] == PID for p in baseline["editPoints"]), "no direct edit points")
 
-manifest = list(csv.DictReader((APP / "Data/loose-artifact-spawner-manifest.csv").open(encoding="utf-8")))
-# 2026-12-25: the unique Weird artifacts are never removed.
-check(len(manifest) == 1 and sum(r["scope"] == "dlc1" for r in manifest) == 1, "manifest 1 DLC1 WaterDrip")
-check({r["spawner_sid"] for r in manifest} == {"WaterDripArtifactSpawner"}
-      and not any(r["spawner_sid"].startswith("Weird") for r in manifest), "no Weird artifact spawner is ever removed")
+manifest = list(csv.DictReader((APP / "Data/loose-artifact-pack-manifest.csv").open(encoding="utf-8")))
+# 2026-12-25: loose artifacts = PackOfItems artifact spots; never Weird / quest / anomaly fields.
+check(len(manifest) == 29 and sum(r["scope"] == "baseGame" for r in manifest) == 25
+      and sum(r["scope"] == "dlc1" for r in manifest) == 4, "manifest 25 base + 4 DLC1 pack spots")
+check({r["pack_sid"] for r in manifest} <= {"Artifact", "ArtifactCommon", "ArtifactUncommon"},
+      "only artifact PackOfItems spots")
 others = set()
 for f in (APP / "Data").glob("*.csv"):
-    if f.name != "loose-artifact-spawner-manifest.csv":
+    if f.name != "loose-artifact-pack-manifest.csv":
         others |= set(re.findall(r"\b[0-9A-F]{32}\b", f.read_text(encoding="utf-8")))
 check(not ({r["actor_sid"] for r in manifest} & others), "actors disjoint from every other manifest")
 
 csproj = (APP / "TrueCustomDifficulty.csproj").read_text(encoding="utf-8")
-check("Data\\loose-artifact-spawner-manifest.csv" in csproj, "manifest embedded")
+check("Data\\loose-artifact-pack-manifest.csv" in csproj, "manifest embedded")
 writer = (APP / "Services/CfgPatchWriterService.cs").read_text(encoding="utf-8")
 part = (APP / "Services/CfgPatchWriterService.LooseArtifactRemovals.cs").read_text(encoding="utf-8")
 check("WriteLooseArtifactRemovals(" in writer and "supported.Add(LooseArtifactsRemovedId);" in writer,
       "main writer calls it and counts it supported")
-check("rows.Count != 1" in part and ": removenode" in part and "IsScopeApplicable" in part,
+check("rows.Count != 29" in part and ": removenode" in part and "IsScopeApplicable" in part,
       "writer: inventory guard, removenode, DLC scope")
 ui = (APP / "Controls/AggregateVisualControl.cs").read_text(encoding="utf-8")
 check('(artifacts, "Loose Artifacts", 0.0)' in ui, "REMOVE card row")
@@ -71,11 +73,15 @@ for env, rel in (("TCD_BASE_DUMP", "GameData/SpawnActorPrototypes.cfg"),
     for r in (x for x in manifest if x["source_file"] == rel):
         m = re.search(r"^" + r["actor_sid"] + r" : struct\.begin.*?\n(.*?)^struct\.end", text, re.S | re.M)
         body = m.group(1) if m else ""
-        check("ESpawnType::ArtifactSpawner" in body and "LevelName = WorldMap_WP" in body
-              and "SpawnOnStart = true" in body and f"SpawnedPrototypeSID = {r['spawner_sid']}" in body,
-              f"dump actor {r['actor_sid']} {r['spawner_sid']}")
+        check("ESpawnType::PackOfItems" in body and "LevelName = WorldMap_WP" in body
+              and "SpawnOnStart = true" in body and f"PackOfItemsPrototypeSID = {r['pack_sid']}" in body,
+              f"dump actor {r['actor_sid']} {r['pack_sid']}")
         refs = subprocess.run(["grep", "-rl", r["actor_sid"], root], capture_output=True, text=True).stdout.split()
-        check(all(x.endswith("SpawnActorPrototypes.cfg") for x in refs), f"no quest reference {r['actor_sid']}")
+        check(not any(x.endswith("QuestNodePrototypes.cfg") for x in refs), f"no quest reference {r['actor_sid']}")
+check(subprocess.run([sys.executable, "-I", str(ROOT / "tools/build_loose_artifact_pack_manifest.py"),
+                      os.environ.get("TCD_DUMP", str(ROOT.parent / "dump")), "--check"],
+                     capture_output=True).returncode == 0 or not (ROOT.parent / "dump").exists(),
+      "manifest matches tools/build_loose_artifact_pack_manifest.py")
 
 if failures:
     print(f"\n{len(failures)} failure(s)")
