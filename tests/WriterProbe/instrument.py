@@ -147,3 +147,13 @@ n=s.count('new PatchDocument()')
 s=s.replace('document = new PatchDocument();\n            documents[file] = document;','document = new PatchDocument { FileTag = file };\n            documents[file] = document;')
 open(p,'w',encoding='utf-8').write(s)
 print('new PatchDocument() occurrences', n)
+
+# Keep the probe's embedded resources in step with the app csproj.
+app = open(os.path.join(SRC, 'TrueCustomDifficulty.csproj'), encoding='utf-8').read()
+items = re.findall(r'<EmbeddedResource Include="([^"]*)" LogicalName="([^"]*)"', app)
+probe_path = os.path.join(HERE, 'WriterProbe.csproj')
+probe = open(probe_path, encoding='utf-8').read()
+probe = re.sub(r'\s*<EmbeddedResource Include="[^"]*" LogicalName="[^"]*" />', '', probe)
+block = ''.join(f'\n    <EmbeddedResource Include="obj/src/{i.replace(chr(92), "/")}" LogicalName="{l}" />' for i, l in items)
+probe = probe.replace('<Compile Include="Shims.cs" />', '<Compile Include="Shims.cs" />' + block, 1)
+open(probe_path, 'w', encoding='utf-8').write(probe)

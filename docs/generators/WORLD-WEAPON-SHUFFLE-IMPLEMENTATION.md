@@ -20,23 +20,34 @@ For each selected slot the writer replaces the entire direct `PossibleItems[n]` 
 - DLC1 world-weapon replacement (no DLC1 SAFE_WORLD surface has been proven)
 - armor shuffle
 
-## 2026-12-24 — Quest reward weapon swap (EQ66, Lesser Zone)
+## 2026-12-25 — One-off weapon spots (quest / story / special stashes)
 
-The bag in the car that you fight an NPC over, in side quest EQ66 (Lihach), is filled by QuestNode `EQ66_P_SetItemGenerator_BP_Stash_EQ66_LihachLoot`. That node uses the fixed generator `Stash_EQ66_LihachLoot`: Medkit 1, Bandage 2, A545D ×30 and GunAKU_PP. The container itself is a protected quest container that no other writer touches.
+This replaces the EQ66-only swap from 2026-12-24.
 
-While **SHUFFLE LOOSE WEAPONS is ON and GUNS TO FIND > 0%**, `WriteQuestRewardWeaponSwap` makes this swap on every Build:
+`Data/one-off-weapon-slot-manifest.csv` is built by `tools/build_one_off_weapon_manifest.py <dump> [--check]`. It lists **33 single containers** (31 without DLC1) whose fixed generator holds exactly one regular-pool weapon. None of them is in the regular shuffle surface.
 
-- `PossibleItems/[3]` gets a random other **T1 primary** weapon with a CFG-verified caliber (`WeaponGeneralSetupPrototypes` AmmoCaliber):
+| Group | Containers |
+|---|---|
+| A, quest-filled stashes | EQ66 Lihach car bag, EQ151 Scar, SQ47 Akopan, EQ35, EQ60, EQ164, ANCQ24, ARG01 SuperStash, DLC01_EQ03 |
+| B, quest bodies | SQ94, EQ143 Rybakin, EQ144 Artem |
+| C, story stashes placed in the world | ANCQ23, E03_MQ03 Roosevelt / Shah, E03_MQ05 Nestor, E11_MQ01 Dark / Roosevelt, EQ79, SQ87 Adic, EQ70 Dimona, 5 DLC1 story stashes |
+| D, special stashes | X19 ×3 (PKP, Kharod, Ram-2), CNPP Integral / Zubr, Iron Forest GP3A / APB |
 
-  | Weapon | Ammo in `PossibleItems/[2]` |
-  |---|---|
-  | GunAK74_ST | A545D ×30 |
-  | GunViper_PP | A919D ×30 |
-  | GunObrez_SG | A012D ×10 |
-  | GunTOZ_SG | A012D ×10 |
+**Excluded by design:**
+- **Quest names the weapon:** the builder rejects any spot whose quest names that weapon by SID (fetch / give / variable checks). Today that rejects SQ02_Corpse (AKU) and SQ102 Cherep var1/var2 (Lavina, M701).
+- **Live NPC target:** quest nodes whose target can be a live NPC (E09_EQ02 StashRight, EQ05 Krasnov, SQ47 Zahar).
+- **NPC loadouts:** EQ82 rifles, Richter, General NPC sets.
+- **Unique weapons:** handled by Shuffle Unique.
+- **Already shuffled:** the 14 regular stash weapons, which Shuffle Loose Weapons already covers.
 
-- Not changed: the medkit, the bandages, the quest node and the generator SID.
-- Excluded: pistols, which are not a primary weapon, and GunThreeLine_SP, which has no base WeaponGeneralSetup entry.
-- `EQ66_QSBIG_Stash` has the same items but no consumer in 2.1 / 2.1.5, so it is left alone.
+**Rule:** active only while SHUFFLE LOOSE WEAPONS is ON and GUNS TO FIND > 0%. OFF or 0% leaves every one of these containers vanilla. `WriteOneOffWeaponSpots` **permutes** the weapons among these spots, so every one of them still appears somewhere in the Zone:
 
-Shuffle OFF or 0% writes nothing (vanilla AKU). The WriterProbe shows no collision with any other writer.
+- **Slot type:** pistols trade with pistols, primaries with primaries.
+- **Tier:** same tier. A tier with a single spot joins its neighbour tier, which today pairs the T2 M10 with the T3 APB.
+- **Spread:** of 64 random permutations per group, the one with the fewest unchanged spots is used.
+- **The spot's own ammo** becomes the new weapon's caliber. It keeps the same variant letter (A/D/E/S), falling back to D. The count is scaled by a typical load: 30 for pistol / rifle / SMG calibers, 10 for 12 ga, 20 for 7.62×54 and 7.62 NATO.
+- **The spot's own magazine** becomes the new weapon's magazine of the same kind (e.g. `_MagIncreased`, `GunAK_MagPaired`), or `Chance = 0` when none exists.
+- **Upgrades:** weapon-specific `Upgrades` on the weapon entry are removed (`removenode`), because they belong to the old model.
+- **Not changed:** medicine, food, artifacts, money, generic scopes / silencers, the quest nodes and every SID.
+
+The WriterProbe shows no collision with any other writer.

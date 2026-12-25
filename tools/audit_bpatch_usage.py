@@ -53,6 +53,8 @@ ALLOWED: dict[tuple[str, str, str], tuple[int, str]] = {
     ("MutantAggression", "WriteCombatSynchronization", "full"): (1, LIST + ": CombatSynchronization rank table"),
     ("MutantAggression", "WriteCombatSyncTree", "full"): (1, LIST + ": CombatSynchronization rank table"),
     ("StashAuthoredWeapons", "WriteStashAuthoredWeaponRemovals", "remove"): (1, REMOVE),
+    # 2026-12-25: old-model weapon Upgrades on a permuted one-off weapon entry.
+    ("OneOffWeapons", "WriteOneOffWeaponSpots", "remove"): (1, REMOVE),
     ("StashDlc1", "WriteDlcCheapNoFreshStashes", "ref"): (1, CLONE),
     ("StashDlc1", "WriteDlcCheapNoFreshStashes", "full"): (4, CLONE_BODY),
     ("StashGearCoverage", "WriteStashGearCoverage", "ref"): (1, CLONE),

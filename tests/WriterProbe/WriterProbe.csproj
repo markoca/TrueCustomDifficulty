@@ -41,6 +41,7 @@
     <EmbeddedResource Include="obj/src/Data/loose-unique-weapon-shuffle-manifest.csv" LogicalName="TrueCustomDifficulty.Data.loose-unique-weapon-shuffle-manifest.csv" />
     <EmbeddedResource Include="obj/src/Data/world-weapon-shuffle-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-weapon-shuffle-manifest.csv" />
     <EmbeddedResource Include="obj/src/Data/world-weapon-shuffle-pool.csv" LogicalName="TrueCustomDifficulty.Data.world-weapon-shuffle-pool.csv" />
+    <EmbeddedResource Include="obj/src/Data/one-off-weapon-slot-manifest.csv" LogicalName="TrueCustomDifficulty.Data.one-off-weapon-slot-manifest.csv" />
     <EmbeddedResource Include="obj/src/Data/world-weapon-direct-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-weapon-direct-manifest.csv" />
     <EmbeddedResource Include="obj/src/Data/world-attachment-shuffle-pool.csv" LogicalName="TrueCustomDifficulty.Data.world-attachment-shuffle-pool.csv" />
     <EmbeddedResource Include="obj/src/Data/world-attachment-direct-manifest.csv" LogicalName="TrueCustomDifficulty.Data.world-attachment-direct-manifest.csv" />
