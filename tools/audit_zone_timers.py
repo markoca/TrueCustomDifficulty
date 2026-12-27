@@ -61,8 +61,13 @@ def main():
           and [t["prototype"] for t in r["targets"]] == ["TradeRegenHoursPassed8"],
           "STALKERS restock range / targets (independent since 2026-12-22)")
     special = baseline["special"].get("zoneTimers", {})
+    qc = catalog["economy.repeatableQuestCooldownHours"]
+    check(qc["vanilla"] == {"All": 24} and qc["slider"]["min"] == 1 and qc["slider"]["max"] == 48
+          and qc["slider"]["step"] == 1 and qc.get("exposeInUi") is False
+          and len(qc["targets"]) == 8 and all(t["path"] == "InGameHours" for t in qc["targets"]),
+          "REPEATABLE QUEST COOLDOWN range / 8 RSQ SetTimer targets")
     check(special.get("parameterIds") == ["environment.emissionWarning", "economy.traderRestockHours",
-                                          "economy.stalkerRestockDays"],
+                                          "economy.stalkerRestockDays", "economy.repeatableQuestCooldownHours"],
           "baseline special.zoneTimers")
 
     policy = (APP / "Services/ZoneTimersPolicy.cs").read_text(encoding="utf-8")
@@ -91,7 +96,7 @@ def main():
     main_writer = (APP / "Services/CfgPatchWriterService.cs").read_text(encoding="utf-8")
     check("WriteZoneTimers(modifiedById, documents, writtenParameters)" in main_writer, "WriteZoneTimers not called")
     ui = (APP / "Controls/AggregateVisualControl.cs").read_text(encoding="utf-8")
-    for token in ('case "ZoneWeather":', 'case "TraderRestock":', '"ZONE WEATHER"', '"TRADER RESTOCK"',
+    for token in ('case "ZoneWeather":', 'case "TraderRestock":', '"ZONE WEATHER"', '"RESTOCK TIMERS"', '"REPEATABLE QUESTS"',
                   '"EMISSIONS"', '"STORMS"', '"TIME TO FIND COVER"', '"NAMED TRADERS"', '"STALKERS"',
                   "ZoneTimersPolicy.EmissionEnd(warning)", "P(ZoneTimersPolicy.StalkerRestockId)"):
         check(token in ui, "board drifted: " + token)

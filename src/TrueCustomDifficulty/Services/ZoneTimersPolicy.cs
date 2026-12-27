@@ -20,10 +20,12 @@ public static class ZoneTimersPolicy
     public const string EmissionWarningId = "environment.emissionWarning";
     public const string TraderRestockId = "economy.traderRestockHours";
     public const string StalkerRestockId = "economy.stalkerRestockDays";
+    public const string RepeatableQuestCooldownId = "economy.repeatableQuestCooldownHours";
 
-    // TRADER RESTOCK board: named traders (hours) + stalker traders (days).
+    // RESTOCK TIMERS board: named traders (hours) + stalker traders (days)
+    // + repeatable quest cooldown (hours, since 2026-12-27).
     public static IReadOnlyList<string> RestockIds { get; } =
-        new[] { TraderRestockId, StalkerRestockId };
+        new[] { TraderRestockId, StalkerRestockId, RepeatableQuestCooldownId };
 
     public static IReadOnlyList<string> WeatherIds { get; } =
         new[] { EmissionFrequencyId, StormFrequencyId, EmissionWarningId };
@@ -93,4 +95,19 @@ public static class ZoneTimersPolicy
     public const int VanillaGenericRestockDays = 7;
     public const int MinGenericRestockDays = 1;
     public const int MaxGenericRestockDays = 30;
+
+    // ---- REPEATABLE QUEST COOLDOWN (2026-12-27) --------------------------
+    // QuestNodePrototypes.cfg (base): each repeatable job giver has one
+    // SetTimer node (InGameHours = 24) that resets its job after completion.
+    // DLC1 has no RSQ timers.
+    public const string QuestNodeFile = "GameData/QuestNodePrototypes.cfg";
+    public const int VanillaQuestCooldownHours = 24;
+    public const int MinQuestCooldownHours = 1;
+    public const int MaxQuestCooldownHours = 48;
+    public static IReadOnlyList<string> RepeatableQuestTimers { get; } = new[]
+    {
+        "RSQ01_SetTimer", "RSQ04_SetTimer", "RSQ05_SetTimer",
+        "RSQ06_C00___SIDOROVICH_SetTimer", "RSQ07_C00_TSEMZAVOD_SetTimer",
+        "RSQ08_C00_ROSTOK_SetTimer", "RSQ09_C00_MALAHIT_SetTimer", "RSQ10_C00_HARPY_SetTimer"
+    };
 }

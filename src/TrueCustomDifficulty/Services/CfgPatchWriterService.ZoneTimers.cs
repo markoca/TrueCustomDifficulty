@@ -6,8 +6,9 @@ using TrueCustomDifficulty.ViewModels;
 
 namespace TrueCustomDifficulty.Services;
 
-// EMISSION WARNING (world emission stage timing) and TRADER RESTOCK (shared
-// trade refresh conditions). See ZoneTimersPolicy.
+// EMISSION WARNING (world emission stage timing), TRADER RESTOCK (shared
+// trade refresh conditions) and REPEATABLE QUEST COOLDOWN (RSQ SetTimer
+// nodes). See ZoneTimersPolicy.
 public sealed partial class CfgPatchWriterService
 {
     private static int WriteZoneTimers(
@@ -77,6 +78,23 @@ public sealed partial class CfgPatchWriterService
                 "Days", days.ToString(CultureInfo.InvariantCulture));
             edits++;
             writtenParameters.Add(ZoneTimersPolicy.StalkerRestockId);
+        }
+
+        // REPEATABLE QUEST COOLDOWN: the 8 RSQ SetTimer nodes, one value.
+        if (modifiedById.TryGetValue(ZoneTimersPolicy.RepeatableQuestCooldownId, out var cooldown)
+            && cooldown.IsValueModifiedFromReference())
+        {
+            var hours = (int)Math.Round(cooldown.CurrentNumber);
+            if (hours < ZoneTimersPolicy.MinQuestCooldownHours || hours > ZoneTimersPolicy.MaxQuestCooldownHours)
+                throw new InvalidDataException("Invalid repeatable quest cooldown.");
+            var document = GetDocument(documents, ZoneTimersPolicy.QuestNodeFile);
+            foreach (var node in ZoneTimersPolicy.RepeatableQuestTimers)
+            {
+                document.AddAssignment(node, Array.Empty<string>(),
+                    "InGameHours", hours.ToString(CultureInfo.InvariantCulture));
+                edits++;
+            }
+            writtenParameters.Add(ZoneTimersPolicy.RepeatableQuestCooldownId);
         }
 
         return edits;

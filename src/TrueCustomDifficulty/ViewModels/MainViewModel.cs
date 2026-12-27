@@ -498,6 +498,7 @@ public sealed class MainViewModel : ObservableObject
                 || LairPopulationPolicy.ParameterIds.Contains(p.Id)
                 || ZoneTimersPolicy.WeatherIds.Contains(p.Id)
                 || p.Id == ZoneTimersPolicy.StalkerRestockId
+                || p.Id == ZoneTimersPolicy.RepeatableQuestCooldownId
                 || mutantGroupSizeParameterIds.Contains(p.Id)
                 || traderBuysParameterIds.Contains(p.Id)
                 || traderSellsParameterIds.Contains(p.Id))

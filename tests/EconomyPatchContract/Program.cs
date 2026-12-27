@@ -30,7 +30,7 @@ internal static class Program
             }
             var defs = Catalog.Parameters.Where(p => p.Id.StartsWith("economy.", StringComparison.Ordinal))
                 .OrderBy(p => p.Id, StringComparer.Ordinal).ToArray();
-            Check(defs.Length == 96, "Expected 96 Economy catalog definitions (25 direct/special + 40 trader buys + 31 trader sells)");
+            Check(defs.Length == 97, "Expected 97 Economy catalog definitions (26 direct/special + 40 trader buys + 31 trader sells)");
             var active = new MainViewModel(Catalog).AllParameters.Select(p => p.Id)
                 .ToHashSet(StringComparer.Ordinal);
             Check(defs.Where(p => !active.Contains(p.Id)).Select(p => p.Id)
@@ -42,6 +42,7 @@ internal static class Program
                 .SetEquals(defs.Where(p => p.Id != "economy.traderMinBuyCondition"
                     // TRADER RESTOCK is written by the zone-timers writer, not direct points.
                     && p.Id != ZoneTimersPolicy.TraderRestockId && p.Id != ZoneTimersPolicy.StalkerRestockId
+                    && p.Id != ZoneTimersPolicy.RepeatableQuestCooldownId
                     && !p.Id.StartsWith(TraderBuysPolicy.Prefix, StringComparison.Ordinal)
                     && !p.Id.StartsWith(TraderSellsPolicy.Prefix, StringComparison.Ordinal)).Select(p => p.Id)),
                 "Economy catalog / manifest mismatch");
@@ -52,6 +53,7 @@ internal static class Program
             foreach (var def in defs.Where(p => active.Contains(p.Id)
                 && p.Id != "economy.traderMinBuyCondition"
                 && p.Id != ZoneTimersPolicy.TraderRestockId && p.Id != ZoneTimersPolicy.StalkerRestockId
+                    && p.Id != ZoneTimersPolicy.RepeatableQuestCooldownId
                 && !p.Id.StartsWith(TraderBuysPolicy.Prefix, StringComparison.Ordinal)
                 && !p.Id.StartsWith(TraderSellsPolicy.Prefix, StringComparison.Ordinal)))
                 TestDirect(def.Id, "Veteran");
@@ -60,6 +62,7 @@ internal static class Program
                 foreach (var difficulty in new[] { "Novice", "Stalker", "Master" })
                     TestDirect(id, difficulty);
             TestTraderRestockSplit();
+            TestRepeatableQuestCooldown();
             TestTraderThreshold();
             TestTraderBuyLimitationsPatchShape();
             TestTraderBuysNeutral();
@@ -71,7 +74,7 @@ internal static class Program
             TestTraderSellsCombinedWithBuys();
             TestGenericNpcRareStock();
             TestLinkedRoamingGuides();
-            Check(_passed == 48, "Expected exactly 48 Economy writer scenarios");
+            Check(_passed == 49, "Expected exactly 49 Economy writer scenarios");
             Console.WriteLine($"PASS: {_passed} Economy production BPatch writer scenarios");
             Console.WriteLine("NOT VERIFIED: original CFG archives, DLC1-installed patches or game behavior");
             return 0;
@@ -110,6 +113,38 @@ internal static class Program
             foreach (var dir in new[] { path, path2 })
                 if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
         Console.WriteLine("PASS trader restock split: 32 h named traders, stalker days independent");
+    }
+
+    // REPEATABLE QUEST COOLDOWN (2026-12-27): one value on all 8 RSQ SetTimer nodes.
+    private static void TestRepeatableQuestCooldown()
+    {
+        var path = Path.Combine(_keep ?? Path.GetTempPath(), "TCD_Economy_Patch", "repeatable-quest-cooldown");
+        var file = Path.Combine(path, "Stalker2", "Content", "GameLite", "GameData",
+            "QuestNodePrototypes", "QuestNodePrototypes_patch_TrueCustomDifficulty.cfg");
+        try
+        {
+            var vm = new MainViewModel(Catalog) { SelectedReferenceDifficulty = "Veteran" };
+            var cooldown = vm.AllParameters.Single(p => p.Id == ZoneTimersPolicy.RepeatableQuestCooldownId);
+            Check(cooldown.ReferenceNumber == 24 && cooldown.Minimum == 1 && cooldown.Maximum == 48
+                  && cooldown.VisualAggregateFamily == "TraderRestock",
+                "REPEATABLE QUESTS must be a 1–48 h RESTOCK TIMERS card, vanilla 24");
+            new CfgPatchWriterService().Write(vm, Catalog, null, path);
+            Check(!File.Exists(file), "vanilla cooldown must not write QuestNodePrototypes");
+            Directory.Delete(path, recursive: true);
+            cooldown.SnapCurrentNumberToMarker(36);
+            new CfgPatchWriterService().Write(vm, Catalog, null, path);
+            var text = File.ReadAllText(file);
+            foreach (var node in ZoneTimersPolicy.RepeatableQuestTimers)
+                Check(text.Contains(node + " : struct.begin {bpatch}"), "missing " + node);
+            Check(System.Text.RegularExpressions.Regex.Matches(text, @"InGameHours = 36\b").Count == 8
+                  && !text.Contains("InGameHours = 24"), "all 8 RSQ timers must be 36 h");
+            _passed++;
+        }
+        finally
+        {
+            if (_keep is null && Directory.Exists(path)) Directory.Delete(path, recursive: true);
+        }
+        Console.WriteLine("PASS repeatable quest cooldown: 8 RSQ SetTimer nodes at 36 h");
     }
 
     private static void TestDirect(string id, string difficulty)

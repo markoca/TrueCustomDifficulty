@@ -137,3 +137,22 @@ Anomaly Runner / Field Medic / Mutant Hunter 7, Tactical 8, Hardcore / Immersive
 Wanderer 10, Scavenger 12, Hardcore+ / Outcast 14 days
 (`tools/factory_preset_stalker_restock_2026_12_22.json`). Profiles saved before this
 change load the control at vanilla 7 days.
+
+## REPEATABLE QUEST COOLDOWN (2026-12-27)
+
+`economy.repeatableQuestCooldownHours`, 1–48 in-game hours, vanilla 24.
+
+Source: base `QuestNodePrototypes.cfg`. Each repeatable job giver has one `EQuestNodeType::SetTimer` node with `InGameHours = 24`; it fires after a job is finished and leads to the giver's Reset node, so the next job is offered once the timer has run. DLC1 has no RSQ timers.
+
+| Node | Giver |
+|---|---|
+| RSQ01_SetTimer | Warlock |
+| RSQ04_SetTimer | Drabadan |
+| RSQ05_SetTimer | Sich |
+| RSQ06_C00___SIDOROVICH_SetTimer | Sidorovich |
+| RSQ07_C00_TSEMZAVOD_SetTimer | Cement Factory |
+| RSQ08_C00_ROSTOK_SetTimer | Rostok |
+| RSQ09_C00_MALAHIT_SetTimer | Malachite |
+| RSQ10_C00_HARPY_SetTimer | Harpy |
+
+Writer: `WriteZoneTimers` sets the same `InGameHours` on all 8 nodes (bpatch, only when changed from 24). Game hours, so sleeping and waiting count; 24 h is about 1 real hour. Which jobs come up and what they pay are unchanged. Runtime test required.

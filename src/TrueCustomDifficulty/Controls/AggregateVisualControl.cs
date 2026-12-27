@@ -691,7 +691,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         {
             "economy.startingMoney" => value.ToString("N0", CultureInfo.InvariantCulture),
             ZoneTimersPolicy.EmissionWarningId => $"{value:0} s",
-            ZoneTimersPolicy.TraderRestockId => $"{value:0} h",
+            ZoneTimersPolicy.TraderRestockId or ZoneTimersPolicy.RepeatableQuestCooldownId => $"{value:0} h",
             ZoneTimersPolicy.StalkerRestockId => $"{value:0} {(Math.Round(value) == 1 ? "day" : "days")}",
             "economy.repairCostBase" or "economy.traderMinBuyCondition" or "economy.itemValueFloor"
                 or "environment.flycatcherMovementSpeed" or "environment.flycatcherTurnSpeed" => $"{value * 100.0:0.#}%",
@@ -1142,7 +1142,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
         DrawingContext dc, Brush text, Brush muted, Brush border,
         Brush accent, Brush panel)
     {
-        DrawCenteredText(dc, "TRADER RESTOCK",
+        DrawCenteredText(dc, "RESTOCK TIMERS",
             new Point(ActualWidth / 2.0, 21.0), VisualControlTypography.BoardTitle, accent, FontWeights.Bold);
         var cardWidth = EconomyCardWidth(ActualWidth, 1);
         var left = (ActualWidth - cardWidth) / 2.0;
@@ -1150,6 +1150,9 @@ public sealed partial class AggregateVisualControl : FrameworkElement
             new Rect(left, 48.0, cardWidth, RestockCardHeight), text, muted, border, accent, panel);
         DrawEconomyCard(dc, P(ZoneTimersPolicy.StalkerRestockId), "STALKERS",
             new Rect(left, 48.0 + RestockCardHeight + RestockCardGap, cardWidth, RestockCardHeight),
+            text, muted, border, accent, panel);
+        DrawEconomyCard(dc, P(ZoneTimersPolicy.RepeatableQuestCooldownId), "REPEATABLE QUESTS",
+            new Rect(left, 48.0 + 2.0 * (RestockCardHeight + RestockCardGap), cardWidth, RestockCardHeight),
             text, muted, border, accent, panel);
     }
 
@@ -8538,7 +8541,7 @@ public sealed partial class AggregateVisualControl : FrameworkElement
             "ItemWeightBoard" => EconomyBoardHeight(width, 4),
             "LairPopulation" => LairPopulationBoardHeight(width),
             "ZoneWeather" => ZoneWeatherHeight(width),
-            "TraderRestock" => 48.0 + 2.0 * RestockCardHeight + RestockCardGap + 12.0,
+            "TraderRestock" => 48.0 + 3.0 * RestockCardHeight + 2.0 * RestockCardGap + 12.0,
             "FallDamage" => ArtifactKnobTop + ArtifactKnobHeight + 10.0,
             "ArtifactHunting" => ArtifactHuntingHeight(width),
             "HumanTactics" => HumanTacticsHeight(width),

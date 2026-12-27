@@ -1124,6 +1124,10 @@
       "kind": "slider",
       "number": 14
     },
+    "economy.repeatableQuestCooldownHours": {
+      "kind": "slider",
+      "number": 24
+    },
     "economy.consumableCost": {
       "kind": "slider",
       "number": 1.5

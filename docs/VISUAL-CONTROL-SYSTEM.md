@@ -5140,3 +5140,6 @@ In Consumable Effects, the top three native knobs now read WATER INSTANT STAMINA
 
 * `survival.sleepinessRate` now goes up to **0.150 pts/s** (was 0.050). In game, 0.03 gave only about a third of the bar per in-game day, roughly 3x slower than the per-real-second estimate. A "one night of sleep per day" pace needs about 0.08–0.11. Vanilla 0.010, step 0.001 and the CFG target are unchanged.
 
+## CURRENT 2026-12-27 — REPEATABLE QUESTS on RESTOCK TIMERS
+
+* `TraderRestock` family = NAMED TRADERS (h), STALKERS (days), REPEATABLE QUESTS (h). Board title RESTOCK TIMERS. The new card uses `DrawEconomyCard` like the other two; no new grammar.

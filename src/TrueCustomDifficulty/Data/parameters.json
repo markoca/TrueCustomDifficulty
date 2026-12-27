@@ -15111,6 +15111,103 @@
       "exposeInUi": false
     },
     {
+      "id": "economy.repeatableQuestCooldownHours",
+      "tab": "economy",
+      "group": "Trader Restock",
+      "label": "Repeatable Quest Cooldown",
+      "description": "In-game hours before a repeatable (generic) job giver offers a new job after the previous one. Sets InGameHours on the 8 RSQ SetTimer nodes in QuestNodePrototypes.cfg (Warlock, Drabadan, Sich, Sidorovich, Cement Factory, Rostok, Malachite, Harpy).",
+      "control": "slider",
+      "valueKind": "raw",
+      "display": {
+        "primary": "raw",
+        "rawFormat": "0",
+        "unit": "h",
+        "valueLabel": "Cooldown"
+      },
+      "vanilla": {
+        "All": 24
+      },
+      "default": {
+        "mode": "fixedVanilla"
+      },
+      "slider": {
+        "min": 1,
+        "max": 48,
+        "step": 1,
+        "stepMode": "absolute"
+      },
+      "targets": [
+        {
+          "scope": "baseGame",
+          "file": "GameData/QuestNodePrototypes.cfg",
+          "prototype": "RSQ01_SetTimer",
+          "path": "InGameHours",
+          "operation": "setRepeatableQuestCooldown"
+        },
+        {
+          "scope": "baseGame",
+          "file": "GameData/QuestNodePrototypes.cfg",
+          "prototype": "RSQ04_SetTimer",
+          "path": "InGameHours",
+          "operation": "setRepeatableQuestCooldown"
+        },
+        {
+          "scope": "baseGame",
+          "file": "GameData/QuestNodePrototypes.cfg",
+          "prototype": "RSQ05_SetTimer",
+          "path": "InGameHours",
+          "operation": "setRepeatableQuestCooldown"
+        },
+        {
+          "scope": "baseGame",
+          "file": "GameData/QuestNodePrototypes.cfg",
+          "prototype": "RSQ06_C00___SIDOROVICH_SetTimer",
+          "path": "InGameHours",
+          "operation": "setRepeatableQuestCooldown"
+        },
+        {
+          "scope": "baseGame",
+          "file": "GameData/QuestNodePrototypes.cfg",
+          "prototype": "RSQ07_C00_TSEMZAVOD_SetTimer",
+          "path": "InGameHours",
+          "operation": "setRepeatableQuestCooldown"
+        },
+        {
+          "scope": "baseGame",
+          "file": "GameData/QuestNodePrototypes.cfg",
+          "prototype": "RSQ08_C00_ROSTOK_SetTimer",
+          "path": "InGameHours",
+          "operation": "setRepeatableQuestCooldown"
+        },
+        {
+          "scope": "baseGame",
+          "file": "GameData/QuestNodePrototypes.cfg",
+          "prototype": "RSQ09_C00_MALAHIT_SetTimer",
+          "path": "InGameHours",
+          "operation": "setRepeatableQuestCooldown"
+        },
+        {
+          "scope": "baseGame",
+          "file": "GameData/QuestNodePrototypes.cfg",
+          "prototype": "RSQ10_C00_HARPY_SetTimer",
+          "path": "InGameHours",
+          "operation": "setRepeatableQuestCooldown"
+        }
+      ],
+      "support": {
+        "status": "runtime_test_required",
+        "notes": [
+          "All 8 repeatable job givers (RSQ01, RSQ04–RSQ10) use one SetTimer node each, vanilla InGameHours = 24. DLC1 has none.",
+          "Game hours: sleeping and waiting count. 24 h in game is about 1 real hour.",
+          "Only the wait between jobs; which jobs come up and what they pay are unchanged."
+        ]
+      },
+      "rationale": "How many in-game hours until a repeatable job giver has new work for you. Vanilla: 24 h. Sleeping counts.",
+      "logic": "Higher = longer waits between repeatable jobs; lower = new jobs sooner. 1–48 h.",
+      "interaction": "Only the wait. SIDE QUEST COUPONS decides what the jobs pay.",
+      "exposeInUi": false
+    },
+    {
       "id": "economy.consumableCost",
       "tab": "economy",
       "group": "Item Values",

@@ -505,6 +505,7 @@ internal static partial class Program
                 "alife.lairPopulation.human", "alife.lairPopulation.mutant", "alife.lairRespawnTime",
                 "environment.emissionFrequency", "environment.stormFrequency",
                 "environment.emissionWarning", "economy.traderRestockHours", "economy.stalkerRestockDays",
+                "economy.repeatableQuestCooldownHours",
                 "loot.looseArtifactsRemoved" };
             var checkedValues = 0;
             foreach (var (difficulty, high) in new[] { ("Veteran", true), ("Master", false), ("Novice", true) })

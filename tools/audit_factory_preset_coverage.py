@@ -47,6 +47,8 @@ NEW_IDS |= {"economy.stalkerRestockDays"}
 NEW_IDS |= {"loot.worldAttachmentShuffleAllStashes", "loot.blueprintShuffleAllStashes"}
 # 2026-12-24: INVULNERABLE; no factory profile uses it (vanilla OFF).
 NEW_IDS |= {"health.invulnerable"}
+# 2026-12-27: REPEATABLE QUEST COOLDOWN; every factory profile vanilla 24 h.
+NEW_IDS |= {"economy.repeatableQuestCooldownHours"}
 STALKER_RESTOCK = json.loads((ROOT / "tools/factory_preset_stalker_restock_2026_12_22.json").read_text(encoding="utf-8"))
 
 # 2026-11-18: SUMMON RATE role values (absent = vanilla 1×).
