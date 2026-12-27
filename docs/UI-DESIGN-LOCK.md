@@ -4828,3 +4828,7 @@ In Consumable Effects, the top three native knobs now read WATER INSTANT STAMINA
 
 * The REMOVE card keeps its four rows. **Loose Artifacts** now removes the 25 (+4 DLC1) PackOfItems artifact spots that always spawn on the world map. The unique Weird artifacts, the quest Water Drip / Slug artifacts and the anomaly fields always stay. See `docs/generators/LOOSE-ARTIFACT-REMOVAL-2026-11-17.md`.
 
+## CURRENT 2026-12-27 — FATIGUE RATE range 0–0.150
+
+* `survival.sleepinessRate` now goes up to **0.150 pts/s** (was 0.050). In game, 0.03 gave only about a third of the bar per in-game day, roughly 3x slower than the per-real-second estimate. A "one night of sleep per day" pace needs about 0.08–0.11. Vanilla 0.010, step 0.001 and the CFG target are unchanged.
+
