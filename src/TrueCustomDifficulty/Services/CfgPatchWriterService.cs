@@ -429,6 +429,8 @@ public sealed partial class CfgPatchWriterService
         // Optional, source-hash-verified third-party generator removals.
         // Kept out of the 359 native parameter catalog/writer accounting.
         editCount += WriteAuditedModItemRemovals(vm, modsFolder, documents);
+        // Trader-only mod branches (PNR Sleeping Bags) re-created in TCD_TS clones.
+        editCount += WriteTraderCloneModBranches(modsFolder, hasDlc1, documents);
 
         // Must run after every writer that BPatches generators (stash, trader).
         editCount += PropagateEditsIntoInheritingClones(documents);

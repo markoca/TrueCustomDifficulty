@@ -1272,3 +1272,16 @@ An updated AR Goggles Pack failed the build with *"PAK is not the audited versio
 **Still checked:** each expected PAK exists exactly once (a missing or duplicated file fails the build when a MOD ITEMS slider needs that mod), and Project Itemization Reborn is still rejected with a non-zero slider.
 
 **Known limit:** branch names, item pools and source Chances come from the audited versions. If an update renames a branch or pool, or changes its Chance, TCD keeps writing the old values and the MOD ITEMS result for that mod can be wrong without a build error. Re-audit the generator CFG of an update when its mod loot looks wrong.
+
+---
+
+## Writer change 2026-12-28 — PNR Sleeping Bags carried into Trader Sells clones
+
+**Problem.** With any Trader Sells / trader supply control changed, TCD redirects each affected trader to its own `TCD_TS_*` root clone (`refurl=../ItemGeneratorPrototypes.cfg;refkey=<native root>`). The clone inherits the vanilla root, not the mod's `{bpatch}` addition, so all 18 PNR Sleeping Bags traders (audit 009) stopped selling sleeping bags. Reported in game by the user.
+
+**Fix.** `WriteTraderCloneModBranches` runs after the other generator writers. When exactly one of each PNR PAK (`PointOfNoReturn-SleepingBagsStalker2-Windows-NewContent.pak`, `…-OverrideContent.pak`) is found in the configured `~mods` folder, every emitted root clone of the 18 audited trader roots gets the audited `SleepingBags` branch (SubItemGenerator, all ranks, `bAllowSameCategoryGeneration = true`, pool by rank tier, Chance 1, count 1; Rostok Armor count 2) under its `{bpatch}` `ItemGenerator`. Native generators are not edited. Without a `~mods` folder or with an incomplete PAK set nothing is written. hwk Sleeping Bag (audit 001, `SBM` on `Trader_Cosnsumables_ItemGenerator`) is not covered yet.
+
+**Note on sleep settings.** PNR Sleeping Bags also patches `Player` → `SleepParamsSID = SleepingBagsSleepParams` (AllowSleepThreshold 50, SleepHoursMultiplier 0.6, MinSleepHours 0.001, emission sleep allowed). With it installed, TCD's `DefaultSleepParams` edits (sleep threshold, minimum sleep hours) do not apply to the player.
+
+**Runtime acceptance (NOT YET RUN):** with Trader Sells changed and PNR installed, the 18 traders offer sleeping bags again.
+

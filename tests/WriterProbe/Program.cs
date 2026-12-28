@@ -24,7 +24,7 @@ if (args.Length > 0 && args[0] == "--stress")
         if (Directory.Exists(outDir)) Directory.Delete(outDir, true);
         try
         {
-            var r = new CfgPatchWriterService().Write(vm, catalog, dlc ? new GameInstallInfo { HasDlc1 = true, SupportsRoamingGuideEconomy = true } : new GameInstallInfo { SupportsRoamingGuideEconomy = true }, outDir);
+            var r = new CfgPatchWriterService().Write(vm, catalog, dlc ? new GameInstallInfo { HasDlc1 = true, SupportsRoamingGuideEconomy = true } : new GameInstallInfo { SupportsRoamingGuideEconomy = true }, outDir, Environment.GetEnvironmentVariable("TCD_PROBE_MODS"));
             Console.WriteLine($"## stress-{mode} dlc={dlc}: files={r.FileCount} edits={r.EditCount} params={r.ParameterCount}");
         }
         catch (Exception e) { Console.WriteLine($"## stress-{mode} dlc={dlc}: EXCEPTION {e.GetType().Name}: {e.Message}"); }
@@ -47,7 +47,7 @@ foreach (var path in presets)
         if (Directory.Exists(outDir)) Directory.Delete(outDir, true);
         try
         {
-            var r = new CfgPatchWriterService().Write(vm, catalog, dlc ? new GameInstallInfo { HasDlc1 = true, SupportsRoamingGuideEconomy = true } : new GameInstallInfo { SupportsRoamingGuideEconomy = true }, outDir);
+            var r = new CfgPatchWriterService().Write(vm, catalog, dlc ? new GameInstallInfo { HasDlc1 = true, SupportsRoamingGuideEconomy = true } : new GameInstallInfo { SupportsRoamingGuideEconomy = true }, outDir, Environment.GetEnvironmentVariable("TCD_PROBE_MODS"));
             Console.WriteLine($"## {Path.GetFileName(path)} dlc={dlc}: files={r.FileCount} edits={r.EditCount} params={r.ParameterCount} events={CfgPatchWriterService.Probe.Events.Count}");
         }
         catch (Exception e) { Console.WriteLine($"## {Path.GetFileName(path)} dlc={dlc}: EXCEPTION {e.GetType().Name}: {e.Message}"); }
