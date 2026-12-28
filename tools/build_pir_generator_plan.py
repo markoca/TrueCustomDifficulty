@@ -7,7 +7,8 @@ WORLD / CORPSE, and whatever TCD removes stays removed.
 
 Contents, per PIR pack (detected by its OC PAK in ~mods):
   branches     named branches PIR adds to native generator roots, with domain
-               world / corpse / trader and the full branch tree
+               world / corpse / trader / faction (faction patches, never
+               scaled) and the full branch tree
   replaced     native ItemGenerator [n] entries PIR replaces outright, with the
                resolved vanilla [n] tree (null when PIR adds a new index)
   packItems    PIR items PIR adds to native PackOfItems groups (loose loot)
@@ -40,6 +41,7 @@ PACKS = [
 # Quest / prologue generators PIR edits: out of scope for any control.
 QUEST_ROOTS = {"E01_MQ01_PlayerItemGenerator", "E02_MQ01_PlayerItemGenerator", "Stash_SQ01_ValenokStash"}
 MISC_POOL = "PIR_DestructableMiscPool"
+FACTION_BRANCHES = {"PIR_Items_Patches"}
 OUT = pathlib.Path(__file__).resolve().parents[1] / "src/TrueCustomDifficulty/Data/pir-generator-plan.json"
 BEGIN = re.compile(r"^(\S+)\s*:\s*struct\.begin\s*(\{[^}]*\})?\s*$")
 
@@ -131,8 +133,10 @@ def main():
                                 replaced[(root, name)] = {"pack": key, "root": root, "index": name,
                                                           "vanilla": vanilla_index(root, name)}
                             continue
+                        # Faction patches always drop (user decision): never scaled.
+                        dom = "faction" if name in FACTION_BRANCHES else domain(root)
                         branches[(root, name)] = {"pack": key, "root": root, "branch": name,
-                                                  "domain": domain(root), "node": clean(b)}
+                                                  "domain": dom, "node": clean(b)}
             elif rel.startswith("PackOfItemsGroupPrototypes/"):
                 for group, node in parse(text)["c"]:
                     settings = child(node, "PackOfItemsSettings")

@@ -23,8 +23,10 @@ namespace TrueCustomDifficulty.Services;
 ///    branch is rewritten in full with Chance x (1 - removal); a Weight-based
 ///    branch becomes Chance-based with the same expected count
 ///    (keep x w / sum w per leaf); 100% removes the branch. Trader branches
-///    are not scaled. PIR world branches are also re-created (scaled) in TCD
-///    stash production clones of those roots.
+///    are not scaled. Faction patches (PIR_Items_Patches) always drop at any
+///    CORPSE value (user decision): PIR's odds plus
+///    bAllowSameCategoryGeneration = true. PIR branches are also
+///    re-created in TCD full-template clones of their roots.
 ///  * WORLD also scales the PIR items PIR adds to native PackOfItems groups
 ///    (loose loot weights; 100% removes them) and takes PIR's misc pool off
 ///    that share of breakable crates (vanilla generators restored).
@@ -83,8 +85,9 @@ public sealed partial class CfgPatchWriterService
             if (!installed.Contains(b.GetProperty("pack").GetString()!))
                 continue;
             var domain = b.GetProperty("domain").GetString();
+            var faction = domain == "faction";
             var keep = domain switch { "world" => worldKeep, "corpse" => corpseKeep, _ => 1.0 };
-            if (keep >= 1.0)
+            if (keep >= 1.0 && !faction)
                 continue;
             var rootSid = b.GetProperty("root").GetString()!;
             if (generators.TryGetRoot(rootSid, out var existing) && existing.IsRemoval)
@@ -95,7 +98,9 @@ public sealed partial class CfgPatchWriterService
             var name = b.GetProperty("branch").GetString()!;
             gen.RemoveChild(name);
             var branch = gen.GetOrAddChild(name, useBpatch: false);
-            if (keep <= 0.0)
+            if (faction)
+                BuildFactionPatchBranch(branch, b.GetProperty("node"));
+            else if (keep <= 0.0)
                 branch.SetRemoval();
             else
                 BuildScaledPirBranch(branch, b.GetProperty("node"), keep);
@@ -108,7 +113,7 @@ public sealed partial class CfgPatchWriterService
         {
             var pirBranches = plan.GetProperty("branches").EnumerateArray()
                 .Where(b => installed.Contains(b.GetProperty("pack").GetString()!)
-                            && b.GetProperty("domain").GetString() != "trader")
+                            && b.GetProperty("domain").GetString() is "world" or "corpse" or "faction")
                 .ToArray();
             var bySource = pirBranches.ToLookup(b => b.GetProperty("root").GetString()!, StringComparer.Ordinal);
             var clones = StashCloneSources
@@ -123,11 +128,18 @@ public sealed partial class CfgPatchWriterService
                 foreach (var b in sources.SelectMany(src => bySource[src]))
                 {
                     var name = b.GetProperty("branch").GetString()!;
-                    var keep = b.GetProperty("domain").GetString() == "world" ? worldKeep : corpseKeep;
+                    var keep = b.GetProperty("domain").GetString() switch
+                    {
+                        "world" => worldKeep,
+                        "corpse" => corpseKeep,
+                        _ => 1.0 // faction patches always drop
+                    };
                     if (keep <= 0.0 || gen.HasChild(name))
                         continue;
                     var branch = gen.GetOrAddChild(name, useBpatch: false);
-                    if (keep >= 1.0)
+                    if (b.GetProperty("domain").GetString() == "faction")
+                        BuildFactionPatchBranch(branch, b.GetProperty("node"));
+                    else if (keep >= 1.0)
                         BuildModBranch(branch, b.GetProperty("node"));
                     else
                         BuildScaledPirBranch(branch, b.GetProperty("node"), keep);
@@ -182,6 +194,16 @@ public sealed partial class CfgPatchWriterService
             }
         }
         return edits;
+    }
+
+    // Faction patches always drop (user decision, 2026-12-28): PIR's own odds
+    // (Chance 1.0, or one pick from a Weight list), and allowed next to any
+    // other drop of the same category (Junk), so another Junk item on the same
+    // corpse cannot block it.
+    private static void BuildFactionPatchBranch(PatchNode node, JsonElement source)
+    {
+        BuildModBranch(node, source);
+        node.SetAssignment("bAllowSameCategoryGeneration", "true");
     }
 
     // Full copy of a PIR branch with its odds scaled by keep (0 < keep < 1).

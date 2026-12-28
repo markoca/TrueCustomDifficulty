@@ -88,3 +88,13 @@ Never re-created: roots, `[n]`, actors or branches TCD removed (removal nodes ar
 
 Probe (Melancholy preset, MOD ITEMS world 90% / corpse 80%, all PIR packs): Food_Drink_Experienced `[0]` back to vanilla with TCD's 0.3 odds, PIR_Items_Core there Chance 0.1; faction patches 5/5 weight → Chance 0.1 each; Burer blood 0.3 → 0.06; PIR loose items 0.03 → 0.003; 2,129 misc crates without PIR pool; NPC consumables clones carry PIR_Items_Core at 0.2. Runtime unverified.
 
+### 6.1 Faction patches always drop (2026-12-28)
+
+User decision: PIR faction patches (`PIR_Items_Patches`, 729 branches on human and quest NPC loot roots) drop 100%, whatever else the corpse generates. They are a separate `faction` domain in the plan: never scaled by MOD ITEMS CORPSE (not even at 100%), and always written in full with PIR's odds (Chance 1.0, or one pick from the Loner/Neutral Weight list) plus `bAllowSameCategoryGeneration = true`, so another Junk drop on the same corpse cannot block them (12 of those roots have a vanilla Junk branch). Also carried in TCD clones of those roots. TCD's corpse controls (Corpse Scarcity, Smart Loot, Med Drops) do not touch these branches. Probe at WORLD/CORPSE 100%: 729 faction branches kept, 86 `PIR_Items_Core` corpse branches removed.
+
+### 6.2 What PIR places in the world (answer, 2026-12-28)
+
+* **No new breakable boxes.** All 6,084 box/stash actors PIR patches are vanilla actors. PIR fills the 2,365 vanilla misc crates (empty in vanilla) with its pool (under MOD ITEMS WORLD, §6) and turns 1,989 ammo / food / medical boxes off (left as is).
+* **No new loose-loot points.** PIR changes the contents of 12 vanilla PackOfItems groups (under MOD ITEMS WORLD, §6) and swaps 7 placed vanilla items (TCD's loose removals / shuffles on those actors still win, they load later).
+* **21 new money briefcases** (`PIR_msc_MoneyBriefcase`) are new actors in PIR's own mod data (`ModGameData/…/SpawnActorPrototypes/WorldMap_WP/PIR_SpecialItems`). TCD's actor patches target the base-game `WorldMap_WP` file, so they cannot be relied on to remove these; not handled.
+
