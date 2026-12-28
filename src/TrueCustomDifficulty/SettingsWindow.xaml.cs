@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
 using Microsoft.Win32;
 using TrueCustomDifficulty.Services;
 
@@ -19,10 +20,40 @@ public partial class SettingsWindow : Window
         InitializeComponent();
         ModsPathBox.Text = initialPath;
         UpdateOpenFolderButton();
+        UpdateSupportedMods();
     }
 
     private void ModsPathBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
-        => UpdateOpenFolderButton();
+    {
+        UpdateOpenFolderButton();
+        UpdateSupportedMods();
+    }
+
+    private sealed record ModRow(string State, string Name, string Use, string Tooltip, Brush StateBrush, Brush NameBrush);
+
+    // Shows which supported mods TCD finds in the folder in the box, so the
+    // player can see that TCD sees a mod before building (2026-12-28).
+    private void UpdateSupportedMods()
+    {
+        if (SupportedModsList is null || ModsPathBox is null)
+            return;
+        var text = (Brush)FindResource("TextBrush");
+        var muted = (Brush)FindResource("MutedTextBrush");
+        var accent = (Brush)FindResource("AccentBrush");
+        var danger = (Brush)FindResource("DangerBrush");
+        SupportedModsList.ItemsSource = CfgPatchWriterService.DetectSupportedMods(ModsPathBox.Text)
+            .Select(s => new ModRow(
+                s.State,
+                s.Mod.Name,
+                s.Mod.Use,
+                s.Found
+                    ? string.Join("\n", s.Mod.Packages)
+                    : "Needs:\n" + string.Join("\n", s.Mod.Packages)
+                      + (s.Partial ? "\n\nMissing:\n" + string.Join("\n", s.Missing) : string.Empty),
+                s.Found ? accent : s.Partial ? danger : muted,
+                s.Found ? text : muted))
+            .ToArray();
+    }
 
     private void UpdateOpenFolderButton()
     {

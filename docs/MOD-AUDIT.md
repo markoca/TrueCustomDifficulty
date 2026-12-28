@@ -1320,4 +1320,5 @@ TCD's output depends on which supported mods are in `~mods` at build time (MOD I
 * On every successful build TCD records the supported mod PAKs it found (`ModSetTrackerService.Scan`: the union of the audited MOD ITEMS mods, `mod-generator-branches.json`, `pir-generator-plan.json` and `pir-stash-restore.json` package names; other mods and TCD's own files are ignored) in `%LOCALAPPDATA%\TrueCustomDifficulty\built-mods.json`, with the `~mods` path. Nothing is written to `~mods`. A build that installs no mod clears the record.
 * At startup (once, after the window is shown) TCD compares that record with the configured `~mods` folder and, if supported mods were added or removed, shows a warning listing them and asking for a rebuild. It never blocks. No warning when there is no record or the `~mods` path changed.
 * Tested with the WriterProbe `--tracker` mode: unrelated PAKs ignored; one PIR pack removed and Knives Pack added were both reported.
+* The supported set is `CfgPatchWriterService.SupportedMods()`; the Settings window lists each one as FOUND / INCOMPLETE / NOT FOUND for the chosen `~mods` folder (see UI-DESIGN-LOCK, 2026-12-28).
 

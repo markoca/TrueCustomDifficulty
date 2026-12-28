@@ -11,6 +11,8 @@ if (args.Length > 2 && args[0] == "--tracker")
         tracker.Save(args[2], TrueCustomDifficulty.Services.ModSetTrackerService.Scan(args[2]));
     var scan = TrueCustomDifficulty.Services.ModSetTrackerService.Scan(args[2]);
     Console.WriteLine("scan: " + string.Join(", ", scan));
+    foreach (var st in TrueCustomDifficulty.Services.CfgPatchWriterService.DetectSupportedMods(args[2]))
+        Console.WriteLine($"  {st.State,-10} {st.Mod.Name,-22} {st.Mod.Use} [{string.Join(", ", st.Missing)}]");
     var changes = tracker.Changes(args[2]);
     Console.WriteLine(changes is null ? "no change" :
         "added: " + string.Join(", ", changes.Value.Added) + " | removed: " + string.Join(", ", changes.Value.Removed));

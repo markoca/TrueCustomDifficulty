@@ -4836,3 +4836,10 @@ In Consumable Effects, the top three native knobs now read WATER INSTANT STAMINA
 
 * The TRADER RESTOCK board is now titled **RESTOCK TIMERS** and has a third stacked card, **REPEATABLE QUESTS** (`economy.repeatableQuestCooldownHours`), below NAMED TRADERS and STALKERS. Same ECONOMY card geometry (80 DIP card, 14 DIP gap); board height grows by one card + gap.
 * Range 1–48 in-game hours, step 1, vanilla 24 (hollow marker). Readout `24 h`. Right-click / R reset as on the other cards. Every factory profile stays at vanilla 24 h.
+
+## CURRENT 2026-12-28 — SETTINGS: Supported mods list
+
+* The Settings window (515 × 486 DIP) shows a **Supported mods** list under the `~mods folder` box: one 22-DIP row per mod TCD supports (10 today: ZoneWatch, PNR Backpacks / Repair System / AR Goggles / Knives / Sleeping Bags, PIR Item Generators / Faction Patches / Detectors / Stash Rework), in a `ParameterRowBrush` box with `BorderSoftBrush` border.
+* Columns: state (86 DIP, 11 pt semibold) — `FOUND` in accent yellow, `INCOMPLETE` (part of the PAK set) in `DangerBrush`, `NOT FOUND` muted; mod name (150 DIP, 12 pt, text colour when found, muted otherwise); what TCD does with it (muted 11 pt, trimmed). Tooltip lists the PAKs the mod needs and, when incomplete, the missing ones.
+* Updates live as the path in the box changes (typed or browsed), before saving. Source: `CfgPatchWriterService.SupportedMods()` / `DetectSupportedMods()` — the same PAK sets the writers use, exactly one copy of each PAK.
+
