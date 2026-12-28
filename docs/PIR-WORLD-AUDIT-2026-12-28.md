@@ -98,3 +98,21 @@ User decision: PIR faction patches (`PIR_Items_Patches`, 729 branches on human a
 * **No new loose-loot points.** PIR changes the contents of 12 vanilla PackOfItems groups (under MOD ITEMS WORLD, §6) and swaps 7 placed vanilla items (TCD's loose removals / shuffles on those actors still win, they load later).
 * **21 new money briefcases** (`PIR_msc_MoneyBriefcase`) are new actors in PIR's own mod data (`ModGameData/…/SpawnActorPrototypes/WorldMap_WP/PIR_SpecialItems`). TCD's actor patches target the base-game `WorldMap_WP` file, so they cannot be relied on to remove these; not handled.
 
+## 7. Audit of the PIR support (2026-12-28, after §5–6.2)
+
+Checked against the decoded PIR packs, the 2.1 dump and a WriterProbe build (Melancholy, all PIR packs).
+
+**Holds**
+* Weight → Chance conversion uses a shape vanilla already uses widely (2,492 Chance-based `SubItemGenerator` leaves, 504 Chance-based Junk leaves in the 2.1 dump).
+* Each pack is detected separately; nothing is written without its PAK; startup warns when the set changes.
+* Stash restore, faction patches, MOD ITEMS scaling, misc crates and loose loot write what §5–6.1 describe.
+
+**Gaps**
+1. **Trader stock rework lost on redirected traders.** 34 of PIR's 102 replaced `[n]` are trader / medic / bartender entries; every such root has a Trader Sells `TCD_TS_*` clone, which inherits the vanilla `[n]`. PIR's named trader branches are carried, its replaced entries are not.
+2. **Four traders get a second PIR generator.** `TradePrototypes` `[*]` appends `Bartender_CementPlant_`, `Bartender_Zalesie_`, `CementPlantMedic_`, `ZalesieMedic_TradeItemGenerator` (PIR-owned roots) as an extra `TradeGenerators` entry. TCD only redirects `[0]`, so this extra stock bypasses Trader Sells.
+3. **Stash clues still double-fill.** 85 `PIR_Items_StashClues` branches (75 corpse, 10 trader) still drop clues; finding one runs PIR's `GiveCache` into a stash TCD already fills.
+4. **Zombie food.** 50 in-place `[n]{bpatch}` edits point zombie consumables at `PIR_ConsumableFoodPool_Zombies`; not under MOD ITEMS CORPSE.
+5. **1,989 boxes PIR turned off** stay off; TCD's box removal sliders then act on the remaining third.
+6. **21 money briefcases** (PIR's own actor file) not reachable.
+7. **PackOfItems edits are by index** (`Items/[n]`), built from this PIR version. A PIR update that reorders those lists needs `tools/build_pir_generator_plan.py` re-run (no version check by design).
+
