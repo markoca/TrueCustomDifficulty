@@ -58,7 +58,9 @@ required(writer, 'if (!slidersActive && clones.Length == 0)', "zero emit nothing
 # 2026-12-22: mods are recognized by PAK name only; no version/hash gate.
 assert "SHA256" not in writer and "not the audited version" not in writer, "mod version check returned"
 assert not re.search(r'"[0-9a-f]{64}"', writer), "pinned mod PAK hash returned"
-required(writer, "ProjectItemizationReborn", "unsafe PIR exclusion")
+# 2026-12-28: PIR is no longer excluded; WritePirIntegration puts it under
+# MOD ITEMS WORLD / CORPSE (docs/PIR-WORLD-AUDIT-2026-12-28.md).
+required(writer, "handled by WritePirIntegration", "PIR handed to its own writer")
 required(writer, "no supported mod PAK set was found", "fail closed without mod")
 assert not re.search(r'AddRemovalNode\([^;\n]*Pool', writer), "never globally remove shared rank pools"
 # Native integrated editors replaced the retired XAML overlay and its

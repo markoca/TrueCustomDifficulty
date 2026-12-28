@@ -18,6 +18,7 @@
     <EmbeddedResource Include="obj/src/Data/parameters.json" LogicalName="TrueCustomDifficulty.Data.parameters.json" />
     <EmbeddedResource Include="obj/src/Data/mod-generator-branches.json" LogicalName="TrueCustomDifficulty.Data.mod-generator-branches.json" />
     <EmbeddedResource Include="obj/src/Data/pir-stash-restore.json" LogicalName="TrueCustomDifficulty.Data.pir-stash-restore.json" />
+    <EmbeddedResource Include="obj/src/Data/pir-generator-plan.json" LogicalName="TrueCustomDifficulty.Data.pir-generator-plan.json" />
     <EmbeddedResource Include="obj/src/Data/cfg-writer-baseline.json" LogicalName="TrueCustomDifficulty.Data.cfg-writer-baseline.json" />
     <EmbeddedResource Include="obj/src/Data/cheap-stash-production-redirect-manifest.csv" LogicalName="TrueCustomDifficulty.Data.cheap-stash-production-redirect-manifest.csv" />
     <EmbeddedResource Include="obj/src/Data/medium-stash-production-redirect-manifest.csv" LogicalName="TrueCustomDifficulty.Data.medium-stash-production-redirect-manifest.csv" />

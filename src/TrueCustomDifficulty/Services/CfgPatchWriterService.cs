@@ -429,6 +429,8 @@ public sealed partial class CfgPatchWriterService
         // Optional, source-hash-verified third-party generator removals.
         // Kept out of the 359 native parameter catalog/writer accounting.
         editCount += WriteAuditedModItemRemovals(vm, modsFolder, documents);
+        // PIR under TCD controls (scaling, vanilla shape under TCD edits).
+        editCount += WritePirIntegration(vm, modsFolder, documents);
         // PIR StashRework installed: stash actors back to vanilla + TCD edits.
         editCount += WritePirStashRestore(modsFolder, documents);
         // Mod branches on native generators re-created in TCD ref clones

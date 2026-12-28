@@ -54,11 +54,10 @@ public sealed partial class CfgPatchWriterService
         var installed = LoadModGeneratorBranches().Where(mod => mod.Packages.All(package =>
                 packageNames.Count(name => string.Equals(name, package, StringComparison.OrdinalIgnoreCase)) == 1))
             .ToArray();
-        if (installed.Length == 0)
+        var branches = installed.SelectMany(mod => mod.Branches).Concat(LoadInstalledPirBranches(packageNames)).ToArray();
+        if (branches.Length == 0)
             return 0;
-
-        var byRoot = installed.SelectMany(mod => mod.Branches)
-            .ToLookup(b => b.Root, StringComparer.Ordinal);
+        var byRoot = branches.ToLookup(b => b.Root, StringComparer.Ordinal);
         var stashClones = StashCloneSources.Select(c => c.Clone).ToHashSet(StringComparer.Ordinal);
         var edits = 0;
         foreach (var (file, document) in documents)
@@ -92,8 +91,13 @@ public sealed partial class CfgPatchWriterService
                         nativeBranch = nb;
                     }
                     var branch = itemGenerator.GetOrAddChild(template.Branch, useBpatch: false);
-                    BuildModBranch(branch, template.Node);
-                    nativeBranch?.OverlayAssignmentsInto(branch);
+                    if (nativeBranch is not null && !nativeBranch.UseBpatch)
+                        nativeBranch.MergeEditsIntoFull(branch); // rewritten in full (PIR scaling)
+                    else
+                    {
+                        BuildModBranch(branch, template.Node);
+                        nativeBranch?.OverlayAssignmentsInto(branch);
+                    }
                     edits++;
                 }
             }
@@ -107,5 +111,26 @@ public sealed partial class CfgPatchWriterService
             node.SetAssignment(pair[0].GetString()!, pair[1].GetString()!);
         foreach (var pair in source.GetProperty("c").EnumerateArray())
             BuildModBranch(node.GetOrAddChild(pair[0].GetString()!, useBpatch: false), pair[1]);
+    }
+
+    // PIR named branches of the installed PIR packs (all domains), for the
+    // same carry-over into TCD ref clones (Trader Sells, NPC clones).
+    private static IEnumerable<ModGeneratorBranch> LoadInstalledPirBranches(string?[] packageNames)
+    {
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(PirPlanResource)
+            ?? throw new InvalidDataException("Missing embedded resource: " + PirPlanResource);
+        using var json = JsonDocument.Parse(stream);
+        var installed = json.RootElement.GetProperty("packs").EnumerateArray()
+            .Where(p => packageNames.Count(n => string.Equals(n, p.GetProperty("package").GetString(),
+                StringComparison.OrdinalIgnoreCase)) == 1)
+            .Select(p => p.GetProperty("key").GetString()!)
+            .ToHashSet(StringComparer.Ordinal);
+        if (installed.Count == 0)
+            return Array.Empty<ModGeneratorBranch>();
+        return json.RootElement.GetProperty("branches").EnumerateArray()
+            .Where(b => installed.Contains(b.GetProperty("pack").GetString()!))
+            .Select(b => new ModGeneratorBranch(b.GetProperty("root").GetString()!,
+                b.GetProperty("branch").GetString()!, b.GetProperty("node").Clone()))
+            .ToArray();
     }
 }

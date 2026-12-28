@@ -43,6 +43,15 @@ foreach (var path in presets)
         var vm = new MainViewModel(catalog);
         vm.ApplyPresetFromPath(path);
         vm.WorldModItemsEnabled = false; vm.CorpseModItemsEnabled = false;
+        // TCD_PROBE_MODITEMS="world,corpse" (e.g. 0.9,0.8) turns MOD ITEMS on.
+        var modItems = Environment.GetEnvironmentVariable("TCD_PROBE_MODITEMS");
+        if (!string.IsNullOrWhiteSpace(modItems))
+        {
+            var parts = modItems.Split(',');
+            vm.WorldModItemsEnabled = true; vm.CorpseModItemsEnabled = true;
+            vm.WorldModItemsRemoval = double.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture);
+            vm.CorpseModItemsRemoval = double.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
+        }
         var outDir = Path.Combine(Path.Combine(Path.GetTempPath(), "tcd-probe"), Path.GetFileNameWithoutExtension(path) + (dlc ? "-dlc" : "-base"));
         if (Directory.Exists(outDir)) Directory.Delete(outDir, true);
         try

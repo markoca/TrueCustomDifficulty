@@ -340,12 +340,8 @@ public sealed partial class CfgPatchWriterService
         var packagePaths = Directory.EnumerateFiles(modsFolder, "*", SearchOption.AllDirectories)
             .Where(path => path.EndsWith(".pak", StringComparison.OrdinalIgnoreCase))
             .ToArray();
-        if (slidersActive && packagePaths.Any(path => Path.GetFileName(path)
-                .Contains("ProjectItemizationReborn", StringComparison.OrdinalIgnoreCase)))
-            throw new InvalidDataException(
-                "Project Itemization Reborn is installed. Its bskipref / PackOfItems "
-                + "generator replacements have no safe independent mod-loot removal writer yet. "
-                + "Set both MOD ITEMS removal sliders to 0% before building; original PIR content stays untouched.");
+        // Project Itemization Reborn is handled by WritePirIntegration
+        // (Data/pir-generator-plan.json) since 2026-12-28.
 
         var cloneSourceRoots = new HashSet<string>(
             clones.SelectMany(c => c.Sources), StringComparer.Ordinal);

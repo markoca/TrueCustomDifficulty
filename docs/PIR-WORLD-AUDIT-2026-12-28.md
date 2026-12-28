@@ -70,3 +70,21 @@ Actors TCD removed on purpose stay removed. Data: `Data/pir-stash-restore.json` 
 
 Known residue: a PIR clue quest's `GiveCache` still rolls the stash's native generator once when the clue is found (PIR's quest files live in the mod's own data and are not patched by TCD). Runtime check pending.
 
+## 6. PIR under TCD's controls (2026-12-28)
+
+User rule: **TCD scales PIR spawns, and whatever TCD removed stays removed.** `WritePirIntegration` (`CfgPatchWriterService.PirIntegration.cs`) replaces the old "PIR installed → set MOD ITEMS to 0%" build stop. Data: `Data/pir-generator-plan.json` from `tools/build_pir_generator_plan.py` (2.1 dump + decoded PIR packs). Each PIR pack is recognised by its OC PAK in `~mods` (ItemGenerators, Detectors, FactionPatches, StashRework).
+
+| Part | What TCD writes |
+|---|---|
+| Vanilla shape under TCD edits | 102 native `ItemGenerator [n]` entries PIR replaces in full. Where TCD edits such an `[n]` (box mixes, NPC consumables redirect, mutant parts, …), TCD writes the resolved vanilla `[n]` in full with its edits merged on top. `[n]` TCD does not touch keep PIR's version; `[n]` TCD removed stay removed |
+| MOD ITEMS WORLD | 47 PIR branches on box and GamePass stash roots; also re-created (scaled) in TCD stash production clones of those roots |
+| MOD ITEMS CORPSE | 871 PIR branches on human / zombie / quest NPC and mutant loot roots; also in `TCD_<root>` full-template clones (e.g. NPC consumables redirects) |
+| Scaling | branch rewritten in full: `Chance × (1 − removal)`; Weight-based branches become Chance-based with the same expected count (`keep × w / Σw` per leaf); 100% writes `removenode` for the branch |
+| Loose loot (WORLD) | 3,126 PIR item leaves in the 12 native PackOfItems groups: `Weight × (1 − removal)`, 100% removes them; vanilla leaves untouched |
+| Misc crates (WORLD) | a stable share (`removal`, SHA-256 order of the actor SID) of the 2,365 crates loses `PIR_DestructableMiscPool`: vanilla `ItemGeneratorSettings` back (133 had generators, the rest none) |
+| Traders | 74 PIR trader branches are not scaled; carried into Trader Sells clones by `WriteModBranchesIntoRefClones` |
+
+Never re-created: roots, `[n]`, actors or branches TCD removed (removal nodes are skipped). The 1,989 ammo / food / medical boxes PIR turned off are left as PIR set them.
+
+Probe (Melancholy preset, MOD ITEMS world 90% / corpse 80%, all PIR packs): Food_Drink_Experienced `[0]` back to vanilla with TCD's 0.3 odds, PIR_Items_Core there Chance 0.1; faction patches 5/5 weight → Chance 0.1 each; Burer blood 0.3 → 0.06; PIR loose items 0.03 → 0.003; 2,129 misc crates without PIR pool; NPC consumables clones carry PIR_Items_Core at 0.2. Runtime unverified.
+
