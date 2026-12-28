@@ -131,7 +131,9 @@ def main():
                         if name.startswith("["):
                             if not b["o"]:  # full struct: PIR replaces vanilla [n]
                                 replaced[(root, name)] = {"pack": key, "root": root, "index": name,
-                                                          "vanilla": vanilla_index(root, name)}
+                                                          "trader": domain(root) == "trader",
+                                                          "vanilla": vanilla_index(root, name),
+                                                          "pir": clean(b)}
                             continue
                         # Faction patches always drop (user decision): never scaled.
                         dom = "faction" if name in FACTION_BRANCHES else domain(root)
@@ -180,18 +182,98 @@ def main():
         i += 1
     misc = [{"sid": s, "vanilla": crates[s]} for s in sorted(crates)]
 
+    # Trade generators PIR appends with [*] (ItemGenerators OC TradePrototypes):
+    # index = vanilla entry count; PIR's named branches of the appended root.
+    pir_roots = {}
+    for f in sorted(pir.rglob("*.cfg")):
+        if "ItemGenerator" in str(f) or "DynamicItemGenerator" in str(f):
+            for name, node in parse(f.read_text(encoding="utf-8-sig", errors="replace"))["c"]:
+                gen = child(node, "ItemGenerator")
+                if gen is not None:
+                    pir_roots.setdefault(name, []).append(gen)
+    trades = {n: node for n, node in parse((dump / "TradePrototypes.cfg").read_text(encoding="utf-8-sig"))["c"]}
+    first_trade = next(iter(trades.values()))
+
+    def trade_count(name, depth=0):
+        node = trades.get(name) if name != "[0]" else first_trade
+        if node is None or depth > 8:
+            return 0
+        tg = child(node, "TradeGenerators")
+        if tg is not None:
+            return len(tg["c"])
+        m = re.search(r"refkey=([A-Za-z0-9_\[\]]+)", node["o"])
+        return trade_count(m.group(1), depth + 1) if m else 0
+
+    appended = []
+    tp = pir / PACKS[0][2] / "TradePrototypes"
+    for f in sorted(tp.rglob("*.cfg")):
+        for trade, node in parse(f.read_text(encoding="utf-8-sig", errors="replace"))["c"]:
+            tg = child(node, "TradeGenerators")
+            for idx, entry in (tg["c"] if tg else []):
+                if idx != "[*]":
+                    raise SystemExit(f"{trade}: unexpected TradeGenerators {idx}")
+                gen_sid = dict(entry["a"])["ItemGeneratorPrototypeSID"]
+                trade_branches = []
+                for gen in pir_roots.get(gen_sid, []):
+                    trade_branches += [{"branch": n, "node": clean(b)} for n, b in gen["c"] if not n.startswith("[")]
+                appended.append({"pack": "ItemGenerators", "trade": trade,
+                                 "index": f"[{trade_count(trade)}]", "generator": gen_sid,
+                                 "branches": trade_branches})
+
+    # GiveCache once (2026-12-28): every generator PIR's clue quests fill a
+    # stash from, with the vanilla spawn actors that use it. Generators that a
+    # vanilla quest GiveCache or another generator also uses are left out.
+    give = set()
+    for f in sorted((pir / PACKS[3][2].replace("_OC", "_NC")).rglob("*.cfg")):
+        if "QuestNodePrototypes" in str(f):
+            give |= set(re.findall(r"QuestItemGeneratorSID\s*=\s*(\S+)",
+                                   f.read_text(encoding="utf-8-sig", errors="replace")))
+    vanilla_give = set(re.findall(r"QuestItemGeneratorSID\s*=\s*(\S+)",
+                                  (dump / "QuestNodePrototypes.cfg").read_text(encoding="utf-8-sig")))
+    sub_refs = set(re.findall(r"ItemGeneratorPrototypeSID\s*=\s*(\S+)",
+                              (dump / "ItemGeneratorPrototypes.cfg").read_text(encoding="utf-8-sig")))
+    users = {g: [] for g in give}
+    for scope, path in (("baseGame", dump / "SpawnActorPrototypes.cfg"),
+                        ("dlc1", dump.parent / "DLCGameData/DLC1/SpawnActorPrototypes.cfg")):
+        if not path.exists():
+            continue
+        sid, stack = None, []
+        for raw in path.read_text(encoding="utf-8-sig").splitlines():
+            line = raw.split("//", 1)[0].strip()
+            if not line:
+                continue
+            m = BEGIN.match(line)
+            if m:
+                if not stack:
+                    sid = m.group(1)
+                stack.append(m.group(1))
+            elif line == "struct.end":
+                stack.pop()
+            elif line.startswith("PrototypeSID") and len(stack) == 5 and stack[1] == "ItemGeneratorSettings" \
+                    and stack[3] == "ItemGenerators":
+                g = line.split("=", 1)[1].strip()
+                if g in users:
+                    users[g].append([scope, sid, stack[2], stack[4]])
+    give_cache = [{"generator": g, "users": users[g]} for g in sorted(give)
+                  if g not in vanilla_give and g not in sub_refs and g in vanilla]
+
     data = {"packs": packs,
             "branches": list(branches.values()),
             "replaced": list(replaced.values()),
             "packItems": pack_items,
             "miscPool": MISC_POOL,
-            "miscCrates": misc}
+            "miscCrates": misc,
+            "appendedTrade": appended,
+            "giveCache": give_cache}
     out = json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n"
     from collections import Counter
     print("branches", Counter(b["domain"] for b in data["branches"]),
           "| replaced", len(data["replaced"]), "(no vanilla:", sum(r["vanilla"] is None for r in data["replaced"]), ")",
           "| packItems", len(pack_items), "| miscCrates", len(misc),
-          "(vanilla generators:", sum(c["vanilla"] is not None for c in misc), ")")
+          "(vanilla generators:", sum(c["vanilla"] is not None for c in misc), ")",
+          "| appendedTrade", [(a["trade"], a["index"], len(a["branches"])) for a in appended],
+          "| giveCache", len(give_cache), "generators /", sum(len(g["users"]) for g in give_cache), "actor slots",
+          "(left out:", len(give) - len(give_cache), ")")
     if "--check" in sys.argv:
         if OUT.read_bytes() != out.encode("utf-8"):
             raise SystemExit("pir-generator-plan.json is out of date")

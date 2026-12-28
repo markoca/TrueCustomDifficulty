@@ -433,12 +433,18 @@ public sealed partial class CfgPatchWriterService
         editCount += WritePirIntegration(vm, modsFolder, documents);
         // PIR StashRework installed: stash actors back to vanilla + TCD edits.
         editCount += WritePirStashRestore(modsFolder, documents);
+        // PIR: trader stock into Trader Sells clones, one trade path per
+        // trader, clue-quest stash generators moved to TCD clones.
+        var pirCacheGenerators = new HashSet<string>(StringComparer.Ordinal);
+        editCount += WritePirTradersAndCacheRedirects(modsFolder, hasDlc1, documents, pirCacheGenerators);
         // Mod branches on native generators re-created in TCD ref clones
         // (Trader Sells TCD_TS_* and others); MOD ITEMS edits carried along.
         editCount += WriteModBranchesIntoRefClones(modsFolder, documents);
 
         // Must run after every writer that BPatches generators (stash, trader).
         editCount += PropagateEditsIntoInheritingClones(documents);
+        // PIR clue quests then fill a stash only once (TCD's roll).
+        editCount += EmptyPirCacheGenerators(documents, pirCacheGenerators);
 
         var uniqueWeaponShuffle = WriteLooseUniqueWeaponShuffle(baseline.Special.LooseUniqueWeaponShuffle,
             modifiedById, outputRoot, writtenParameters);
@@ -4072,6 +4078,8 @@ public sealed partial class CfgPatchWriterService
         public bool HasChild(string name) => _children.ContainsKey(name);
 
         public bool HasAssignment(string key) => _assignments.ContainsKey(key);
+
+        public string? GetAssignment(string key) => _assignments.TryGetValue(key, out var v) ? v : null;
 
         // Applies this (bpatch) edit tree onto a full struct: assignments
         // overwrite, missing children are created as full structs, removals

@@ -116,3 +116,16 @@ Checked against the decoded PIR packs, the 2.1 dump and a WriterProbe build (Mel
 6. **21 money briefcases** (PIR's own actor file) not reachable.
 7. **PackOfItems edits are by index** (`Items/[n]`), built from this PIR version. A PIR update that reorders those lists needs `tools/build_pir_generator_plan.py` re-run (no version check by design).
 
+## 8. Fixes for §7 (2026-12-28, user decisions)
+
+| §7 | Decision | Writer |
+|---|---|---|
+| 1 trader stock | fix | `WritePirTradersAndCacheRedirects`: PIR's 34 replaced trader `[n]` are copied into the Trader Sells clone of that root wherever the clone has no `[n]` of its own; entries TCD edits keep their vanilla base. |
+| 2 four traders' second generator | fix | When TCD redirects that trader's `TradeGenerators/[0]`, PIR's appended `[1]` is `removenode` and its PIR branches (`PIR_Items_Core`) go into TCD's `[0]` clone, so the universal stock comes once, through Trader Sells. Not redirected → PIR's setup stays. |
+| 3 stash filled once | fix (partial) | Each stash generator PIR's clue quests fill from (553 generators, 562 actor slots) moves its spawn actors to a `TCD_PIRC_<generator>` ref clone before clone propagation (TCD edits on the generator follow), then the native generator's `ItemGenerator` is emptied, so the clue's `GiveCache` adds nothing. **Not covered:** the three shared `GamePass_Stash_ItemGenerator_*` (342 other generators use them as sub-generators; 339 GiveCache nodes) and 6 generators missing from the 2.1 dump: those clue stashes still get PIR's extra roll. |
+| 4 zombie food | keep PIR's while PIR is installed | none |
+| 5 boxes PIR turned off | TCD leads | `pir-stash-restore.json` now also holds the 2,832 ammo / food / medical boxes: vanilla `SpawnOnStart` (1,989 back on) and vanilla `ItemGeneratorSettings` (rank entries PIR collapsed), TCD edits merged; TCD's own box removal then removes its share (removed actors drop their BPatch as before). Misc crates keep PIR's pool (MOD ITEMS WORLD). |
+| 6 briefcases | leave | none |
+
+Probe (Melancholy, all PIR packs): Bartender_CementPlant `[1] : removenode` and `PIR_Items_Core` in its `TCD_TS_*` clone; 553 `TCD_PIRC_*` clones, 534 actor slots repointed (rest removed by TCD), native generators emptied; no-mod build unchanged.
+

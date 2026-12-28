@@ -54,6 +54,12 @@ ALLOWED: dict[tuple[str, str, str], tuple[int, str]] = {
     ("PirIntegration", "BuildScaledPirBranch", "full"): (3, CLONE_BODY),
     ("PirIntegration", "WritePirIntegration", "full"): (4, CLONE_BODY),
     ("PirIntegration", "WritePirIntegration", "remove"): (1, REMOVE),
+    # 2026-12-28: PIR trader [n] into TS clones, appended trade entry removed,
+    # clue-quest stash generators cloned (ref) and emptied.
+    ("PirTradersAndCaches", "WritePirTradersAndCacheRedirects", "full"): (2, CLONE_BODY),
+    ("PirTradersAndCaches", "WritePirTradersAndCacheRedirects", "ref"): (1, CLONE),
+    ("PirTradersAndCaches", "WritePirTradersAndCacheRedirects", "remove"): (1, REMOVE),
+    ("PirTradersAndCaches", "EmptyPirCacheGenerators", "full"): (1, CLONE_BODY),
     ("GenericNpcRareStock", "RareGroup", "full"): (3, PLAIN),
     ("GenericNpcRareStock", "RareItemPool", "full"): (1, PLAIN),
     ("GenericNpcRareStock", "RareReference", "full"): (1, PLAIN),
