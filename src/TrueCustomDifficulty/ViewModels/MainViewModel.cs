@@ -23,6 +23,7 @@ public sealed class MainViewModel : ObservableObject
     private readonly PresetDirectoryService _presetDirectoryService = new();
     private readonly ModBuildService _modBuildService = new();
     private readonly ModDestinationSettingsService _modDestinationSettings = new();
+    private readonly ModSetTrackerService _modSetTracker = new();
     private readonly GameInstallInfo? _gameInstall;
     private string _selectedReferenceDifficulty;
     private TabViewModel? _selectedTab;
@@ -2330,6 +2331,33 @@ public sealed class MainViewModel : ObservableObject
             "loot.standardStashChanceScale", "loot.rareStashChanceScale"
         };
 
+    /// <summary>
+    /// Warning text when supported mods in ~mods changed since the last
+    /// successful build, otherwise null. Shown once at startup; never blocks.
+    /// </summary>
+    public string? ModSetChangeWarning()
+    {
+        string folder;
+        try
+        {
+            folder = _modDestinationSettings.LoadPath();
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+        var changes = _modSetTracker.Changes(folder);
+        if (changes is null)
+            return null;
+        var lines = new List<string> { "Supported mods in ~mods changed since the last build:", "" };
+        lines.AddRange(changes.Value.Added.Select(p => "  + added   " + p));
+        lines.AddRange(changes.Value.Removed.Select(p => "  − removed " + p));
+        lines.Add("");
+        lines.Add("The installed True Custom Difficulty build was made for the old set. "
+                  + "Build again before playing; a removed mod can leave references to items that no longer exist.");
+        return string.Join("\n", lines);
+    }
+
     private async Task BuildAsync()
     {
         if (IsBuilding)
@@ -2337,6 +2365,7 @@ public sealed class MainViewModel : ObservableObject
 
         ModBuildResult? result = null;
         string? modsFolder = null;
+        IReadOnlyList<string> builtMods = Array.Empty<string>();
         Exception? buildError = null;
 
         try
@@ -2345,6 +2374,8 @@ public sealed class MainViewModel : ObservableObject
             // the mods path is not configured.
             modsFolder = _modDestinationSettings.RequireConfiguredPath();
             NormalizeEditorConstraints();
+            // The mods this build is made for (checked again at next start).
+            builtMods = ModSetTrackerService.Scan(modsFolder);
 
             BuildProgressStep = 0;
             BuildProgressLabel = "WRITING CFG";
@@ -2399,6 +2430,7 @@ public sealed class MainViewModel : ObservableObject
 
         if (!result.HasMod)
         {
+            _modSetTracker.Clear();
             MessageBox.Show(
                 "No setting differs from vanilla for the selected base difficulty.\n\n" +
                 "Previous True Custom Difficulty files were removed from:\n" + modsFolder,
@@ -2408,6 +2440,7 @@ public sealed class MainViewModel : ObservableObject
             return;
         }
 
+        _modSetTracker.Save(modsFolder, builtMods);
         MessageBox.Show(
             $"Built and installed True Custom Difficulty successfully.\n\n" +
             $"{result.PatchFileCount} BPatch CFG file(s)\n" +

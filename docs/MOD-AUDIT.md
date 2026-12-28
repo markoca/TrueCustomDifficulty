@@ -1311,3 +1311,13 @@ Replaces the Sleeping-Bags-only carry above with one data-driven writer, `WriteM
 
 **Probe (Melancholy preset, all six mods installed):** Trader Sells clones received 18 SleepingBags, 21 KnivesPack, 21 RepairKits, 18 Backpacks, 15 ArGoggles and 13 ZoneWatch branches; stash clones unchanged from the existing carry. Not covered: hwk Sleeping Bag (001), OXA (005), Project Itemization Reborn (006) — their PAKs are not in the manifest. Runtime acceptance pending.
 
+---
+
+## Mod set check at startup (2026-12-28)
+
+TCD's output depends on which supported mods are in `~mods` at build time (MOD ITEMS, clone carry-over, PIR integration). A mod removed after building leaves TCD branches that point at items and pools that no longer exist (and PIR PackOfItems weights are written by index), so the build must be redone.
+
+* On every successful build TCD records the supported mod PAKs it found (`ModSetTrackerService.Scan`: the union of the audited MOD ITEMS mods, `mod-generator-branches.json`, `pir-generator-plan.json` and `pir-stash-restore.json` package names; other mods and TCD's own files are ignored) in `%LOCALAPPDATA%\TrueCustomDifficulty\built-mods.json`, with the `~mods` path. Nothing is written to `~mods`. A build that installs no mod clears the record.
+* At startup (once, after the window is shown) TCD compares that record with the configured `~mods` folder and, if supported mods were added or removed, shows a warning listing them and asking for a rebuild. It never blocks. No warning when there is no record or the `~mods` path changed.
+* Tested with the WriterProbe `--tracker` mode: unrelated PAKs ignored; one PIR pack removed and Knives Pack added were both reported.
+

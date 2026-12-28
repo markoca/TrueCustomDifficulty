@@ -3,6 +3,19 @@ using TrueCustomDifficulty.Services;
 using TrueCustomDifficulty.ViewModels;
 
 var catalog = new ParameterCatalogService().Load();
+if (args.Length > 2 && args[0] == "--tracker")
+{
+    // --tracker <localAppData> <modsFolder> [save]: ModSetTrackerService check.
+    var tracker = new TrueCustomDifficulty.Services.ModSetTrackerService(args[1]);
+    if (args.Length > 3 && args[3] == "save")
+        tracker.Save(args[2], TrueCustomDifficulty.Services.ModSetTrackerService.Scan(args[2]));
+    var scan = TrueCustomDifficulty.Services.ModSetTrackerService.Scan(args[2]);
+    Console.WriteLine("scan: " + string.Join(", ", scan));
+    var changes = tracker.Changes(args[2]);
+    Console.WriteLine(changes is null ? "no change" :
+        "added: " + string.Join(", ", changes.Value.Added) + " | removed: " + string.Join(", ", changes.Value.Removed));
+    return;
+}
 if (args.Length > 0 && args[0] == "--stress")
 {
     foreach (var mode in new[] { "max", "min", "mid" })
