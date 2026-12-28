@@ -29,7 +29,8 @@ public partial class SettingsWindow : Window
         UpdateSupportedMods();
     }
 
-    private sealed record ModRow(string State, string Name, string Use, string Tooltip, Brush StateBrush, Brush NameBrush);
+    // Public: WPF bindings only read public properties of public types.
+    public sealed record ModRow(string State, string Name, string Use, string Tooltip, Brush StateBrush, Brush NameBrush);
 
     // Shows which supported mods TCD finds in the folder in the box, so the
     // player can see that TCD sees a mod before building (2026-12-28).

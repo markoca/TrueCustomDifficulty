@@ -62,14 +62,6 @@ public partial class MainWindow : Window
             var catalog = new ParameterCatalogService().Load();
             DataContext = new MainViewModel(catalog);
         }
-
-        // Warn once if supported mods changed since the last build.
-        ContentRendered += (_, _) =>
-        {
-            if (DataContext is MainViewModel main && main.ModSetChangeWarning() is { } warning)
-                MessageBox.Show(warning, "True Custom Difficulty",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
-        };
         catch (Exception ex)
         {
             MessageBox.Show(
@@ -79,6 +71,14 @@ public partial class MainWindow : Window
                 MessageBoxImage.Error);
             Close();
         }
+
+        // Warn once if supported mods changed since the last build.
+        ContentRendered += (_, _) =>
+        {
+            if (DataContext is MainViewModel main && main.ModSetChangeWarning() is { } warning)
+                MessageBox.Show(warning, "True Custom Difficulty",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+        };
     }
 
     private void Settings_Click(object sender, RoutedEventArgs e)
