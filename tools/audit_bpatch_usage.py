@@ -43,8 +43,9 @@ ALLOWED: dict[tuple[str, str, str], tuple[int, str]] = {
     ("GenericLootReduction", "WriteNpcBonusSupplyReduction", "ref"): (1, CLONE),
     ("GenericLootReduction", "WriteNpcBonusSupplyReduction", "full"): (1, CLONE_BODY),
     ("GenericNpcRareStock", "NewRareRoot", "plain"): (1, PLAIN),
-    # 2026-12-28: new mod branch (SleepingBags / PossibleItems / [0]) inside TCD_TS clones.
-    ("TraderModBranches", "WriteTraderCloneModBranches", "full"): (3, CLONE_BODY),
+    # 2026-12-28: mod branches re-created inside TCD ref clones (any depth, from the manifest).
+    ("ModCloneBranches", "WriteModBranchesIntoRefClones", "full"): (1, CLONE_BODY),
+    ("ModCloneBranches", "BuildModBranch", "full"): (1, CLONE_BODY),
     ("GenericNpcRareStock", "RareGroup", "full"): (3, PLAIN),
     ("GenericNpcRareStock", "RareItemPool", "full"): (1, PLAIN),
     ("GenericNpcRareStock", "RareReference", "full"): (1, PLAIN),

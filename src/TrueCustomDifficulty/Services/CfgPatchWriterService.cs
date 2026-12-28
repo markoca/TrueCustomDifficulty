@@ -429,8 +429,9 @@ public sealed partial class CfgPatchWriterService
         // Optional, source-hash-verified third-party generator removals.
         // Kept out of the 359 native parameter catalog/writer accounting.
         editCount += WriteAuditedModItemRemovals(vm, modsFolder, documents);
-        // Trader-only mod branches (PNR Sleeping Bags) re-created in TCD_TS clones.
-        editCount += WriteTraderCloneModBranches(modsFolder, hasDlc1, documents);
+        // Mod branches on native generators re-created in TCD ref clones
+        // (Trader Sells TCD_TS_* and others); MOD ITEMS edits carried along.
+        editCount += WriteModBranchesIntoRefClones(modsFolder, documents);
 
         // Must run after every writer that BPatches generators (stash, trader).
         editCount += PropagateEditsIntoInheritingClones(documents);
@@ -4065,6 +4066,34 @@ public sealed partial class CfgPatchWriterService
         }
 
         public bool HasChild(string name) => _children.ContainsKey(name);
+
+        public bool TryGetChild(string name, out PatchNode child)
+        {
+            if (_children.TryGetValue(name, out var found))
+            {
+                child = found;
+                return true;
+            }
+            child = null!;
+            return false;
+        }
+
+        // Overwrites this node's assignments (and nested ones) onto target
+        // nodes that already exist. Used to apply a native root's edit (for
+        // example a MOD ITEMS Chance) to a branch re-created in a TCD clone.
+        public int OverlayAssignmentsInto(PatchNode target)
+        {
+            var copied = 0;
+            foreach (var (key, value) in _assignments)
+            {
+                target._assignments[key] = value;
+                copied++;
+            }
+            foreach (var (name, child) in _children)
+                if (!child.IsRemoval && target._children.TryGetValue(name, out var next))
+                    copied += child.OverlayAssignmentsInto(next);
+            return copied;
+        }
 
         public void SetAssignment(string key, string value)
         {

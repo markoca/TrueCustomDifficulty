@@ -1285,3 +1285,29 @@ An updated AR Goggles Pack failed the build with *"PAK is not the audited versio
 
 **Runtime acceptance (NOT YET RUN):** with Trader Sells changed and PNR installed, the 18 traders offer sleeping bags again.
 
+---
+
+## Writer change 2026-12-28 (b) — all supported mods carried into TCD ref clones
+
+Replaces the Sleeping-Bags-only carry above with one data-driven writer, `WriteModBranchesIntoRefClones` (`CfgPatchWriterService.ModCloneBranches.cs`).
+
+**Source data.** `Data/mod-generator-branches.json`, built by `tools/build_mod_generator_branches.py` from the decoded mod CFGs (PAK index + Oodle via `ooz`; the app itself cannot decode Oodle, so it ships the decoded branches). Every supported mod uses one shape: `{bpatch}` native root → `ItemGenerator {bpatch}` → new named branch. `[*]` in the branch is numbered `[0]`, `[1]`, … as in a new full struct.
+
+| Mod | Branches | Branch name |
+|---|---|---|
+| ZoneWatch (NewContent PAK) | 17 | `ZST_*` (7 names) |
+| PNR Backpacks Pack | 70 | `Backpacks` |
+| PNR Repair System | 80 | `RepairKits` |
+| PNR AR Goggles Pack | 20 | `ArGoggles` |
+| PNR Knives Pack | 92 | `KnivesPack` |
+| PNR Sleeping Bags | 18 | `SleepingBags` |
+
+**Rule.** For every installed mod (exact PAK set in `~mods`, no version check), every emitted `TCD_*` root with `refkey=<native root>` in an ItemGeneratorPrototypes patch gets that root's mod branches under its `{bpatch}` `ItemGenerator`: Trader Sells `TCD_TS_*` (named and generic NPC traders), and any other ref clone of a mod-patched root. Stash production clones (full templates, `StashCloneSources`) keep `CarryModBranchesIntoStashClones`.
+
+**MOD ITEMS controls stay in charge.**
+* WORLD / CORPSE 100%: the native root carries a removal of the branch, so the clone does not get it.
+* WORLD / CORPSE below 100%: the native root's scaled `Chance` is overlaid on the re-created branch, so the clone has the same odds as the native root.
+* Trader branches have no MOD ITEMS control: they keep the mod's own odds (e.g. Knives generic trader 0.15, Sleeping Bags 1).
+
+**Probe (Melancholy preset, all six mods installed):** Trader Sells clones received 18 SleepingBags, 21 KnivesPack, 21 RepairKits, 18 Backpacks, 15 ArGoggles and 13 ZoneWatch branches; stash clones unchanged from the existing carry. Not covered: hwk Sleeping Bag (001), OXA (005), Project Itemization Reborn (006) — their PAKs are not in the manifest. Runtime acceptance pending.
+
