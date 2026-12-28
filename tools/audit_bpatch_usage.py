@@ -52,8 +52,7 @@ ALLOWED: dict[tuple[str, str, str], tuple[int, str]] = {
     # 2026-12-28: PIR under TCD controls. Full rewrites of PIR named branches
     # (scaled odds), vanilla [n] restored under TCD edits, misc crate settings.
     ("PirIntegration", "BuildScaledPirBranch", "full"): (3, CLONE_BODY),
-    ("PirIntegration", "WritePirIntegration", "full"): (4, CLONE_BODY),
-    ("PirIntegration", "WritePirIntegration", "remove"): (1, REMOVE),
+    ("PirIntegration", "WritePirIntegration", "full"): (6, CLONE_BODY),  # + full PackOfItems lists
     # 2026-12-28: PIR trader [n] into TS clones, appended trade entry removed,
     # clue-quest stash generators cloned (ref) and emptied.
     ("PirTradersAndCaches", "WritePirTradersAndCacheRedirects", "full"): (2, CLONE_BODY),

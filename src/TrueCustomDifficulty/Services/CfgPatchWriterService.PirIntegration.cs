@@ -148,22 +148,40 @@ public sealed partial class CfgPatchWriterService
             }
         }
 
-        // 3. Loose loot: PIR items in native PackOfItems groups.
+        // 3. Loose loot: every native PackOfItems list PIR extends is written
+        // in full (PIR's list, vanilla leaves as they are, PIR leaves scaled,
+        // 100% drops them). No index is assumed, so a vanilla leaf can never be
+        // hit by mistake; after a PIR update the stored list is the old one
+        // until tools/build_pir_generator_plan.py is re-run (startup warns).
         if (worldKeep < 1.0 && installed.Contains("ItemGenerators"))
         {
             var packs = GetDocument(documents, PackOfItemsFile);
-            foreach (var item in plan.GetProperty("packItems").EnumerateArray())
+            foreach (var list in plan.GetProperty("packLists").EnumerateArray())
             {
-                var group = item.GetProperty("group").GetString()!;
+                var group = list.GetProperty("group").GetString()!;
                 if (packs.TryGetRoot(group, out var g) && g.IsRemoval)
                     continue;
-                var parent = new[] { "PackOfItemsSettings", item.GetProperty("diff").GetString()!, "Items" };
-                var index = item.GetProperty("item").GetString()!;
-                if (worldKeep <= 0.0)
-                    packs.AddRemovalNode(group, parent, index);
-                else
-                    packs.AddAssignment(group, parent.Append(index), "Weight",
-                        FormatPirOdds(ParsePirNumber(item.GetProperty("weight").GetString()!) * worldKeep));
+                var entry = packs.GetOrAddNode(group, new[] { "PackOfItemsSettings", list.GetProperty("diff").GetString()! });
+                if (entry.IsRemoval)
+                    continue;
+                entry.RemoveChild("Items");
+                var items = entry.GetOrAddChild("Items", useBpatch: false);
+                var next = 0;
+                foreach (var leaf in list.GetProperty("items").EnumerateArray())
+                {
+                    var node = leaf[1];
+                    var fields = node.GetProperty("a").EnumerateArray()
+                        .ToDictionary(x => x[0].GetString()!, x => x[1].GetString()!, StringComparer.Ordinal);
+                    var pir = fields.TryGetValue("ItemPrototypeSID", out var sid)
+                              && sid.StartsWith("PIR_", StringComparison.Ordinal);
+                    if (pir && worldKeep <= 0.0)
+                        continue;
+                    var target = items.GetOrAddChild($"[{next++}]", useBpatch: false);
+                    BuildModBranch(target, node);
+                    if (pir)
+                        target.SetAssignment("Weight", FormatPirOdds(
+                            (fields.TryGetValue("Weight", out var w) ? ParsePirNumber(w) : 1.0) * worldKeep));
+                }
                 edits++;
             }
         }

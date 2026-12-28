@@ -129,3 +129,9 @@ Checked against the decoded PIR packs, the 2.1 dump and a WriterProbe build (Mel
 
 Probe (Melancholy, all PIR packs): Bartender_CementPlant `[1] : removenode` and `PIR_Items_Core` in its `TCD_TS_*` clone; 553 `TCD_PIRC_*` clones, 534 actor slots repointed (rest removed by TCD), native generators emptied; no-mod build unchanged.
 
+### 8.1 §7.7 PackOfItems by index → option C (2026-12-28)
+
+* **Full lists:** the plan stores the complete item list of each of the 48 PackOfItems group / difficulty entries PIR extends (`packLists`). With any MOD ITEMS WORLD removal, TCD writes each `PackOfItemsSettings/[d]/Items` in full: vanilla leaves exactly as PIR lists them, PIR leaves with `Weight × (1 − removal)`, PIR leaves left out at 100%. No index is assumed, so no vanilla leaf can be hit by mistake. After a PIR update the list is the stored one until `tools/build_pir_generator_plan.py` is re-run.
+* **Update notice:** `built-mods.json` now also stores each supported PAK's size (+ its `.ucas`). At startup a changed size is listed as `~ updated <pak>` with a note that TCD's data for that mod may be stale. Never blocks; not a version gate.
+* Probe: 48 full `Items` lists, PIR parts at 0.003 (90%); at 100% no PIR leaf remains (184 vanilla leaves). Tracker: a changed ItemGenerators OC PAK is reported as updated.
+

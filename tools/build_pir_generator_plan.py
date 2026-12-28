@@ -12,6 +12,7 @@ Contents, per PIR pack (detected by its OC PAK in ~mods):
   replaced     native ItemGenerator [n] entries PIR replaces outright, with the
                resolved vanilla [n] tree (null when PIR adds a new index)
   packItems    PIR items PIR adds to native PackOfItems groups (loose loot)
+  packLists    the complete item list of every such group / difficulty entry
   miscCrates   breakable crates PIR gives PIR_DestructableMiscPool, with the
                vanilla ItemGeneratorSettings (null = vanilla had none)
 
@@ -112,6 +113,7 @@ def main():
         return vanilla_index(m.group(1), index, depth + 1) if m else None
 
     packs, branches, replaced, pack_items, misc = [], {}, {}, [], []
+    pack_lists = []
     for key, pak, folder, mount in PACKS:
         base = pir / folder
         if not base.is_dir():
@@ -144,6 +146,11 @@ def main():
                     settings = child(node, "PackOfItemsSettings")
                     for diff, d in settings["c"]:
                         items = child(d, "Items")
+                        # Whole list, so TCD rewrites it in full and never
+                        # depends on an index (2026-12-28).
+                        if any(dict(it["a"]).get("ItemPrototypeSID", "").startswith("PIR_") for _, it in items["c"]):
+                            pack_lists.append({"pack": key, "group": group, "diff": diff,
+                                               "items": [[i, clean(it)] for i, it in items["c"]]})
                         for idx, it in items["c"]:
                             a = dict(it["a"])
                             sid = a.get("ItemPrototypeSID", "")
@@ -261,6 +268,7 @@ def main():
             "branches": list(branches.values()),
             "replaced": list(replaced.values()),
             "packItems": pack_items,
+            "packLists": pack_lists,
             "miscPool": MISC_POOL,
             "miscCrates": misc,
             "appendedTrade": appended,

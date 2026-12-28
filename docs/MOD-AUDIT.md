@@ -1321,4 +1321,5 @@ TCD's output depends on which supported mods are in `~mods` at build time (MOD I
 * At startup (once, after the window is shown) TCD compares that record with the configured `~mods` folder and, if supported mods were added or removed, shows a warning listing them and asking for a rebuild. It never blocks. No warning when there is no record or the `~mods` path changed.
 * Tested with the WriterProbe `--tracker` mode: unrelated PAKs ignored; one PIR pack removed and Knives Pack added were both reported.
 * The supported set is `CfgPatchWriterService.SupportedMods()`; the Settings window lists each one as FOUND / INCOMPLETE / NOT FOUND for the chosen `~mods` folder (see UI-DESIGN-LOCK, 2026-12-28).
+* 2026-12-28: the record also holds each supported PAK's size (+ `.ucas`); a changed size is reported at startup as `~ updated` (data for that mod may be stale). Not a version gate, never blocks.
 

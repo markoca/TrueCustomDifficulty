@@ -2352,9 +2352,17 @@ public sealed class MainViewModel : ObservableObject
         var lines = new List<string> { "Supported mods in ~mods changed since the last build:", "" };
         lines.AddRange(changes.Value.Added.Select(p => "  + added   " + p));
         lines.AddRange(changes.Value.Removed.Select(p => "  − removed " + p));
+        lines.AddRange(changes.Value.Updated.Select(p => "  ~ updated " + p));
         lines.Add("");
         lines.Add("The installed True Custom Difficulty build was made for the old set. "
                   + "Build again before playing; a removed mod can leave references to items that no longer exist.");
+        if (changes.Value.Updated.Count > 0)
+        {
+            lines.Add("");
+            lines.Add("An updated mod may not match the data this TCD version was made from "
+                      + "(e.g. PIR loose-loot lists). Rebuilding still helps; if items look wrong, "
+                      + "the TCD data for that mod needs refreshing.");
+        }
         return string.Join("\n", lines);
     }
 
