@@ -56,3 +56,17 @@ TCD loads after PIR (`zzzzz_`), so where both write the same path, TCD wins.
 | Stash rework | **decision needed**: TCD stash controls vs PIR clue stashes | either keep PIR (TCD stops redirecting stash actors and the stash mixer works on the native GamePass generators) or keep TCD (TCD restores vanilla stash actors and PIR's quests only add) |
 
 Runtime unverified.
+
+## 5. Decision and first writer change (2026-12-28): TCD is in charge of stashes
+
+User decision: **TCD commands the stashes; PIR adapts.**
+
+`WritePirStashRestore` (`CfgPatchWriterService.PirStashRestore.cs`) runs when `ProjectItemizationReborn_StashRework_NC.pak` and `…_OC.pak` are in `~mods`. For all 887 PIR stash actors (base game) it writes, in TCD's `SpawnActorPrototypes` patch (loaded after PIR):
+* the **complete vanilla `ItemGeneratorSettings`** (every rank entry with `PlayerRank`), replacing PIR's `[0] = PIR_StashEmpty`; TCD's own stash edits (clone redirects, blue box, gear coverage, relocation) are merged on top (`PatchNode.MergeEditsIntoFull`);
+* vanilla `SpawnOnStart` (717 actors PIR turned off), `StashPrototypeSID` (701 PIR cleared) and `IsLootedOnDifficulties` (36), unless a TCD writer set that field;
+* PIR's `ClueVariablePrototypeSID` is kept, so PIR's clue quests still lead to these stashes.
+
+Actors TCD removed on purpose stay removed. Data: `Data/pir-stash-restore.json` from `tools/build_pir_stash_restore.py` (2.1 dump + decoded StashRework OC).
+
+Known residue: a PIR clue quest's `GiveCache` still rolls the stash's native generator once when the clue is found (PIR's quest files live in the mod's own data and are not patched by TCD). Runtime check pending.
+

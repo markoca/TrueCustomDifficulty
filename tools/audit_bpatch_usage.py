@@ -46,6 +46,9 @@ ALLOWED: dict[tuple[str, str, str], tuple[int, str]] = {
     # 2026-12-28: mod branches re-created inside TCD ref clones (any depth, from the manifest).
     ("ModCloneBranches", "WriteModBranchesIntoRefClones", "full"): (1, CLONE_BODY),
     ("ModCloneBranches", "BuildModBranch", "full"): (1, CLONE_BODY),
+    # 2026-12-28: PIR stash actors restored to the full vanilla ItemGeneratorSettings.
+    ("PirStashRestore", "WritePirStashRestore", "full"): (1, CLONE_BODY),
+    ("", "MergeEditsIntoFull", "full"): (1, CLONE_BODY),
     ("GenericNpcRareStock", "RareGroup", "full"): (3, PLAIN),
     ("GenericNpcRareStock", "RareItemPool", "full"): (1, PLAIN),
     ("GenericNpcRareStock", "RareReference", "full"): (1, PLAIN),

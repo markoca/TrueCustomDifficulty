@@ -429,6 +429,8 @@ public sealed partial class CfgPatchWriterService
         // Optional, source-hash-verified third-party generator removals.
         // Kept out of the 359 native parameter catalog/writer accounting.
         editCount += WriteAuditedModItemRemovals(vm, modsFolder, documents);
+        // PIR StashRework installed: stash actors back to vanilla + TCD edits.
+        editCount += WritePirStashRestore(modsFolder, documents);
         // Mod branches on native generators re-created in TCD ref clones
         // (Trader Sells TCD_TS_* and others); MOD ITEMS edits carried along.
         editCount += WriteModBranchesIntoRefClones(modsFolder, documents);
@@ -4066,6 +4068,29 @@ public sealed partial class CfgPatchWriterService
         }
 
         public bool HasChild(string name) => _children.ContainsKey(name);
+
+        public bool HasAssignment(string key) => _assignments.ContainsKey(key);
+
+        // Applies this (bpatch) edit tree onto a full struct: assignments
+        // overwrite, missing children are created as full structs, removals
+        // delete. Used to keep TCD's own edits when a struct is restored to
+        // its complete vanilla shape (PIR stash actors).
+        public void MergeEditsIntoFull(PatchNode target)
+        {
+            foreach (var (key, value) in _assignments)
+                target._assignments[key] = value;
+            foreach (var (name, child) in _children)
+            {
+                if (child.IsRemoval)
+                {
+                    target._children.Remove(name);
+                    continue;
+                }
+                if (!target._children.TryGetValue(name, out var next))
+                    next = target.GetOrAddChild(name, useBpatch: false);
+                child.MergeEditsIntoFull(next);
+            }
+        }
 
         public bool TryGetChild(string name, out PatchNode child)
         {
